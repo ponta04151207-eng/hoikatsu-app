@@ -1621,7 +1621,7 @@ if(API_URL){
     fetch(API_URL + '/claim?session=' + encodeURIComponent(q[1])).then(function(r){ return r.json(); }).then(function(j){
       if(!j.token) throw 0;
       return fetch(API_URL + '/status?token=' + j.token).then(function(r){ return r.json(); }).then(function(st){ lsSet(UL_KEY, {until: st.until, tok: j.token}); });
-    }).then(function(){ try{ sessionStorage.setItem('hk-show-paid', '1'); }catch(e){} location.replace(location.pathname); })
+    }).then(function(){ try{ sessionStorage.setItem('hk-show-paid', '1'); sessionStorage.setItem('hk-just-bought', '1'); }catch(e){} location.replace(location.pathname); })
     .catch(function(){ history.replaceState(null, '', location.pathname); alert_('購入の確認ができませんでした。時間をおいて、もう一度開いてください。それでもだめなときは、設定のお問い合わせへ。'); });
   } else if(unlockTok()){
     fetch(API_URL + '/status?token=' + unlockTok()).then(function(r){ return r.json(); }).then(function(st){
@@ -1632,7 +1632,7 @@ if(API_URL){
       }
     }).catch(function(){});
   }
-  try{ if(sessionStorage.getItem('hk-show-paid') === '1'){ sessionStorage.removeItem('hk-show-paid'); setTimeout(showPaid, 50); } }catch(e){}
+  try{ if(sessionStorage.getItem('hk-show-paid') === '1'){ sessionStorage.removeItem('hk-show-paid'); setTimeout(function(){ tbP.click(); }, 50); if(sessionStorage.getItem('hk-just-bought') === '1'){ sessionStorage.removeItem('hk-just-bought'); setTimeout(function(){ var cc = viewP.querySelector('.codecard'); if(cc){ viewP.insertBefore(cc, viewP.firstChild); cc.classList.add('codetop'); window.scrollTo(0, 0); } }, 400); } } }catch(e){}
 }
 function alert_(t){ var b = document.createElement('div'); b.className = 'hkb on'; b.innerHTML = '<span class="t">' + esc(t) + '</span>'; tabs.parentNode.insertBefore(b, tabs); }
 
