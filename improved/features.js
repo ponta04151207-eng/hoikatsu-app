@@ -12,8 +12,9 @@ var CR = '<svg class="cr" viewBox="0 0 32 32" width="18" height="18" aria-label=
    PAYLINK: Stripeの「支払いリンク」のURL。空のあいだは、購入ボタンは出ません。
    CODE_HASHES: 購入コードの「ハッシュ」と有効期限の一覧(tools/make_code.py で作ります)。例: ['ハッシュ', '2026-11-30']
    コードそのものは、ここに書きません。期限が過ぎると、有料の機能は閉じます。更新のコードを入れると、また開きます。 */
+var PAYTEST = false;
 var TRIAL = true;
-try{ if(/[?&]paytest=1/.test(location.search)) TRIAL = false; }catch(e){} /* テスト用: アドレスの最後に ?paytest=1 を付けると、購入テストができる */
+try{ if(/[?&]paytest=1/.test(location.search)){ TRIAL = false; PAYTEST = true; } }catch(e){} /* テスト用: アドレスの最後に ?paytest=1 を付けると、購入テストができる */
 var PAYLINK = '';
 var PRICE = '6ヶ月 2,450円 / 毎月 490円(税込)';
 var PAYLINK_M = 'https://buy.stripe.com/test_14AaEXdgQ32xcjwbn39Ve00'; /* 月ごとのプランの支払いリンク */
@@ -1446,9 +1447,6 @@ function planHtml(){
   h += '<p class="hint plan-moved" style="text-align:center; margin:6px 0">' + legalLinks() + '</p>';
   var notes = ['有料プランは、選んだ期間(6ヶ月・毎月)ごとに、自動的に更新されます。', 'お支払いは、カード(Stripe)で行います。カード番号は、運営者には届きません。', (API_URL ? '解約は、このページの「解約・支払い方法の変更」からできます。次の更新から、請求されなくなります。' : '解約したいときは、設定の「お問い合わせ」のメールで連絡してください。次の更新から、請求されなくなります。'), '日割りの返金はできません。'];
   h += '<ul class="hint plan-moved" style="padding-left:1.2em; margin:6px 0 12px; display:grid; gap:4px">' + notes.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul>';
-  if(API_URL && unlockTok()){
-    h += '<button type="button" data-portal="1" style="width:100%; margin-bottom:10px">解約・支払い方法の変更</button><div class="hint" data-pm role="status"></div>';
-  }
   if(exp && !TRIAL) h += '<p class="hint" style="color:var(--minus); text-align:center"><b>有効期限(' + esc(unlockUntil()) + ')が過ぎました。</b>更新のコードを入れてください。</p>';
   if(TRIAL) h += '<button type="button" class="buy" disabled>いまは無料(お試し中)</button><p class="hint" style="text-align:center">有料になるときは、先にお知らせします。</p>';
   else if(own) h += '<button type="button" class="buy" disabled>使えます(' + esc(unlockUntil()) + 'まで)</button><p class="hint" style="text-align:center">' + (API_URL ? '毎月、自動で更新されます。' : '更新のコードは、期限の前にお知らせします。') + '</p>';
@@ -1479,11 +1477,11 @@ Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){ if(b 
 viewP.addEventListener('click', function(e){
   if(e.target.getAttribute && e.target.getAttribute('data-portal')){
     var pm = viewP.querySelector('[data-pm]'); if(!unlockTok()){ pm.textContent = 'まだ購入されていません。購入後に、ここから解約できます。(購入ずみで表示されないときは、「購入を復元」から購入コードを入れてください)'; return; } pm.textContent = '開いています…';
-    fetch(API_URL + '/portal?token=' + encodeURIComponent(unlockTok())).then(function(r){ return r.json(); }).then(function(j){ if(j.url){ pm.textContent = ''; window.open(j.url, '_blank', 'noopener'); } else pm.textContent = '開けませんでした。お問い合わせのメールでご連絡ください。'; }).catch(function(){ pm.textContent = '通信できませんでした。'; });
+    fetch(API_URL + '/portal?token=' + encodeURIComponent(unlockTok())).then(function(r){ return r.json(); }).then(function(j){ if(j.url){ pm.textContent = '解約の画面に移ります…'; location.href = j.url; } else pm.textContent = '開けませんでした。(' + (j.error || '不明') + ') 時間をおいて、もう一度お試しください。'; }).catch(function(){ pm.textContent = '通信できませんでした。'; });
     return;
   }
   var pl = e.target.closest && e.target.closest('[data-plan]');
-  if(pl){ sel = pl.getAttribute('data-plan'); var lk = sel === 'half' ? PAYLINK_H : PAYLINK_M; if(lk && !TRIAL && !unlockActive()){ window.open(lk, '_blank', 'noopener'); } renderPaid(); return; }
+  if(pl){ sel = pl.getAttribute('data-plan'); var lk = sel === 'half' ? PAYLINK_H : PAYLINK_M; if(lk && !TRIAL && (!unlockActive() || PAYTEST)){ window.open(lk, '_blank', 'noopener'); } renderPaid(); return; }
   if(e.target.getAttribute && e.target.getAttribute('data-copycode')){ var cc = viewP.querySelector('[data-code]'); var tx = cc ? cc.getAttribute('data-code') : ''; var bt = e.target; var ok = function(){ bt.textContent = 'コピーしました'; setTimeout(function(){ bt.textContent = 'コードをコピーする'; }, 2000); }; try{ navigator.clipboard.writeText(tx).then(ok, function(){ bt.textContent = 'コードを長押しして、コピーしてください'; }); }catch(er){ bt.textContent = 'コードを長押しして、コピーしてください'; } return; }
   if(e.target.getAttribute && e.target.getAttribute('data-restore')){ e.preventDefault(); var rb = viewP.querySelector('[data-restorebox]'); rb.hidden = !rb.hidden; return; }
   var k = e.target.getAttribute && e.target.getAttribute('data-p');
