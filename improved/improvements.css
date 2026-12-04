@@ -605,3 +605,7 @@ body .ux-package>h3 .ux-paidbadge{font-size:3.4vw!important}
 .codecard .cc-w{margin:0;font-size:3vw;text-align:left;color:#b4413a}
 
 .codecard.codetop{margin:3vw 3vw 4vw;box-shadow:0 2vw 5vw rgba(240,180,41,.35)}
+
+.codecard .cc-ok{margin:0 0 2.4vw;padding:2.4vw 3vw;background:#e3f4ea;border:1.5px solid #7cc79b;border-radius:12px;color:#1f6f4a;text-align:center;display:grid;gap:.6vw}
+.codecard .cc-ok b{font-size:4.4vw;font-weight:900}
+.codecard .cc-ok span{font-size:3.2vw}

@@ -1441,7 +1441,7 @@ function planHtml(){
   h += '</div>';
   if(API_URL && unlockTok()){
     var cd = unlockTok().replace(/(.{4})/g, '$1-').replace(/-$/, '');
-    h += '<div class="codecard"><p class="cc-t">✅ 購入ありがとうございます</p><p class="cc-l">あなたの購入コード</p><div class="cc-c" data-code="' + esc(unlockTok()) + '">' + esc(cd) + '</div><button type="button" class="cc-b" data-copycode="1">コードをコピーする</button><p class="cc-s"><b>このコードを使うと、夫婦で共有できます。</b><br>パートナーのスマホで、このページの「購入を復元(購入コードを入れる)」を開き、このコードを入れてください。同じ有料機能が使えます。</p><p class="cc-w">※ コードは人に見せないでください。</p></div>';
+    h += '<div class="codecard"><p class="cc-t">✅ 購入ありがとうございます</p>' + (own ? '<div class="cc-ok"><b>有料機能が使えます</b><span>' + esc(unlockUntil()) + 'まで　毎月、自動で更新されます</span></div>' : '') + '<p class="cc-l">あなたの購入コード</p><div class="cc-c" data-code="' + esc(unlockTok()) + '">' + esc(cd) + '</div><button type="button" class="cc-b" data-copycode="1">コードをコピーする</button><p class="cc-s"><b>このコードを使うと、夫婦で共有できます。</b><br>パートナーのスマホで、このページの「購入を復元(購入コードを入れる)」を開き、このコードを入れてください。同じ有料機能が使えます。</p><p class="cc-w">※ コードは人に見せないでください。</p></div>';
   }
   h += '<div class="hint" style="text-align:center; margin:10px 0 6px"><a href="#" data-restore="1">購入を復元(購入コードを入れる)</a></div><div data-restorebox hidden>' + buyHtml(true) + '</div>';
   h += '<p class="hint plan-moved" style="text-align:center; margin:6px 0">' + legalLinks() + '</p>';
@@ -1449,6 +1449,7 @@ function planHtml(){
   h += '<ul class="hint plan-moved" style="padding-left:1.2em; margin:6px 0 12px; display:grid; gap:4px">' + notes.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul>';
   if(exp && !TRIAL) h += '<p class="hint" style="color:var(--minus); text-align:center"><b>有効期限(' + esc(unlockUntil()) + ')が過ぎました。</b>更新のコードを入れてください。</p>';
   if(TRIAL) h += '<button type="button" class="buy" disabled>いまは無料(お試し中)</button><p class="hint" style="text-align:center">有料になるときは、先にお知らせします。</p>';
+  else if(own && API_URL && unlockTok()) h += '';
   else if(own) h += '<button type="button" class="buy" disabled>使えます(' + esc(unlockUntil()) + 'まで)</button><p class="hint" style="text-align:center">' + (API_URL ? '毎月、自動で更新されます。' : '更新のコードは、期限の前にお知らせします。') + '</p>';
   else if(cur[6]) h += '<a class="buy" href="' + esc(cur[6]) + '" target="_blank" rel="noopener">このプランで始める</a>';
   else h += '<button type="button" class="buy" disabled>購入の受付は、準備中です</button>';
