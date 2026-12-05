@@ -609,3 +609,9 @@ body .ux-package>h3 .ux-paidbadge{font-size:3.4vw!important}
 .codecard .cc-ok{margin:0 0 2.4vw;padding:2.4vw 3vw;background:#e3f4ea;border:1.5px solid #7cc79b;border-radius:12px;color:#1f6f4a;text-align:center;display:grid;gap:.6vw}
 .codecard .cc-ok b{font-size:4.4vw;font-weight:900}
 .codecard .cc-ok span{font-size:3.2vw}
+
+.codecard .cc-ok.cc-ng{background:#fff0e0;border-color:#e8a85c;color:#9a5a10}
+.cancelnote{margin:3vw 3vw 2vw;padding:3.6vw 4vw;border-radius:16px;border:2px solid #7cc79b;background:#e3f4ea;color:#1f6f4a;text-align:center;display:grid;gap:1.2vw}
+.cancelnote.ng{border-color:#e8a85c;background:#fff0e0;color:#9a5a10}
+.cancelnote b{font-size:5vw;font-weight:900}
+.cancelnote span{font-size:3.5vw;line-height:1.6;color:#333}

@@ -26,6 +26,7 @@ var API_URL = 'https://hoikatsu-api.ponta04151207.workers.dev'; /* 購入の確�
 var UL_KEY = 'hoikatsu-improved-unlock-v1';
 function unlockTok(){ var o = lsGet(UL_KEY, null); return (o && typeof o === 'object' && o.tok) ? o.tok : null; }
 function unlockUntil(){ var o = lsGet(UL_KEY, null); return (o && typeof o === 'object' && o.until) ? o.until : null; }
+function unlockCanc(){ var o = lsGet(UL_KEY, null); return !!(o && typeof o === 'object' && o.canc); }
 function unlockActive(){ var u = unlockUntil(); if(!u) return false; var t = new Date(); var today = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); return u >= today; }
 var PREMIUM = TRIAL || unlockActive();
 window.HK_TRIAL = (typeof TRIAL !== 'undefined') && TRIAL; window.HK_PREMIUM = PREMIUM; if(window.HK){ try{ HK.renderFind(); HK.rerender(); }catch(e){} }
@@ -1441,7 +1442,7 @@ function planHtml(){
   h += '</div>';
   if(API_URL && unlockTok()){
     var cd = unlockTok().replace(/(.{4})/g, '$1-').replace(/-$/, '');
-    h += '<div class="codecard"><p class="cc-t">✅ 購入ありがとうございます</p>' + (own ? '<div class="cc-ok"><b>有料機能が使えます</b><span>' + esc(unlockUntil()) + 'まで　毎月、自動で更新されます</span></div>' : '') + '<p class="cc-l">あなたの購入コード</p><div class="cc-c" data-code="' + esc(unlockTok()) + '">' + esc(cd) + '</div><button type="button" class="cc-b" data-copycode="1">コードをコピーする</button><p class="cc-s"><b>このコードを使うと、夫婦で共有できます。</b><br>パートナーのスマホで、このページの「購入を復元(購入コードを入れる)」を開き、このコードを入れてください。同じ有料機能が使えます。</p><p class="cc-w">※ コードは人に見せないでください。</p></div>';
+    h += '<div class="codecard"><p class="cc-t">✅ 購入ありがとうございます</p>' + (own ? (unlockCanc() ? '<div class="cc-ok cc-ng"><b>解約ずみです</b><span>' + esc(unlockUntil()) + 'までは、有料機能が使えます。そのあとは、更新も請求もされません</span></div>' : '<div class="cc-ok"><b>有料機能が使えます</b><span>' + esc(unlockUntil()) + 'まで　自動で更新されます</span></div>') : '') + '<p class="cc-l">あなたの購入コード</p><div class="cc-c" data-code="' + esc(unlockTok()) + '">' + esc(cd) + '</div><button type="button" class="cc-b" data-copycode="1">コードをコピーする</button><p class="cc-s"><b>このコードを使うと、夫婦で共有できます。</b><br>パートナーのスマホで、このページの「購入を復元(購入コードを入れる)」を開き、このコードを入れてください。同じ有料機能が使えます。</p><p class="cc-w">※ コードは人に見せないでください。</p></div>';
   }
   h += '<div class="hint" style="text-align:center; margin:10px 0 6px"><a href="#" data-restore="1">購入を復元(購入コードを入れる)</a></div><div data-restorebox hidden>' + buyHtml(true) + '</div>';
   h += '<p class="hint plan-moved" style="text-align:center; margin:6px 0">' + legalLinks() + '</p>';
@@ -1478,7 +1479,7 @@ Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){ if(b 
 viewP.addEventListener('click', function(e){
   if(e.target.getAttribute && e.target.getAttribute('data-portal')){
     var pm = viewP.querySelector('[data-pm]'); if(!unlockTok()){ pm.textContent = 'まだ購入されていません。購入後に、ここから解約できます。(購入ずみで表示されないときは、「購入を復元」から購入コードを入れてください)'; return; } pm.textContent = '開いています…';
-    fetch(API_URL + '/portal?token=' + encodeURIComponent(unlockTok())).then(function(r){ return r.json(); }).then(function(j){ if(j.url){ pm.textContent = '解約の画面に移ります…'; location.href = j.url; } else pm.textContent = '開けませんでした。(' + (j.error || '不明') + ') 時間をおいて、もう一度お試しください。'; }).catch(function(){ pm.textContent = '通信できませんでした。'; });
+    fetch(API_URL + '/portal?token=' + encodeURIComponent(unlockTok())).then(function(r){ return r.json(); }).then(function(j){ if(j.url){ pm.textContent = '解約の画面に移ります…'; try{ sessionStorage.setItem('hk-portal', '1'); }catch(e){} location.href = j.url; } else pm.textContent = '開けませんでした。(' + (j.error || '不明') + ') 時間をおいて、もう一度お試しください。'; }).catch(function(){ pm.textContent = '通信できませんでした。'; });
     return;
   }
   var pl = e.target.closest && e.target.closest('[data-plan]');
@@ -1623,15 +1624,34 @@ if(API_URL){
     }).then(function(){ try{ sessionStorage.setItem('hk-show-paid', '1'); sessionStorage.setItem('hk-just-bought', '1'); }catch(e){} location.replace(location.pathname); })
     .catch(function(){ history.replaceState(null, '', location.pathname); alert_('購入の確認ができませんでした。時間をおいて、もう一度開いてください。それでもだめなときは、設定のお問い合わせへ。'); });
   } else if(unlockTok()){
-    fetch(API_URL + '/status?token=' + unlockTok()).then(function(r){ return r.json(); }).then(function(st){
-      if(st && st.until !== undefined){
-        var was = PREMIUM, o = lsGet(UL_KEY, {}); o.until = st.active ? st.until : (st.until || o.until);
-        lsSet(UL_KEY, o);
-        if(!TRIAL && was !== unlockActive()){ location.reload(); }
-      }
-    }).catch(function(){});
+    var fromPortal = false; try{ fromPortal = sessionStorage.getItem('hk-portal') === '1'; sessionStorage.removeItem('hk-portal'); }catch(e){}
+    var chk = function(n){
+      fetch(API_URL + '/status?token=' + unlockTok()).then(function(r){ return r.json(); }).then(function(st){
+        if(st && st.until !== undefined){
+          var was = PREMIUM, o = lsGet(UL_KEY, {}); o.until = st.active ? st.until : (st.until || o.until);
+          var before = !!o.canc; o.canc = !!(st.cancelAtPeriodEnd || st.status === 'canceled');
+          lsSet(UL_KEY, o);
+          if(fromPortal){
+            if(!o.canc && n < 3){ setTimeout(function(){ chk(n + 1); }, 2000); return; }
+            fromPortal = false;
+            setTimeout(function(){ tbP.click(); setTimeout(function(){ cancelNote(o.canc, o.until); }, 400); }, 200);
+            return;
+          }
+          if(!TRIAL && was !== unlockActive()){ location.reload(); }
+        }
+      }).catch(function(){});
+    };
+    chk(0);
   }
   try{ if(sessionStorage.getItem('hk-show-paid') === '1'){ sessionStorage.removeItem('hk-show-paid'); setTimeout(function(){ tbP.click(); }, 50); if(sessionStorage.getItem('hk-just-bought') === '1'){ sessionStorage.removeItem('hk-just-bought'); setTimeout(function(){ var cc = viewP.querySelector('.codecard'); if(cc){ viewP.insertBefore(cc, viewP.firstChild); cc.classList.add('codetop'); window.scrollTo(0, 0); } }, 400); } } }catch(e){}
+}
+function cancelNote(canc, until){
+  var old = viewP.querySelector('.cancelnote'); if(old) old.remove();
+  var d = document.createElement('div'); d.className = 'cancelnote' + (canc ? ' ng' : '');
+  d.innerHTML = canc
+    ? '<b>✅ 解約されました</b><span>' + esc(until || '') + 'までは、有料機能が使えます。そのあとは、更新も請求もされません。</span>'
+    : '<b>解約は行われていません</b><span>変更はありません。有料機能は、そのまま使えます。</span>';
+  viewP.insertBefore(d, viewP.firstChild); window.scrollTo(0, 0);
 }
 function alert_(t){ var b = document.createElement('div'); b.className = 'hkb on'; b.innerHTML = '<span class="t">' + esc(t) + '</span>'; tabs.parentNode.insertBefore(b, tabs); }
 
