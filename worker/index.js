@@ -67,7 +67,7 @@ async function onWebhook(req, env) {
     if (o.customer) await env.SUBS.put('cs:' + o.id, JSON.stringify({ customer: o.customer }), { expirationTtl: 60 * 60 * 24 * 30 });
   } else if (ev.type === 'customer.subscription.created' || ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') {
     const status = ev.type === 'customer.subscription.deleted' ? 'canceled' : o.status;
-    await env.SUBS.put('sub:' + o.customer, JSON.stringify({ status, until: periodEnd(o), cancelAtPeriodEnd: !!o.cancel_at_period_end, updated: ev.created }));
+    await env.SUBS.put('sub:' + o.customer, JSON.stringify({ status, until: periodEnd(o), cancelAtPeriodEnd: !!(o.cancel_at_period_end || o.cancel_at), updated: ev.created }));
   }
   return json(env, { ok: true });
 }
