@@ -29,6 +29,24 @@
     wrap([h.querySelector('.ux-dlnote')],'📅 申込みの時期について','一次・二次・年度途中の申込み','spDl');
     wrap([h.querySelector('.ux-featured'),h.querySelector(':scope>.ux-benefits')],'👑 有料プランでできること','空き更新アラート・比較・希望順位・書類・共有','spPlan');
   }
+  function roadmap(){
+    var r=document.querySelector('#uxHome .ux-roadmap'); if(!r||r.dataset.spf) return; r.dataset.spf='1'; r.classList.add('sp-rm');
+    var h=r.querySelector('h2'); if(h) h.textContent='この順番で進めます';
+    var first=true, sub=false;
+    [].slice.call(r.querySelectorAll(':scope>button')).forEach(function(b){
+      var sp=b.querySelector(':scope>span'), ar=b.querySelector(':scope>i'); if(!sp) return;
+      var pd=sp.querySelector('.rm-paid');
+      if(pd){
+        var t=pd.textContent.trim(), lab=/2園から/.test(t)?'2園から有料':'有料';
+        if(/第10希望/.test(t)){ var d=document.createElement('small'); d.textContent='第10希望まで・入りやすさの目安も'; pd.before(d); }
+        var pill=document.createElement('span'); pill.className='sp-pill'; pill.textContent='👑 '+lab; pd.remove();
+        if(ar) ar.before(pill); else b.appendChild(pill);
+      }
+      if(b.classList.contains('rm-azuke')){
+        if(!sub){ sub=true; var p=document.createElement('p'); p.className='sp-rmsub'; p.textContent='そのほか'; b.before(p); }
+      }else if(first){ first=false; b.classList.add('sp-first'); var st=document.createElement('em'); st.className='sp-start'; st.style.fontStyle='normal'; st.textContent='まずはここから'; sp.prepend(st); }
+    });
+  }
   function find(){
     wrap([document.querySelector('#secFind .ux-fguide')],'📊 倍率の見かた・見るときの注意','','spGuide');
   }
@@ -46,7 +64,7 @@
     });
   }
   var busy=false;
-  function run(){ if(busy) return; busy=true; try{ home(); find(); paid(); fold(); }catch(e){} busy=false; }
+  function run(){ if(busy) return; busy=true; try{ home(); roadmap(); find(); paid(); fold(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,120); }).observe(document.body,{childList:true,subtree:true});
   run(); setTimeout(run,600);
   var bd=document.createElement('div'); bd.className='sp-badge'; bd.textContent='見やすい版（お試し）'; document.body.appendChild(bd);

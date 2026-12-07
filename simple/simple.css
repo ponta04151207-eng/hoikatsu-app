@@ -13,3 +13,25 @@
 .fcard .ftx .fcap{display:none}
 #viewPaid .ux-benefits>.ux-kicker,#viewPaid .ux-benefits>h2,#viewPaid .ux-benefits>.ux-benefits-lead{display:none}
 #viewPaid .ux-benefits>.sp-more{margin-top:6px}
+/* トップの1〜5 */
+.ux-roadmap.sp-rm{background:none!important;border:0!important;padding:0!important;margin:10px 0 16px!important}
+.ux-roadmap.sp-rm h2{font-size:17px!important;margin:0 0 8px 2px!important;white-space:normal}
+.ux-roadmap.sp-rm>button{background:#fff!important;border:1.5px solid #e3ece8!important;border-radius:16px!important;padding:10px 10px 10px 12px!important;min-height:66px!important;margin:0 0 8px!important;gap:10px!important;box-shadow:0 1px 0 rgba(0,0,0,.03)!important}
+.ux-roadmap.sp-rm>button:active{background:#f1f8f5!important}
+.ux-roadmap.sp-rm>button>b{width:28px!important;height:28px!important;font-size:15px!important}
+.ux-roadmap.sp-rm .rm-ill{width:42px!important;height:42px!important;border-radius:12px!important}
+.ux-roadmap.sp-rm .rm-ill svg{width:30px!important;height:30px!important}
+.ux-roadmap.sp-rm strong{font-size:16.5px!important;line-height:1.3}
+.ux-roadmap.sp-rm small{font-size:12.5px!important;line-height:1.35}
+.ux-roadmap.sp-rm .rm-ease{display:none!important}
+.ux-roadmap.sp-rm>button>i{font-size:20px;flex:none}
+.sp-pill{flex:none;display:inline-flex;align-items:center;gap:3px;background:#fbf0dc;color:#9a6418;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.ux-roadmap.sp-rm>button.sp-first{border-color:#2f8f7e!important;background:#f1f9f6!important;position:relative}
+.sp-start{display:inline-block;background:#2f8f7e;color:#fff;font-size:10.5px;font-weight:800;padding:1px 8px;border-radius:99px;margin-bottom:2px;align-self:flex-start}
+.sp-rmsub{font-size:13px;font-weight:800;color:#6b7c86;margin:14px 0 8px 2px}
+.ux-roadmap.sp-rm>button.rm-azuke{min-height:54px!important;padding:8px 10px 8px 12px!important}
+.ux-roadmap.sp-rm>button.rm-azuke>b{display:none!important}
+.ux-roadmap.sp-rm>button.rm-azuke strong{font-size:15px!important}
+.ux-roadmap.sp-rm>button{position:relative}
+.ux-roadmap.sp-rm>button>.sp-pill{position:absolute;top:-9px;right:12px;flex:none!important;width:auto!important;border:1.5px solid #f0d9ae;background:#fff8ea;font-size:10.5px;padding:1px 8px}
+.ux-roadmap.sp-rm>button{margin-bottom:11px!important}
