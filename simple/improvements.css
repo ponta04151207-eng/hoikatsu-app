@@ -1,0 +1,617 @@
+/* Copy-only navigation and readability improvements. */
+html{scroll-padding-top:90px}body{padding-bottom:100px!important;font-size:16px!important}.feat,.leadd,.tabs,#hkJump{display:none!important}header{padding-bottom:8px!important}header svg{max-height:100px!important}#srcLine{font-size:13px!important}.ux-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;position:sticky;top:0;z-index:80;background:var(--surface);padding:10px 0;border-bottom:1px solid var(--line)}.ux-nav button{padding:8px 2px;min-height:55px;font-size:13px;line-height:1.45;box-shadow:none;border:1px solid var(--line);border-radius:12px}.ux-nav button[aria-current=page]{background:var(--accent);color:var(--accent-fg)}.ux-card{background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:20px;margin:16px 0;line-height:1.8}.ux-card h2{margin-top:0;font-size:23px}.ux-kicker{color:var(--accent);font-size:13px;font-weight:bold}.ux-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ux-actions button{min-height:58px;font-size:16px;padding:12px;line-height:1.5}.ux-note{font-size:14px;line-height:1.7;color:var(--muted)}.ux-trust{background:var(--accent-soft);padding:14px;border-radius:12px;margin:12px 0;font-size:14px;line-height:1.7}.ux-heading{margin:20px 0 8px}.ux-subnav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ux-subnav button{min-height:44px;padding:8px 12px;font-size:14px}.ux-subnav button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}body:not([data-ux=home]) #uxHome{display:none}body[data-ux=home] [id^=view],body[data-ux=home] #hkBanner,body[data-ux=home] .bar{display:none!important}body:not([data-ux=home]) header{display:none!important}body:not([data-ux=home]) #hkBanner{display:none!important}body:not([data-ux=candidates]):not([data-ux=find]) #viewVisit{display:none!important}body[data-ux=find] #viewVisit> :not(#secFind),body[data-ux=find] #viewVisit>#secMemo,body[data-ux=find] #secCmp,body[data-ux=find] #hkPlus{display:none!important}body[data-ux=candidates] #secFind{display:none!important}body:not([data-ux=prepare]) #uxPrepare,body:not([data-ux=account]) #uxAccount,body:not([data-ux=candidates]) #uxCandidates{display:none!important}.bar{position:static!important;margin-top:14px!important}body[data-diagnosed=no] .bar{display:none!important}body[data-diagnosed=no] #viewVisit #secMemo> .hint{display:none}#uxHome p{margin:10px 0}#viewVisit table{font-size:14px}#viewVisit .panel{overflow-x:auto}.ux-footer{margin-top:24px;text-align:center;font-size:13px}button:focus-visible,a:focus-visible{outline:3px solid var(--pop);outline-offset:3px}@media(max-width:480px){.ux-nav button{font-size:12px}.ux-card{padding:16px}.ux-card h2{font-size:21px}.ux-actions{gap:8px}header h1{font-size:26px!important}}@media print{.ux-nav,#uxHome,#uxPrepare,#uxAccount,#uxCandidates,.ux-footer{display:none!important}}
+body[data-diagnosed=no] .ux-score-notice{display:none!important}body[data-diagnosed=yes] .ux-pending{display:none!important}
+/* Warm editorial home, matching the original vector illustration style. */
+body{background:#f5f7f0!important}.ux-nav{border-radius:18px;padding:8px;box-shadow:0 4px 18px #2349370b;margin:14px 0}.ux-nav button{font-family:var(--font-body);font-size:12px!important;min-height:55px!important;border-color:transparent;background:transparent}body[data-ux=home] header{display:none!important}body[data-ux=home] .ux-nav{margin-top:12px}.ux-hero{padding:24px 12px 20px}.ux-hero h1{font-size:clamp(25px,5.4vw,34px);line-height:1.55;letter-spacing:.01em;margin:12px 0;color:var(--fg)}.ux-hero p{color:var(--muted);line-height:1.85;font-size:15px}.ux-hero img{width:100%;height:auto;max-height:230px;object-fit:contain;display:block;margin:12px auto}.ux-hero .ux-note{display:block;text-align:center;margin-top:12px}.ux-actions button{font-size:14px!important;min-height:54px!important;border-radius:14px!important}.ux-featured{padding:24px;background:#e5f0e7;border:1px solid #bed7c6;border-radius:25px;line-height:1.7;margin:12px 0 22px}.ux-feature-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:20px}.ux-recommended{background:#246450;color:white;font-size:13px;border-radius:7px;padding:5px 11px;font-weight:bold}.ux-premium{font-size:12px;color:#6b5831;background:#faf1d9;border-radius:20px;padding:4px 10px}.ux-feature-title{display:flex;align-items:center;gap:12px}.ux-feature-title h2{font-size:25px;margin:3px 0!important;line-height:1.5}.ux-feature-title h2:before,.ux-plan h2:before{display:none!important}.ux-bell{width:50px;height:50px;display:grid;place-items:center;border-radius:16px;background:#fcf1d7;font-size:29px}.ux-benefit{font-size:18px;line-height:1.7}.ux-preview{background:#fffdf8;border:1px solid #dce5d8;border-radius:17px;padding:17px;margin:18px 0;color:#243d32}.ux-preview>span{font-size:11px;color:#67776a;display:block;margin-bottom:9px}.ux-preview>b{font-size:15px}.ux-preview>div{display:flex;gap:16px;align-items:center;margin:12px 0}.ux-preview>div span{padding:8px 13px;border-radius:9px;font-size:17px}.ux-old{background:#f1f1e9;color:#728076}.ux-new{background:#e5f2dc;color:#286242;font-weight:bold}.ux-preview small{font-size:12px;color:#66776a}.ux-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:12px;text-align:center}.ux-steps li{display:flex;align-items:center;flex-direction:column;gap:6px}.ux-steps b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;color:#386350;background:#fffdf8}.ux-wide{width:100%;min-height:55px!important;font-size:15px!important;border-radius:13px!important;margin-top:12px}.ux-honest{font-size:12px!important;line-height:1.8;color:#5e7165;margin-bottom:0!important}.ux-task-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ux-task-grid button{padding:15px 7px;box-shadow:none;border-radius:15px;border:1px solid var(--line);background:var(--field);display:flex;flex-direction:column;align-items:center;gap:8px}.ux-task-grid button>span{font-size:27px;color:var(--accent)}.ux-task-grid b{font-size:14px}.ux-task-grid small{font-size:11px;line-height:1.7;font-weight:normal;color:var(--muted)}.ux-card h2{font-size:22px}.ux-plan{padding:25px;border:1px solid #e0d8bc;background:#fffcf2;border-radius:25px;margin:20px 0;line-height:1.8;color:#2f4539}.ux-plan h2{font-size:24px;margin:8px 0 12px}.ux-price{font-size:16px}.ux-price b{font-size:46px;font-family:Arial,sans-serif;letter-spacing:-2px;line-height:1.3}.ux-price>span{font-size:12px}.ux-trial{background:#f8e9b4;color:#665222;padding:5px 10px;border-radius:7px;font-size:13px;font-weight:bold;display:inline-block}.ux-plan ul{padding-left:20px;font-size:14px;line-height:2.2;margin:20px 0}.ux-plan-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid #e3ddc9;border-bottom:1px solid #e3ddc9;padding:15px 0}.ux-plan-compare b{font-size:13px}.ux-plan-compare p{font-size:12px;line-height:1.8;color:#607162;margin-bottom:0!important}.ux-data{font-size:14px}.ux-data summary{cursor:pointer;font-weight:bold;min-height:35px}.ux-alert-guide{padding:15px;background:var(--accent-soft);border-radius:12px;margin:12px 0}.ux-alert-guide p{font-size:14px;line-height:1.8}@media(max-width:420px){.ux-featured,.ux-plan{padding:18px}.ux-feature-title h2{font-size:22px}.ux-feature-title .ux-kicker{font-size:11px}.ux-featured .ux-note{font-size:13px}.ux-hero{padding:18px 4px}.ux-hero img{max-height:200px}.ux-task-grid{gap:5px}.ux-task-grid b{font-size:12px}.ux-task-grid small{font-size:10px}.ux-actions{grid-template-columns:1fr}.ux-feature-top{gap:4px}.ux-premium{font-size:10px}.ux-recommended{font-size:12px}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ux-hero{background:#f5f7f0;color:#263c32}:root:not([data-theme=light]) .ux-hero h1,:root:not([data-theme=light]) .ux-hero p{color:#263c32}:root:not([data-theme=light]) .ux-featured{color:#263c32}} 
+body[data-focus=tabAlert] #viewVisit>:not(#hkPlus){display:none!important}body[data-focus=tabAlert] #hkPlus>:not(#hkD7){display:none!important}body[data-focus=tabAlert] #hkD7{border:1px solid #bed7c6;border-radius:20px;background:var(--surface);margin:12px 0}body[data-focus=tabAlert] #hkD7>summary{font-size:18px;padding:16px}body[data-focus=tabAlert] #hkPlus{border:none;box-shadow:none;padding:0;background:transparent}
+body:not([data-focus=tabSet]) #uxAccount>.ux-card{display:none!important}#viewPaid>.ux-card>summary{font-weight:bold;cursor:pointer;min-height:44px;padding:8px 0}#viewPaid>.ux-card>.panel{border:none;box-shadow:none;padding:8px 0;margin:0}#viewPaid>.ux-plan{margin-top:8px}
+/* Compact navigation and a visible four-step path. */
+body{padding-bottom:88px!important}.ux-nav{position:fixed!important;top:auto!important;bottom:0!important;left:50%;transform:translateX(-50%);width:min(100%,660px);box-sizing:border-box;z-index:1000;border-radius:16px 16px 0 0;margin:0!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important;border:1px solid var(--line);box-shadow:0 -3px 20px #213f3512}.ux-nav button{min-height:44px!important;padding:4px 2px!important;font-size:11px!important;line-height:1.3;border-radius:9px!important}.ux-nav button>span{display:none}.ux-nav button br{display:none}.ux-topline{display:flex;align-items:center;justify-content:space-between;padding:12px 3px;border-bottom:1px solid var(--line);font-size:17px;color:var(--accent)}.ux-topline small{font-size:11px;color:var(--muted);margin-left:4px}.ux-topline button{font-size:11px;min-height:32px;padding:5px 8px;border-radius:8px;box-shadow:none}.ux-hero{position:relative;padding:20px 4px 14px;min-height:0}.ux-hero h1{font-size:26px;margin:8px 0;line-height:1.5}.ux-hero p{font-size:14px;line-height:1.7;padding-right:100px}.ux-hero img{position:absolute;right:0;top:42px;width:125px;height:85px;margin:0;object-fit:contain}.ux-hero .ux-actions{display:block;margin-top:18px}.ux-hero .ux-actions button{width:100%;font-size:15px!important;min-height:48px!important}.ux-hero .ux-note{font-size:11px;margin-top:8px}.ux-roadmap{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px;margin:8px 0 20px}.ux-roadmap h2{font-size:16px;margin:0 0 10px!important}.ux-roadmap h2:before{display:none!important}.ux-roadmap>button{display:flex;width:100%;align-items:center;gap:12px;border:none;border-radius:0;background:transparent;box-shadow:none;padding:12px 2px;min-height:60px;text-align:left;border-bottom:1px solid var(--line)}.ux-roadmap>button:last-child{border-bottom:0}.ux-roadmap>button>b{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:15px;flex:none}.ux-roadmap>button>span{display:flex;flex-direction:column;gap:3px;flex:1}.ux-roadmap strong{font-size:15px}.ux-roadmap small{font-size:11px;color:var(--muted);font-weight:normal}.ux-roadmap i{font-style:normal;color:var(--accent)}.ux-progress-card{display:none!important}.ux-featured{margin-top:12px;padding:18px}.ux-feature-title h2{font-size:21px}.ux-benefit{font-size:16px}.ux-feature-top{margin-bottom:12px}.ux-subnav{gap:6px;margin:8px 0 12px}.ux-subnav button{min-height:34px!important;padding:6px 9px!important;font-size:12px!important;border-radius:8px!important;box-shadow:none!important}.ux-heading{font-size:17px!important;margin:12px 0 8px!important}.ux-flow-guide{padding:16px;background:var(--accent-soft);border:1px solid var(--line);border-radius:15px;margin:14px 0}.ux-flow-guide[hidden]{display:none!important}.ux-flow-guide h2{font-size:20px;margin:7px 0!important}.ux-flow-guide h2:before{display:none!important}.ux-flow-guide p{font-size:13px;line-height:1.7;margin:6px 0 12px}.ux-flow-guide button{font-size:13px;min-height:38px;padding:8px 12px;border-radius:9px;box-shadow:none}.ux-flow-count{font:700 11px Arial,sans-serif;color:var(--accent);display:flex;justify-content:space-between;align-items:center}.ux-flow-count span{display:flex;gap:4px}.ux-flow-count i{width:23px;height:4px;border-radius:4px;background:var(--line)}.ux-flow-count i.done{background:var(--accent)}@media(min-width:600px){.ux-hero img{width:170px;height:110px;top:22px}.ux-hero p{padding-right:180px}.ux-hero h1{font-size:29px}}
+@media(max-width:420px){.ux-hero h1{font-size:24px;padding-right:90px}.ux-hero img{width:100px;height:80px;top:47px}.ux-hero p{padding-right:0;max-width:230px}.ux-topline{font-size:16px}.ux-topline small{font-size:10px}}
+/* Explain premium features through concrete outcomes. */
+.ux-benefits{padding:0;background:transparent;border:none;color:var(--fg)}.ux-benefits>h2{font-size:24px;line-height:1.6;margin:8px 0!important}.ux-benefits-lead{font-size:14px;color:var(--muted);line-height:1.8}.ux-benefit-group{margin:24px 0}.ux-benefit-group>span{display:block;font-size:12px;font-weight:bold;color:var(--accent);padding:0 4px 8px}.ux-benefit-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:20px;margin-bottom:12px}.ux-product-icon{width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:23px;margin-bottom:10px}.ux-benefit-card h3{font-size:20px;line-height:1.5;margin:0 0 8px}.ux-benefit-card p{font-size:14px;line-height:1.9;margin:10px 0}.ux-benefit-card strong{font-weight:bold}.ux-benefit-card .ux-problem{font-size:13px;color:#896446;background:#fbf2e6;padding:9px 11px;border-radius:9px}.ux-sample{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--field);font-size:13px}.ux-sample>small{font-size:10px;color:var(--muted);display:block;margin-bottom:8px}.ux-sample table{width:100%;font-size:12px;border-collapse:collapse}.ux-sample th,.ux-sample td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:center}.ux-sample th:first-child{text-align:left}.ux-wish-sample>div{padding:7px 0;border-bottom:1px solid var(--line)}.ux-wish-sample b{font-size:11px;color:var(--accent);margin-right:12px}.ux-wish-sample span{float:right;color:var(--muted)}.ux-check-sample>div{padding:5px 0}.ux-family-sample{text-align:center}.ux-family-sample>span{display:inline-block;background:var(--surface);border-radius:12px;padding:10px 20px;font-size:14px}.ux-family-sample>b{padding:0 16px;color:var(--accent)}.ux-family-sample p{font-size:11px;margin-bottom:0}.ux-benefit-card .ux-free-line{font-size:11px;line-height:1.7;color:var(--accent);font-weight:bold}.ux-benefit-card>button{width:100%;min-height:44px;border-radius:10px;font-size:13px;box-shadow:none;color:var(--accent);border:1px solid var(--line);background:var(--accent-soft);padding:10px}.ux-benefit-card .ux-secondary-link{background:transparent;border:none;font-size:12px;text-decoration:underline;min-height:36px;margin-top:4px}.ux-product-limit{display:block;font-size:10px;line-height:1.8;color:var(--muted);margin-top:10px}.ux-package{border:1px solid #dfd5b4;background:#fffbef;padding:20px;border-radius:18px;color:#2d4537}.ux-package h3{font-size:23px;line-height:1.6;margin:8px 0}.ux-package>p{font-size:13px}.ux-package .ux-plan-compare{margin-top:16px}.ux-benefits .ux-package .ux-honest{font-size:11px!important}@media(max-width:420px){.ux-benefit-card{padding:16px}.ux-benefit-card h3{font-size:18px}.ux-benefits>h2{font-size:22px}.ux-package{padding:16px}.ux-package h3{font-size:20px}}
+.ux-benefit-example{margin:12px 0;font-size:12px;color:var(--accent)}.ux-benefit-example summary{cursor:pointer;min-height:32px;padding:6px 0;font-weight:bold}.ux-benefit-example .ux-sample{margin:6px 0 10px}.ux-benefits>.ux-package{margin-top:18px}
+
+#uxHome #hkBanner.on{display:block!important;margin:12px 0!important}
+#uxHome .wtop{display:block!important;width:100%;margin:12px 0!important;box-sizing:border-box}
+.ux-sub{font-size:16px;margin:18px 0 4px}
+
+.ux-dlnote{margin:-4px 0 14px;padding:10px 14px;background:#fff;border:1.5px dashed #e3b9b2;border-radius:14px;font-size:12.5px;line-height:1.6;color:#4a5a63}
+.ux-dlnote p{margin:0 0 4px;text-indent:-1.1em;padding-left:1.1em}.ux-dlnote p:last-child{margin:0;color:#7a2a1f;font-weight:700}
+
+/* 調整基準の行: 番号 → 題名 → 説明 の順に、1行ずつ縦に並べる */
+.check .txt .no{display:block; width:fit-content; margin:0 0 4px; padding:1px 10px; font-size:12px; font-weight:800; color:#0b5f52; background:#dff1ec}
+.check .txt{line-height:1.5}
+.check .txt small{display:block; margin-top:5px; padding:4px 8px; font-size:12.5px; line-height:1.5; color:#5a6a72; background:#f3f6f5; border-radius:8px}
+
+/* 点数アップのアドバイス: 見出し・項目をカードにして読みやすく */
+#advBody .advh{margin:14px 0 8px; font-size:15px; font-weight:800; color:#0b5f52; background:#e3f3ee; border-radius:12px; padding:8px 12px}
+#advBody .advh:first-child{margin-top:0}
+#advBody .advl{list-style:none!important; padding:0!important; margin:0!important; display:grid; gap:8px}
+#advBody .advl li{font-size:14px!important; line-height:1.65!important; color:var(--fg,#1d2a30); background:#fff; border:1.5px solid #d5e6e0; border-radius:12px; padding:10px 12px}
+#advBody .advl .pn{margin-right:6px; vertical-align:1px}
+#advBody .advfoot{margin:14px 0 0; font-size:12.5px; line-height:1.6; color:#5a6a72; background:#f3f6f5; border-radius:10px; padding:8px 10px}
+#advBody .hint{font-size:14px; line-height:1.6}
+
+/* 「この順番で進めましょう」: 数字・イラスト・題名を大きく */
+.ux-roadmap h2{font-size:19px!important;margin:0 0 2px!important}
+.ux-roadmap .rm-sub{margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+.ux-roadmap>button{gap:10px!important;padding:10px 2px!important;min-height:72px!important}
+.ux-roadmap>button>b{width:34px!important;height:34px!important;font-size:18px!important;font-weight:900;background:#2f8f7e!important;color:#fff!important}
+.ux-roadmap .rm-ill{flex:none;width:52px;height:52px;border-radius:14px;background:#eaf6f2;display:grid;place-items:center}
+.ux-roadmap .rm-ill svg{width:38px;height:38px}
+.ux-roadmap strong{font-size:17px!important;font-weight:800}
+.ux-roadmap small{font-size:12.5px!important}
+
+/* 小さめに調整(2回目) */
+.ux-roadmap{padding:10px 12px!important;margin:6px 0 14px!important}
+.ux-roadmap h2{font-size:15px!important;white-space:nowrap;margin:0 0 4px!important}
+.ux-roadmap .rm-sub{display:none}
+.ux-roadmap>button{gap:8px!important;padding:6px 0!important;min-height:52px!important}
+.ux-roadmap>button>b{width:24px!important;height:24px!important;font-size:13px!important}
+.ux-roadmap .rm-ill{width:38px;height:38px;border-radius:10px}
+.ux-roadmap .rm-ill svg{width:28px;height:28px}
+.ux-roadmap strong{font-size:14.5px!important}
+.ux-roadmap small{font-size:11px!important}
+.ux-roadmap>button>span{gap:1px!important}
+
+/* 空き更新アラートの紹介カードを小さく */
+.ux-featured{padding:12px 14px!important;line-height:1.5!important;margin:8px 0 14px!important}
+.ux-featured .ux-feature-top{margin-bottom:8px!important}
+.ux-featured .ux-recommended{font-size:11.5px!important;padding:3px 10px!important;border-radius:9px!important}
+.ux-featured .ux-premium{font-size:11px!important;padding:3px 9px!important}
+.ux-featured .ux-bell{width:42px!important;height:42px!important;border-radius:12px!important;flex:none}
+.ux-featured .ux-bell svg{width:22px!important;height:22px!important}
+.ux-featured .ux-feature-title{gap:8px!important}
+.ux-featured .ux-feature-title h2{font-size:17px!important;margin:0!important;line-height:1.3!important}
+.ux-featured .ux-kicker{font-size:11px!important}
+.ux-featured .ux-benefit{font-size:14px!important;line-height:1.55!important;margin:8px 0 4px!important}
+.ux-featured .ux-note{font-size:12px!important;line-height:1.5!important;margin:0 0 8px!important}
+.ux-featured .ux-preview{padding:8px 10px!important;margin:0 0 8px!important;border-radius:12px!important}
+.ux-featured .ux-preview>span{font-size:10.5px!important}
+.ux-featured .ux-preview>b{font-size:13.5px!important;margin:3px 0!important;display:block}
+.ux-featured .ux-preview>div{display:flex;align-items:center;gap:6px;margin:4px 0!important}
+.ux-featured .ux-old,.ux-featured .ux-new{font-size:13px!important;padding:3px 9px!important;border-radius:8px!important;white-space:nowrap;min-height:0!important}
+.ux-featured .ux-preview small{font-size:10.5px!important}
+.ux-featured .ux-steps{margin:0 0 8px!important;gap:4px!important}
+.ux-featured .ux-steps li{font-size:11.5px!important;line-height:1.35!important}
+.ux-featured .ux-steps b{width:22px!important;height:22px!important;font-size:12px!important}
+.ux-featured .ux-wide{font-size:14px!important;min-height:44px!important;padding:8px 10px!important}
+.ux-featured .ux-honest{font-size:11px!important;line-height:1.5!important;margin:6px 0 0!important}
+
+/* アラート例: 園名とイラスト・人数を目立たせる */
+.ux-featured .ux-pv-name{display:flex;align-items:center;gap:10px;margin:6px 0 8px}
+.ux-featured .ux-pv-ill{flex:none;width:46px;height:46px;border-radius:12px;background:#fff1ea;display:grid;place-items:center;font-style:normal}
+.ux-featured .ux-pv-ill svg{width:34px;height:34px}
+.ux-featured .ux-pv-name>span{display:flex;flex-direction:column;gap:0;font-size:inherit!important}
+.ux-featured .ux-pv-name b{font-size:19px;font-weight:900;color:#1b3a30;line-height:1.3}
+.ux-featured .ux-pv-name em{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:#2f8f7e;border-radius:999px;padding:1px 9px;width:fit-content;margin-top:2px}
+.ux-featured .ux-pv-chg{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0}
+.ux-featured .ux-pv-chg>span{display:flex;flex-direction:column;align-items:center;flex:1;border-radius:12px;padding:5px 6px;font-size:13px!important;font-weight:800;white-space:nowrap}
+.ux-featured .ux-pv-chg>span small{font-size:10.5px!important;font-weight:700}
+.ux-featured .ux-pv-chg>span b{font-size:26px;font-weight:900;line-height:1.1;display:inline}
+.ux-featured .ux-pv-chg .ux-old{background:#eceeea;color:#7a868b}
+.ux-featured .ux-pv-chg .ux-new{background:#d8f0d9;color:#1f6b36;box-shadow:0 0 0 2px #7cc58a}
+.ux-featured .ux-pv-chg>strong{font-size:20px;color:#2f8f7e}
+.ux-featured .ux-pv-up{margin:6px 0 4px;text-align:center;font-size:13px;font-weight:800;color:#1f6b36;background:#eaf8ea;border-radius:999px;padding:3px 8px}
+.ux-featured .ux-pv-chg>span u{text-decoration:none;display:block;white-space:nowrap}
+
+/* 空きが変わった園のお知らせ(ホーム) */
+.wtop .wcard{display:block;background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;color:#3b2a1a}
+.wtop .wc-name{display:flex;align-items:center;gap:10px}
+.wtop .wc-ill{flex:none;width:44px;height:44px;border-radius:12px;background:#fff1ea;display:grid;place-items:center;font-style:normal}
+.wtop .wc-ill svg{width:32px;height:32px}
+.wtop .wc-name>span{display:flex;flex-direction:column;flex:1;min-width:0}
+.wtop .wc-name b{font-size:18px;font-weight:900;line-height:1.3;color:#1b3a30;overflow-wrap:anywhere}
+.wtop .wc-name em{font-style:normal;font-size:11.5px;font-weight:800;color:#fff;background:#2f8f7e;border-radius:999px;padding:1px 9px;width:fit-content;margin-top:2px}
+.wtop .wc-name u{text-decoration:none;font-size:26px;color:#d9573f;font-weight:700}
+.wtop .wc-chg{display:flex;align-items:center;gap:8px;margin:8px 0 4px}
+.wtop .wc-chg>span{flex:1;display:flex;flex-direction:column;align-items:center;border-radius:12px;padding:4px 6px;font-size:13px;font-weight:800;white-space:nowrap}
+.wtop .wc-chg small{font-size:10.5px;font-weight:700}
+.wtop .wc-chg b{font-size:24px;font-weight:900;line-height:1.1;display:inline}
+.wtop .wc-old{background:#eceeea;color:#7a868b}
+.wtop .wc-new{background:#d8f0d9;color:#1f6b36;box-shadow:0 0 0 2px #7cc58a}
+.wtop .wc-chg>strong{font-size:20px;color:#2f8f7e}
+.wtop .wc-msg{display:block;text-align:center;font-size:13px;font-weight:800;color:#1f6b36;background:#eaf8ea;border-radius:999px;padding:3px 8px}
+#vList tr.wflash th,#vList tr.wflash td{background:#fff3c4!important;transition:background .4s}
+.wtop .wc-chg>span u{text-decoration:none;display:block;white-space:nowrap;font-size:13px}
+
+/* お知らせ(ホーム)を、トップのアラート例と同じ大きさに */
+#uxHome .wtop{padding:10px 12px!important;margin:8px 0!important;border-radius:16px!important}
+#uxHome .wtop .wdm{font-size:10.5px!important;padding:2px 9px!important}
+#uxHome .wtop .wh{font-size:14px!important;line-height:1.4!important;margin:4px 0 2px!important;display:block}
+#uxHome .wtop .wcard{padding:8px 10px!important;margin:6px 0!important;border-radius:12px!important}
+#uxHome .wtop .wc-name{gap:8px!important}
+#uxHome .wtop .wc-ill{width:38px!important;height:38px!important;border-radius:10px!important}
+#uxHome .wtop .wc-ill svg{width:28px!important;height:28px!important}
+#uxHome .wtop .wc-name b{font-size:15.5px!important}
+#uxHome .wtop .wc-name em{font-size:10.5px!important}
+#uxHome .wtop .wc-name u{font-size:20px!important}
+#uxHome .wtop .wc-chg{margin:6px 0 3px!important;gap:6px!important}
+#uxHome .wtop .wc-chg>span{padding:3px 4px!important;border-radius:10px!important}
+#uxHome .wtop .wc-chg small{font-size:10px!important}
+#uxHome .wtop .wc-chg>span u{font-size:12px!important}
+#uxHome .wtop .wc-chg b{font-size:21px!important}
+#uxHome .wtop .wc-chg>strong{font-size:16px!important}
+#uxHome .wtop .wc-msg{font-size:12px!important;padding:2px 8px!important}
+#uxHome .wtop .wgo{font-size:11.5px!important;line-height:1.4!important;margin-top:2px!important;display:block}
+
+/* 通える園を探す: 説明を整理 */
+#fIntro{display:none!important}
+#secFind .ux-trust{display:none!important}
+.ux-fguide{display:grid;gap:8px;margin:4px 0 10px}
+.ux-fguide .fg-row{display:flex;gap:10px;align-items:flex-start;background:#f3f9f7;border-radius:12px;padding:9px 12px}
+.ux-fguide .fg-row i{font-style:normal;font-size:22px;line-height:1.2;flex:none}
+.ux-fguide .fg-row b{font-size:14px;color:#0b5f52}
+.ux-fguide .fg-row p{margin:2px 0 0;font-size:13px;line-height:1.55;color:#34454c}
+.ux-fguide .fg-note{background:#fff7e6;border:1.5px solid #f1d9a6;border-radius:12px;padding:9px 12px}
+.ux-fguide .fg-note b{font-size:13.5px;color:#8a5a00}
+.ux-fguide .fg-note ul{margin:6px 0 0;padding-left:18px}
+.ux-fguide .fg-note li{font-size:12.5px;line-height:1.55;color:#4a4030;margin:2px 0}
+#hkFnear .aznear::before{content:'📍 近い順に並べる';display:block;font-weight:800;font-size:14px;color:#0b5f52;margin-bottom:6px}
+
+/* 点数分布タブの「有料」表示 */
+.dbx>summary .dpaid{display:inline-block;margin-left:6px;padding:1px 9px;font-size:11.5px;font-weight:900;color:#fff;background:#c0862b;border-radius:999px;vertical-align:2px;white-space:nowrap}
+
+/* 「次は、○○」ボタンを目立たせる */
+.ux-flow-guide button{display:block;width:100%;min-height:50px!important;padding:12px 14px!important;font-size:16px!important;font-weight:900!important;color:#fff!important;background:#2f8f7e!important;border:0!important;border-radius:14px!important;box-shadow:0 4px 0 #1f6f61!important;text-align:center}
+.ux-flow-guide button:active{transform:translateY(2px);box-shadow:0 2px 0 #1f6f61!important}
+
+/* 「次は、○○」ボタン: 小さめ・青・イラスト付き */
+.ux-flow-guide button{display:flex!important;align-items:center;justify-content:center;gap:8px;width:auto!important;max-width:100%;min-height:42px!important;padding:8px 16px!important;font-size:14.5px!important;color:#fff!important;background:#2a6fd1!important;border-radius:999px!important;box-shadow:0 3px 0 #1d4f9c!important}
+.ux-flow-guide button:active{box-shadow:0 1px 0 #1d4f9c!important}
+.ux-flow-guide button .fg-ill{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.ux-flow-guide button .fg-ill svg{width:17px;height:17px}
+
+/* 見学メモ: ○△✕の欄も同じ画面に出す(フリーメモは「そのほかのメモ」と重なるので隠す) */
+#vForm.vmode-memo label[for="v-rmemo"],#vForm.vmode-memo #v-rmemo{display:none!important}
+
+/* メモあり: ○△✕の一覧をカード風に */
+#vList .vfull .vml{list-style:none!important;padding:0!important;margin:6px 0 0!important;display:grid;gap:5px}
+#vList .vfull .vml li{display:block;padding:7px 10px;border-radius:10px;background:#f3f9f7;font-size:13.5px;font-weight:700;line-height:1.5;color:#1d2a30}
+#vList .vfull .vml li.qno{background:#f4f5f4;color:#8a969b;font-weight:600}
+#vList .vfull .vml li .qa{display:inline-block;margin-left:4px;color:#0b5f52}
+#vList .vfull .vml li{padding:5px 10px!important;font-size:13px!important}
+#vList .vfull .vml{gap:4px!important}
+
+/* 見学した園の行: 総評(A/B/C) */
+#vList .rgr{display:flex;align-items:center;gap:6px;margin:4px 0 2px}
+#vList .rgr em{font-style:normal;font-size:12.5px;font-weight:800;color:#34454c}
+#vList .rgr .gb{font-size:18px!important;padding:0 12px!important;border-radius:8px}
+#vList .rgr small{font-size:11.5px!important;font-weight:700;color:#5a6a72}
+
+/* 見学した園: 園名をイラスト付きで目立たせる */
+#vList .vtbl th[scope=row] .fn{display:flex!important;align-items:center;gap:8px;margin:0 0 4px;font-size:16px!important;font-weight:900!important;line-height:1.35;color:#1b3a30}
+#vList .fn-ill{flex:none;width:36px;height:36px;border-radius:10px;background:#fff1ea;display:grid;place-items:center;font-style:normal}
+#vList .fn-ill svg{width:26px;height:26px}
+#vList .vtbl th[scope=row]{padding-top:10px!important}
+#vList .vtbl th[scope=row]>small:not(.rs){display:block;margin:0 0 4px 44px;font-size:11.5px}
+
+/* トップ上部: アプリ名を目立たせ、「進め方を見る」を押せるボタンに */
+.ux-topline{padding:14px 3px!important}
+.ux-topline>strong{font-size:26px!important;font-weight:900;letter-spacing:.02em;color:#1f6f61}
+.ux-topline>strong small{font-size:11.5px!important;font-weight:800;color:#fff;background:#2f8f7e;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:4px}
+.ux-topline button{font-size:13px!important;font-weight:800;min-height:38px!important;padding:6px 12px!important;border-radius:999px!important;color:#fff!important;background:#2a6fd1!important;border:0!important;box-shadow:0 3px 0 #1d4f9c!important;white-space:nowrap}
+.ux-how{margin:10px 0 6px;padding:12px 14px;border:2px solid #bcd3f2;background:#f1f6fe;border-radius:16px}
+.ux-how[hidden]{display:none}
+.ux-how>b{display:block;font-size:15px;color:#1d4f9c;margin-bottom:8px}
+.ux-how ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.ux-how li{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:12px;padding:8px 10px}
+.ux-how li i{flex:none;width:24px;height:24px;border-radius:50%;background:#2a6fd1;color:#fff;font-style:normal;font-weight:900;font-size:13px;display:grid;place-items:center;margin-top:1px}
+.ux-how li span{font-size:12.5px;line-height:1.5;color:#34454c}
+.ux-how li strong{display:block;font-size:14px;color:#1b3a30}
+.ux-how p{margin:8px 0 0;font-size:12px;color:#5a6a72}
+
+/* メモあり: 行の下に横幅いっぱいで、1項目1行のコンパクト表示 */
+#vList tr.vmemo-row>td{padding:0 0 10px!important;border:0!important;background:transparent!important}
+#vList tr.vmemo-row details.vmemo{margin:0!important;max-width:none!important;width:100%}
+#vList tr.vmemo-row details.vmemo>summary{margin:0 0 4px}
+#vList tr.vmemo-row details.vmemo[open]{background:#f7fbfa;border-radius:12px;padding:6px 8px}
+#vList tr.vmemo-row details.vmemo p{display:flex!important;align-items:baseline;gap:8px;margin:0!important;padding:5px 8px!important;background:transparent!important;border-radius:0!important;border-bottom:1px dotted #d3e3de;font-size:13px!important;line-height:1.45!important}
+#vList tr.vmemo-row details.vmemo p b{flex:none;font-size:12.5px!important;white-space:nowrap;color:#0b5f52}
+#vList tr.vmemo-row details.vmemo p .none{color:#98a4a9;font-style:normal}
+#vList tr.vmemo-row details.vmemo p.vtot{align-items:center}
+#vList tr.vmemo-row .vfull .vml{grid-template-columns:1fr 1fr;gap:4px!important}
+#vList tr.vmemo-row .vfull .vml li{padding:4px 8px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vList tr.vmemo-row .vfull .vml{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#vList tr.vmemo-row>td{max-width:0;width:100%;overflow:hidden}
+#vList tr.vmemo-row details.vmemo p.vtot{display:none!important}
+#vList tr.vmemo-row .vfull .vml li{text-align:left}
+
+/* ○△✕の一覧: 1列で、項目名を全部見せる */
+#vList tr.vmemo-row .vfull .vml{grid-template-columns:1fr!important;gap:4px!important}
+#vList tr.vmemo-row .vfull .vml li{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;padding:6px 10px!important;font-size:13px!important;line-height:1.45!important;text-align:left!important;display:block}
+
+/* メモあり > 確認した項目: 小さく・記号を色つきの丸で */
+#vList tr.vmemo-row .vfull .vml{gap:3px!important}
+#vList tr.vmemo-row .vfull .vml li{display:flex!important;align-items:center;gap:8px;padding:3px 8px!important;font-size:12px!important;font-weight:700!important;line-height:1.35!important;border-radius:8px!important;min-height:0}
+#vList tr.vmemo-row .vfull .vml li .mk{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#9aa7ae}
+#vList tr.vmemo-row .vfull .vml li .mk-g{background:#1f9d6f}
+#vList tr.vmemo-row .vfull .vml li .mk-w{background:#e0a21b}
+#vList tr.vmemo-row .vfull .vml li .mk-b{background:#e0453a}
+#vList tr.vmemo-row .vfull .vml li .mk-q{background:#c6cdd1}
+#vList tr.vmemo-row .vfull .vml li .qa{margin-left:auto!important;font-size:11px!important;padding:0 8px!important;border:1px solid #9fcfc0;border-radius:999px;background:#e6f4ef;font-weight:700;white-space:nowrap}
+
+/* 園を比べる: すべての園の比較表をここに表示 */
+#hkAll.hkall{margin-top:10px}
+#hkAll .tblwrap{overflow-x:auto}
+
+/* 希望園を並べるページ(ステップ4) */
+body[data-focus=tabWish] #viewVisit>:not(#hkPlus){display:none!important}
+body[data-focus=tabWish] #hkPlus>:not(#hkD6){display:none!important}
+body[data-focus=tabWish] #hkD6{border:1px solid #bed7c6;border-radius:20px;background:var(--surface);margin:12px 0}
+body[data-focus=tabWish] #hkD6>summary{font-size:18px;padding:16px}
+body[data-focus=tabWish] #hkPlus{border:none;box-shadow:none;padding:0;background:transparent}
+
+/* 希望園リスト: 見やすいカード + 3段階の入りやすさ */
+#hkWish .wk{border:1.5px solid #d6e6e0;border-radius:16px;background:#fff;padding:12px;margin:0 0 10px;box-shadow:0 2px 8px #2349370a}
+#hkWish .wk-top{display:flex;align-items:center;gap:8px}
+#hkWish .wk-n{flex:none;min-width:38px;text-align:center;padding:3px 8px;border-radius:999px;background:#2f8f7e;color:#fff;font-size:13px;font-weight:900}
+#hkWish .wk-ill{flex:none;width:34px;height:34px;border-radius:10px;background:#fdeee7;display:grid;place-items:center}
+#hkWish .wk-ill svg{width:24px;height:24px}
+#hkWish .wk-name{flex:1;min-width:0;font-size:17px;font-weight:900;line-height:1.3;color:#1f3a33;word-break:break-all}
+#hkWish .wk-btn{flex:none;display:flex;gap:4px}
+#hkWish .wk-btn button{width:30px!important;height:30px!important;min-height:30px!important;min-width:30px!important;padding:0!important;font-size:14px!important;border-width:1.5px!important;border-radius:9px!important}
+#hkWish .wk-sub{margin:8px 0 0;font-size:12px;color:#5b6f69;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+#hkWish .wk-meter{margin-top:9px}
+#hkWish .wk-ml{display:block;font-size:11.5px;font-weight:700;color:#5b6f69;margin-bottom:4px}
+#hkWish .wk-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#hkWish .wk-seg b{display:block;text-align:center;padding:6px 2px;border-radius:9px;background:#eef1f0;color:#9aa7a2;font-size:12.5px;font-weight:800;white-space:nowrap}
+#hkWish .wk-seg.easy .e{background:#1f9d6f;color:#fff}
+#hkWish .wk-seg.mid .m{background:#e0a21b;color:#fff}
+#hkWish .wk-seg.hard .h{background:#e0453a;color:#fff}
+#hkWish .wk-none{display:block;margin-top:4px;font-size:11px;color:#7a8a85}
+#hkWish .wk-num{margin-top:8px;font-size:13px;color:#33504a}
+#hkWish .wk-num b{font-size:15px}
+#hkWish .wk .wmap{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700}
+#hkD6>#hkWish{padding:4px 12px 14px}
+#hkWish .hint{line-height:1.6!important}
+#hkWish ul.hint{gap:8px!important}
+
+/* 追加タブを常に表示 / 園名は横書きでバランスよく */
+#hkWish .wk-add{margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:#eef7f4;border:1.5px solid #bfe3d8}
+#hkWish .wk-add .field{margin:0 0 6px;font-size:14px;font-weight:800;color:#1f6f60}
+#hkWish .wk-addrow{display:flex;gap:8px}
+#hkWish .wk-addrow select{flex:1;min-width:0;min-height:44px}
+#hkWish .wk-addrow button{flex:none;min-height:44px;padding:0 18px}
+#hkWish .wk-top{flex-wrap:nowrap}
+#hkWish .wk-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal!important;writing-mode:horizontal-tb}
+#hkWish .wk-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#hkWish .wk-foot .wmap{margin:0!important}
+#hkWish .wk-foot .wk-btn{margin-left:auto}
+
+/* 希望園カード: コンパクト版 */
+#hkWish .wk{padding:9px 10px!important;margin:0 0 8px!important;border-radius:13px!important}
+#hkWish .wk-top{gap:7px!important}
+#hkWish .wk-n{min-width:0!important;padding:2px 8px!important;font-size:12px!important}
+#hkWish .wk-ill{width:28px!important;height:28px!important;border-radius:8px!important}
+#hkWish .wk-ill svg{width:20px!important;height:20px!important}
+#hkWish .wk-name{font-size:15.5px!important}
+#hkWish .wk-btn{gap:3px!important}
+#hkWish .wk-btn button{width:26px!important;height:26px!important;min-height:26px!important;min-width:26px!important;font-size:12px!important;border-radius:8px!important}
+#hkWish .wk-sub{margin:5px 0 0!important;font-size:11.5px!important;gap:2px 8px!important}
+#hkWish .wk-seg{margin-top:7px!important;gap:3px!important}
+#hkWish .wk-seg b{padding:4px 2px!important;font-size:11.5px!important;border-radius:7px!important}
+#hkWish .wk-foot{display:flex;align-items:center;justify-content:space-between;margin-top:7px!important}
+#hkWish .wk-num{font-size:12px!important;margin:0!important}
+#hkWish .wk-num b{font-size:13.5px!important}
+#hkWish .wk .wmap{font-size:12px!important;margin:0!important;white-space:nowrap}
+
+/* 希望順位: 2園から有料の表示 */
+.paidtag{font-size:11.5px;font-weight:800;color:#b4532a;white-space:nowrap}
+.ux-subnav button .paidtag{display:block;font-size:10px;margin-top:1px}
+#hkWish .wk-paid{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fff6e6;border:1.5px solid #f0d9a0}
+#hkWish .wk-paid b{display:flex;align-items:center;gap:6px;font-size:14.5px;color:#8a4a12}
+#hkWish .wk-paid p{margin:5px 0 0;font-size:12.5px;line-height:1.6;color:#6b5a3a}
+#hkWish .wk-paid .wk-paid2{font-weight:700;color:#b4532a}
+#hkWish .wk-paid svg{width:18px;height:18px}
+.ux-subnav button[aria-pressed=true] .paidtag{color:#ffe7a8}
+
+/* 空き更新アラート: 園の名前で探して、ON/OFFだけ */
+#hkWatch .wsrch{margin:6px 0 12px;padding:10px 12px;border-radius:14px;background:#eef7f4;border:1.5px solid #bfe3d8}
+#hkWatch .wsrch .field{margin:0 0 6px;font-size:14px;font-weight:800;color:#1f6f60}
+#hkWatch .wsrch input[type=search]{width:100%;box-sizing:border-box;min-height:44px}
+#hkWatch .wsh{margin:12px 0 4px;font-size:13px;font-weight:800;color:#1f3a33}
+#hkWatch .wsw-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;margin-top:6px;border-radius:12px;background:#fff;border:1px solid #d6e6e0}
+#hkWatch .wsw-n{display:flex;align-items:center;gap:8px;min-width:0}
+#hkWatch .wsw-n .wc-ill{flex:none;width:28px;height:28px;border-radius:8px;background:#fdeee7;display:grid;place-items:center}
+#hkWatch .wsw-n .wc-ill svg{width:20px;height:20px}
+#hkWatch .wsw-n b{display:block;font-size:15px;color:#1f3a33;line-height:1.3}
+#hkWatch .wsw-n small{display:block;font-size:11px;color:#6b7d77}
+#hkWatch .wsw{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 4px 3px 10px;border-radius:999px;border:2px solid #c6cdd1;background:#eef1f0;color:#7a8a85;font-size:12px;font-weight:900;box-shadow:none}
+#hkWatch .wsw i{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003}
+#hkWatch .wsw.on{background:#1f9d6f;border-color:#1f9d6f;color:#fff;flex-direction:row}
+#hkWatch .wsw:not(.on){flex-direction:row-reverse;padding:3px 10px 3px 4px}
+
+/* 希望園: 入りやすさの目安がわかる(目立つ帯) */
+#hkWish .wk-ease{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:11px 12px;border-radius:14px;background:linear-gradient(135deg,#1f9d6f,#2f8f7e);color:#fff;box-shadow:0 3px 0 #1a7a5a}
+#hkWish .wk-ease i{flex:none;width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:22px}
+#hkWish .wk-ease b{display:block;font-size:16.5px;font-weight:900;line-height:1.35;color:#fff}
+#hkWish .wk-ease small{display:block;margin-top:2px;font-size:11.5px;line-height:1.45;color:#e6f7f0;font-weight:700}
+
+/* トップ: 希望園を並べる の下の目立つ説明 */
+.ux-roadmap .rm-ease{display:inline-block;align-self:flex-start;margin-top:3px;padding:3px 10px;border-radius:999px;background:#1f9d6f;color:#fff;font-style:normal;font-size:12px;font-weight:900;line-height:1.5;box-shadow:0 2px 0 #1a7a5a}
+.ux-roadmap .rm-ease{white-space:nowrap;font-size:11.5px!important;padding:2px 9px!important}
+.ux-roadmap .rm-ease{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;color:#1f7a5a!important;font-size:11px!important;font-weight:800!important}
+
+/* 希望園ページ: タイトル大きく / 青いタブ小さく / 入りやすさは1行 */
+body[data-focus=tabWish] #hkD6>summary{font-size:22px!important;font-weight:900!important}
+body[data-focus=tabWish] #hkD6>summary .paidtag{font-size:12.5px}
+#hkWish .wk-ease1{margin:0 0 10px;font-size:14px;font-weight:800;color:#1f7a5a;white-space:nowrap}
+.ux-flow-guide button{min-height:0!important;padding:7px 14px!important;font-size:14px!important;gap:8px!important;box-shadow:0 3px 0 #2c4f9a!important}
+.ux-flow-guide button .fg-ill{width:28px!important;height:28px!important}
+.ux-flow-guide button .fg-ill svg{width:18px!important;height:18px!important}
+
+/* 希望園ページ: 上のタイトルを大きく / 下の見出しは小さく / 入りやすさは上のタイトルの下 */
+body[data-focus=tabWish] #hkD6>summary{font-size:15px!important;font-weight:800!important}
+body[data-focus=tabWish] #hkD6>summary .paidtag{font-size:11.5px}
+.ux-flow-guide h2{font-size:27px!important;line-height:1.3!important}
+.ux-flow-guide .fg-ease{margin:2px 0 6px!important;font-size:14.5px!important;font-weight:800!important;color:#1f7a5a!important;white-space:nowrap}
+
+/* 下のメニュー: 1行・枠つき */
+.ux-nav{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:5px!important}
+.ux-nav button{white-space:nowrap!important;word-break:keep-all!important;min-height:42px!important;padding:6px 1px!important;font-size:11.5px!important;font-weight:800!important;letter-spacing:-.02em;border:1.5px solid #9fcfc0!important;background:#fff!important;color:#1f5f52!important;border-radius:10px!important;box-shadow:none!important}
+.ux-nav button[aria-current=page],.ux-nav button.on,.ux-nav button.active,.ux-nav button[aria-pressed=true]{background:#2f8f7e!important;border-color:#2f8f7e!important;color:#fff!important}
+
+/* 紙で申込む */
+details.paper{margin-top:10px;border:1.5px solid #bfe3d8;border-radius:14px;background:#f1f8f5;padding:0}
+details.paper>summary{padding:11px 12px;font-weight:800;font-size:14.5px;color:#1f6f60;cursor:pointer;list-style:none}
+details.paper>summary::-webkit-details-marker{display:none}
+details.paper>summary::after{content:' ▾';float:right}
+details.paper[open]>summary::after{content:' ▴'}
+details.paper ol{margin:0;padding:0 12px 4px 30px;font-size:13.5px;line-height:1.7;color:#33504a}
+details.paper li{margin-bottom:8px}
+details.paper>.hint{padding:0 12px 10px}
+
+/* 有料プラン: 王冠 + 有料 */
+.ux-package h3{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.ux-package h3 svg{flex:none;vertical-align:middle}
+.ux-package .ux-paidbadge{display:inline-block;padding:2px 10px;border-radius:999px;background:#e8903a;color:#fff;font-size:14px;font-weight:900;line-height:1.5}
+.ux-plan-compare b{display:flex;align-items:center;gap:4px}
+
+/* 候補・比較のタブ: 3つを横1列で均等に */
+.ux-subnav:has(>button:nth-child(3):last-child){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ux-subnav:has(>button:nth-child(3):last-child) button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px!important;padding:5px 2px!important;font-size:12.5px!important;font-weight:800;white-space:nowrap;line-height:1.3}
+.ux-subnav:has(>button:nth-child(3):last-child) button .paidtag{margin-top:1px;font-size:10px}
+
+/* マイページのタブ: 4つを横1列で均等に */
+.ux-subnav:has(>button:nth-child(4):last-child){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ux-subnav:has(>button:nth-child(4):last-child) button{display:flex;align-items:center;justify-content:center;min-height:44px!important;padding:5px 1px!important;font-size:12px!important;font-weight:800;white-space:nowrap;letter-spacing:-.02em;line-height:1.3}
+
+/* 一番上: タイトル・世田谷区版・進め方ボタンを1列に */
+.ux-topline{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important}
+.ux-topline>strong{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:23px!important;min-width:0}
+.ux-topline>strong small{margin-left:0!important;vertical-align:0!important;font-size:11px!important;padding:2px 7px!important;white-space:nowrap}
+.ux-topline button{flex:none;font-size:12px!important;min-height:34px!important;padding:5px 10px!important}
+
+/* 下のメニュー: 6つ(スケジュール追加) */
+.ux-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;padding:5px 4px calc(5px + env(safe-area-inset-bottom))!important}
+.ux-nav button{font-size:10px!important;letter-spacing:-.05em!important;padding:6px 0!important;border-radius:9px!important;border-width:1.5px!important;min-height:44px!important}
+.ux-subnav:has(>button:nth-child(4):last-child) button{font-size:11.5px!important;letter-spacing:-.04em!important}
+
+/* 一番上: 文字が大きい端末でも重ならないように */
+.ux-topline{flex-wrap:wrap!important;row-gap:6px!important}
+.ux-topline>strong{flex:1 1 auto!important;flex-wrap:wrap!important;white-space:normal!important;font-size:21px!important;row-gap:2px}
+.ux-topline>strong small{flex:none}
+.ux-topline button{flex:none!important;margin-left:auto}
+
+/* スケジュール: カレンダーをコンパクトに / あと何日はトップと同じ */
+#hkCal .cday{min-height:40px!important;padding:2px 0!important;font-size:13px!important;border-radius:8px!important;gap:1px!important}
+#hkCal .cday .dots{font-size:9px!important;gap:1px!important}
+#hkCal .cday .dots *{font-size:9px!important}
+#hkCal .cal7{gap:3px!important}
+#hkCal .cal7 .wd{font-size:10.5px!important}
+#hkCal .calh b{font-size:14px!important}
+#hkCal .calh button{min-height:28px!important;min-width:34px!important;font-size:11px!important}
+.hkb.hkb-sched{margin:8px 0 10px!important;cursor:default}
+
+/* 下のメニュー: かわいくシンプルに(アイコン+文字、枠なし) */
+body .ux-nav{display:flex!important;gap:0!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;background:#fff!important;border:none!important;border-radius:20px 20px 0 0!important;box-shadow:0 -4px 18px #1f5f5214!important;overflow:hidden}
+body .ux-nav button{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-height:52px!important;padding:2px 0!important;margin:0!important;border:none!important;background:transparent!important;box-shadow:none!important;color:#7a948d!important;border-radius:0!important;letter-spacing:0!important;font-weight:700!important;white-space:nowrap!important}
+body .ux-nav .nv-ic{display:grid;place-items:center;width:40px;height:26px;border-radius:999px;transition:background .2s}
+body .ux-nav .nv-ic svg{width:21px;height:21px}
+body .ux-nav .nv-lb{display:block;max-width:100%;font-size:10.5px;line-height:1.2;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+body .ux-nav button[aria-current=page]{background:transparent!important;color:#2f8f7e!important}
+body .ux-nav button[aria-current=page] .nv-ic{background:#dff2ec}
+body .ux-nav button[aria-current=page] .nv-lb{font-weight:900}
+
+/* ホーム: 預け先を探す(ステップ1〜5と同じ大きさ) */
+.ux-roadmap>button.rm-azuke>b{background:#f6d9d0!important;color:#c4553e!important}
+
+/* 下メニュー: スケジュールの下に「やることリスト」 */
+body .ux-nav .nv-lb small{display:block;font-size:.78em;font-weight:700;opacity:.85;letter-spacing:-.05em;margin-top:0;line-height:1.1}
+body .ux-nav button[data-nav=sched] .nv-lb{overflow:visible}
+
+.ux-roadmap small.rm-paid{display:flex;align-items:center;gap:4px;color:#b4782a;font-weight:800}.ux-roadmap .rm-cr{flex:none}
+/* roadmap compact v2 */
+body .ux-roadmap{padding:8px 10px!important}
+body .ux-roadmap h2{font-size:13px!important}
+body .ux-roadmap>button{gap:7px!important;padding:4px 0!important;min-height:0!important}
+body .ux-roadmap>button>b{width:20px!important;height:20px!important;font-size:11px!important}
+body .ux-roadmap .rm-ill{width:30px!important;height:30px!important;border-radius:8px!important}
+body .ux-roadmap .rm-ill svg{width:22px!important;height:22px!important}
+body .ux-roadmap strong{font-size:12.5px!important;line-height:1.25!important}
+body .ux-roadmap small,body .ux-roadmap .rm-ease{font-size:10.5px!important;line-height:1.3!important}
+body .ux-roadmap .rm-cr{width:11px;height:11px}
+body .ux-roadmap>button>span{gap:0!important}
+body .ux-roadmap>button>i{font-size:15px!important}
+
+.ux-alert-guide .ux-alert-main{font-weight:800;color:#1f7a5a;font-size:13.5px;line-height:1.6}
+/* topline one row v2 */
+body .ux-topline{flex-wrap:nowrap!important;gap:1.6vw!important;padding:10px 3px!important}
+body .ux-topline>strong{flex:1 1 auto!important;flex-wrap:nowrap!important;white-space:nowrap!important;font-size:5.4vw!important;gap:1.4vw!important;min-width:0}
+body .ux-topline>strong small{font-size:2.9vw!important;padding:1px 2vw!important}
+body .ux-topline button{flex:none!important;font-size:3vw!important;min-height:0!important;padding:1.6vw 2.6vw!important;box-shadow:0 2px 0 #1d4f9c!important;margin-left:0!important}
+@media(min-width:480px){body .ux-topline>strong{font-size:24px!important}body .ux-topline>strong small{font-size:12px!important}body .ux-topline button{font-size:13px!important;padding:6px 12px!important}}
+body .ux-topline>strong{font-size:7vw!important}
+@media(min-width:480px){body .ux-topline>strong{font-size:30px!important}}
+/* dlnote compact */
+body .ux-dlnote{padding:7px 10px!important;font-size:3.1vw!important;line-height:1.5!important;margin:-4px 0 10px!important;border-radius:12px!important}
+body .ux-dlnote p{margin:0 0 3px!important}
+@media(min-width:480px){body .ux-dlnote{font-size:12px!important}}
+
+.ux-benefit-card h3.ux-bh{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ux-bpaid{display:inline-block;padding:1px 9px;border-radius:999px;background:#e8903a;color:#fff;font-size:12px;font-weight:900;line-height:1.6}
+.ux-benefit-card .ux-free-line{display:flex;align-items:center;gap:5px;color:#b4782a;font-weight:800}
+.ux-benefit-card .ux-free-line .cr{flex:none}
+
+body .ux-featured .ux-recommended{background:#f2c14e!important;color:#5a3d00!important}
+body .ux-featured .ux-premium{display:inline-flex;align-items:center;gap:4px;background:#e8903a!important;color:#fff!important;font-weight:900}
+.ux-featured .ux-fpaid{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:1px 9px;border-radius:999px;background:#fff3d6;color:#b4782a;font-size:12px;font-weight:900}
+/* banner row one line */
+body .hkb .bm{flex-wrap:nowrap!important;gap:1.6vw!important;justify-content:center!important;align-items:baseline!important}
+body .hkb .bm>*{white-space:nowrap!important}
+body .hkb .bm .bl{font-size:2.7vw!important}
+body .hkb .bm .bd{font-size:5.2vw!important}
+body .hkb .bm .bdt{font-size:3vw!important}
+@media(min-width:480px){body .hkb .bm .bl{font-size:11px!important}body .hkb .bm .bd{font-size:22px!important}body .hkb .bm .bdt{font-size:12px!important}}
+/* banner cards: 見やすく */
+body .hkb .bm{display:grid!important;grid-template-columns:1fr auto!important;align-items:end!important;gap:0 2vw!important;background:#fff!important;border-radius:12px!important;border-left:5px solid #d93a2f!important;padding:2vw 3.4vw!important;margin:6px 0 !important;text-align:left!important}
+body .hkb .bm .bl{grid-column:1/-1!important;font-size:3.3vw!important;font-weight:800!important;color:#b4532a!important}
+body .hkb .bm .bd{font-size:8.6vw!important;line-height:1.15!important;color:#d93a2f!important}
+body .hkb .bm .bdt{font-size:3.7vw!important;font-weight:800!important;color:#7a2a1f!important;padding-bottom:1vw}
+body .hkb .bsub{display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;justify-content:space-between!important;background:#fff!important;border-radius:12px!important;border-left:5px solid #1f9d6f!important;padding:2vw 3.4vw!important;margin:6px 0!important;font-size:3.3vw!important;font-weight:800!important;color:#0b5f52!important;text-align:left!important}
+body .hkb .bsub b{font-size:8.6vw!important;line-height:1.15!important;color:#d93a2f!important}
+body .hkb .bsub span{flex:0 0 100%!important;font-size:3.1vw!important;font-weight:700!important;color:#4a5a63!important}
+@media(min-width:480px){body .hkb .bm .bl,body .hkb .bsub{font-size:14px!important}body .hkb .bm .bd,body .hkb .bsub b{font-size:34px!important}body .hkb .bm .bdt{font-size:15px!important}body .hkb .bsub span{font-size:13px!important}body .hkb .bm,body .hkb .bsub{padding:8px 14px!important}}
+/* banner numbers smaller */
+body .hkb .bm .bd,body .hkb .bsub b{font-size:6vw!important}
+body .hkb .bm .bl,body .hkb .bsub{font-size:3vw!important}
+body .hkb .bm .bdt{font-size:3.2vw!important}
+body .hkb .bsub span{font-size:2.9vw!important}
+body .hkb .bm,body .hkb .bsub{padding:1.6vw 3.2vw!important;margin:4px 0!important}
+@media(min-width:480px){body .hkb .bm .bd,body .hkb .bsub b{font-size:24px!important}body .hkb .bm .bl,body .hkb .bsub{font-size:13px!important}body .hkb .bm .bdt{font-size:14px!important}body .hkb .bsub span{font-size:12px!important}}
+
+.ux-secure{margin:12px 0 4px;padding:14px 14px 12px;background:linear-gradient(180deg,#e6f6ee,#f3fbf7);border:2px solid #2f8f7e;border-radius:16px;box-shadow:0 3px 0 #bfe3d3}
+.ux-secure-t{margin:0 0 8px;font-size:17px;font-weight:900;color:#17624f;display:flex;align-items:center;gap:6px}
+.ux-secure-t span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2f8f7e;font-size:16px}
+.ux-secure ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:13px;line-height:1.6;color:#2d4a43}
+.ux-secure li b{color:#17624f}
+/* benefits compact */
+body .ux-benefits>h2{font-size:5.6vw!important;line-height:1.45!important;margin:4px 0!important}
+body .ux-benefits-lead{font-size:3.3vw!important;line-height:1.6!important}
+body .ux-benefit-group>span{font-size:3.3vw!important}
+body .ux-benefit-card{padding:3vw 3.6vw!important;margin:2vw 0!important;border-radius:14px!important}
+body .ux-benefit-card .ux-product-icon{width:7.5vw!important;height:7.5vw!important;font-size:4.4vw!important;border-radius:9px!important;margin:0 0 1.2vw!important}
+body .ux-benefit-card h3.ux-bh{font-size:4.2vw!important;gap:1.4vw!important;margin:0 0 1.6vw!important;line-height:1.35!important}
+body .ux-benefit-card h3.ux-bh .cr{width:4.4vw;height:4.4vw}
+body .ux-bpaid{font-size:2.8vw!important;padding:0 2vw!important}
+body .ux-benefit-card .ux-problem{font-size:3.2vw!important;padding:1.4vw 2.4vw!important;margin:0 0 1.6vw!important;line-height:1.5!important;border-radius:9px!important}
+body .ux-benefit-card p{font-size:3.2vw!important;line-height:1.6!important;margin:0 0 1.6vw!important}
+body .ux-benefit-card .ux-sample{padding:2vw 2.6vw!important;margin:1.6vw 0!important;font-size:3vw!important}
+body .ux-benefit-card .ux-sample small,body .ux-benefit-card .ux-sample td,body .ux-benefit-card .ux-sample th{font-size:2.9vw!important}
+body .ux-benefit-card .ux-free-line{font-size:3vw!important;margin:1.4vw 0!important}
+body .ux-benefit-card .ux-free-line .cr{width:3.6vw;height:3.6vw}
+body .ux-benefit-card>button{font-size:3.3vw!important;min-height:0!important;padding:2.2vw 3vw!important;margin-top:1.4vw!important}
+body .ux-benefit-card .ux-product-limit{font-size:2.7vw!important}
+body .ux-benefit-card summary{font-size:3vw!important}
+@media(min-width:480px){body .ux-benefits>h2{font-size:22px!important}body .ux-benefit-card h3.ux-bh{font-size:17px!important}body .ux-benefit-card p,body .ux-benefit-card .ux-problem,body .ux-benefit-card .ux-free-line{font-size:13px!important}body .ux-benefit-card>button{font-size:13px!important}}
+/* secure compact but prominent */
+body .ux-secure{padding:2.4vw 3vw 2.2vw!important;margin:2.4vw 0 1vw!important;border:2px solid #1f8a6c!important;border-left-width:6px!important;border-radius:12px!important;box-shadow:0 2px 0 #bfe3d3!important;background:#e9f7f0!important}
+body .ux-secure-t{font-size:3.9vw!important;margin:0 0 1.4vw!important;gap:1.6vw!important;white-space:nowrap;color:#0f5a46!important}
+body .ux-secure-t span{width:5.6vw!important;height:5.6vw!important;font-size:3.3vw!important;flex:none}
+body .ux-secure ul{font-size:3vw!important;line-height:1.5!important;gap:1vw!important;padding-left:1.1em!important}
+@media(min-width:480px){body .ux-secure-t{font-size:15px!important}body .ux-secure-t span{width:22px!important;height:22px!important;font-size:12px!important}body .ux-secure ul{font-size:12px!important}}
+/* benefit titles larger */
+body .ux-benefit-card h3.ux-bh{font-size:5vw!important}
+body .ux-benefit-group>span{font-size:3.8vw!important}
+@media(min-width:480px){body .ux-benefit-card h3.ux-bh{font-size:19px!important}}
+
+.plan-moved{display:none!important}
+.ux-terms{margin:10px 0 6px;padding:8px 10px;background:#fff8e6;border:1.5px solid #f0c36a;border-radius:12px}
+.ux-terms-t{margin:0 0 5px;font-size:3.8vw;font-weight:900;color:#8a5a00}
+.ux-terms ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:3vw;line-height:1.5;color:#4a3b1a}
+.ux-terms li b{color:#7a4a00}
+.ux-terms-key{background:#ffe9b8;border-radius:8px;padding:3px 6px;margin-left:-.3em;list-style-position:inside}
+.ux-terms-l{margin:6px 0 0;text-align:center;font-size:2.9vw}
+.ux-terms-l a{color:#8a5a00}
+@media(min-width:480px){.ux-terms-t{font-size:15px}.ux-terms ul{font-size:12px}.ux-terms-l{font-size:12px}}
+
+.ux-terms .ux-cancel{display:block;width:100%;margin:8px 0 2px;padding:3vw 3vw;border-radius:999px;border:2px solid #c4553e;background:#fff;color:#c4553e;font-size:3.8vw;font-weight:900;min-height:0}
+.ux-terms .ux-cancel-n{margin:2px 0 0;text-align:center;font-size:2.8vw;color:#7a5a2a}
+.ux-terms .ux-cancel-m{margin:4px 0 0;font-size:2.9vw;color:#7a2a1f}
+@media(min-width:480px){.ux-terms .ux-cancel{font-size:15px;padding:10px}.ux-terms .ux-cancel-n{font-size:12px}}
+
+.ux-package .ux-half{margin:4px 0 6px;font-size:3.3vw;font-weight:800;color:#b4532a}
+.ux-package .ux-half b{color:#c4413a}
+.plans .plan{padding:3.4vw 4vw 3vw!important;border-radius:16px!important}
+.plans .plan .pn{font-size:3.8vw!important}
+.plans .plan .pp b{font-size:6vw!important}
+.plans .plan .pp{font-size:3.2vw}
+.plans .plan .ps{font-size:3vw!important}
+.plans .plan .pb{font-size:3vw!important;top:-2.6vw!important;padding:1px 3vw!important}
+@media(min-width:480px){.ux-package .ux-half{font-size:13px}.plans .plan .pn{font-size:15px!important}.plans .plan .pp b{font-size:24px!important}.plans .plan .ps{font-size:13px!important}}
+
+.ux-package .ux-planpanel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:8px 0 4px!important}
+.ux-package .ux-planpanel>h2{font-size:4.2vw!important;margin:0 0 6px!important}
+@media(min-width:480px){.ux-package .ux-planpanel>h2{font-size:16px!important}}
+
+/* package compact + 6ヶ月目立たせ */
+body .ux-package>h3{font-size:4.8vw!important;margin:2px 0 4px!important;line-height:1.3!important}
+body .ux-package>h3 .cr{width:5.4vw!important;height:5.4vw!important}
+body .ux-package>h3 .ux-paidbadge{font-size:3vw!important;padding:0 2.4vw!important}
+body .ux-package>p{font-size:3.1vw!important;margin:0 0 3px!important}
+body .ux-package .ux-trial{font-size:3.1vw!important;padding:1.4vw 3vw!important}
+body .ux-package .ux-planpanel>h2{display:none!important}
+body .ux-package .ux-planpanel{margin:6px 0 4px!important}
+body .ux-package .plans .plan:first-child{border-color:#d9573f!important;background:linear-gradient(180deg,#fff6f2,#fff)!important}
+body .ux-package .plans .plan:first-child .pb{background:#d9573f!important;color:#fff!important;font-size:3.5vw!important;font-weight:900!important;padding:.6vw 3.4vw!important;top:-3vw!important;box-shadow:0 2px 0 #a8382a}
+body .ux-package .plans .plan:first-child .pp b{color:#c4413a}
+@media(min-width:480px){body .ux-package>h3{font-size:19px!important}body .ux-package>p,body .ux-package .ux-trial{font-size:12px!important}body .ux-package .plans .plan:first-child .pb{font-size:14px!important}}
+/* 6ヶ月プランを月額の上に / 月額を大きく */
+.ux-package:has(.ux-planpanel){display:flex;flex-direction:column}
+.ux-package:has(.ux-planpanel)>.ux-kicker{order:-3}
+.ux-package .ux-planpanel,.ux-package .ux-planpanel .plans{display:contents!important}
+.ux-package .ux-planpanel .plan[data-plan=half]{order:-2;margin:3vw 0 2vw}
+.ux-package .ux-planpanel .plan[data-plan=month]{margin:0 0 2vw}
+body .ux-package>h3{font-size:6.6vw!important;margin:4px 0 4px!important}
+body .ux-package>h3 .cr{width:7vw!important;height:7vw!important}
+body .ux-package>h3 .ux-paidbadge{font-size:3.4vw!important}
+@media(min-width:480px){body .ux-package>h3{font-size:26px!important}}
+
+/* 2つの枠を揃える */
+.ux-monthbox{order:-1;border:2px solid #d9573f;border-radius:16px;background:linear-gradient(180deg,#fff6f2,#fff);padding:3.4vw 4vw 3vw;margin:0 0 2vw}
+.ux-monthbox>h3{display:flex!important;flex-wrap:wrap;align-items:center;gap:1.6vw;font-size:5.2vw!important;margin:0 0 1.2vw!important;line-height:1.3!important;color:#1f3a45!important}
+.ux-monthbox>h3 .ux-paidbadge{order:-1}
+.ux-monthbox>p{margin:0 0 1.4vw!important;font-size:3.1vw!important}
+.ux-monthbox .ux-trial{display:block!important;margin:0!important;font-size:3.1vw!important}
+.ux-package .ux-planpanel .plan{padding:3.4vw 4vw 3vw!important;border-radius:16px!important}
+.ux-package .ux-planpanel .plan .pn{font-size:3.8vw!important}
+.ux-package .ux-planpanel .plan .pp b{font-size:7.6vw!important}
+.ux-package .ux-planpanel .plan .pp{font-size:3.2vw!important}
+.ux-package .ux-planpanel .plan .ps{font-size:3vw!important}
+@media(min-width:480px){.ux-monthbox>h3{font-size:20px!important}.ux-monthbox>p,.ux-monthbox .ux-trial{font-size:12px!important}.ux-package .ux-planpanel .plan .pp b{font-size:30px!important}}
+
+/* 6ヶ月プラン: 王冠+有料、まとめて枠は注記だけ */
+.plans .plan .pn{display:flex!important;align-items:center;gap:1.6vw}
+.plans .plan .pn .cr{width:5vw;height:5vw;flex:none}
+.plans .plan .pn .pt{display:inline-block;padding:0 2.4vw;border-radius:999px;background:#e8903a;color:#fff;font-size:3vw;font-weight:900;line-height:1.7}
+.ux-monthbox{border:0!important;background:transparent!important;padding:0 1vw!important;margin:0 0 2vw!important}
+.ux-monthbox>p{font-size:3.3vw!important;font-weight:700!important;margin:0 0 1.4vw!important}
+@media(min-width:480px){.plans .plan .pn .pt{font-size:12px}.plans .plan .pn .cr{width:18px;height:18px}.ux-monthbox>p{font-size:13px!important}}
+
+/* 毎月プランを6ヶ月の下に */
+.ux-package .ux-planpanel .plan[data-plan=month]{order:-1;margin:0 0 2vw!important}
+.ux-monthbox{order:0!important}
+
+/* 購入コードのカード */
+.codecard{margin:3vw 0;padding:3.6vw 4vw;border:2px solid #f0b429;background:#fff8e6;border-radius:16px;text-align:center}
+.codecard .cc-t{margin:0 0 1.6vw;font-weight:900;font-size:4vw;color:#1f6f61}
+.codecard .cc-l{margin:0;font-size:3.2vw;color:#6b6b6b}
+.codecard .cc-c{margin:1.2vw 0 2vw;font-size:4.8vw;font-weight:800;letter-spacing:.06em;word-break:break-all;user-select:all;background:#fff;border-radius:12px;padding:2.4vw 2vw;border:1px dashed #d9b45a}
+.codecard .cc-b{width:100%;min-height:0;padding:2.6vw;font-size:3.6vw;border-radius:999px;font-weight:700;margin:0 0 2.4vw}
+.codecard .cc-s{margin:0 0 1.2vw;font-size:3.3vw;line-height:1.6;text-align:left;color:#333}
+.codecard .cc-w{margin:0;font-size:3vw;text-align:left;color:#b4413a}
+
+.codecard.codetop{margin:3vw 3vw 4vw;box-shadow:0 2vw 5vw rgba(240,180,41,.35)}
+
+.codecard .cc-ok{margin:0 0 2.4vw;padding:2.4vw 3vw;background:#e3f4ea;border:1.5px solid #7cc79b;border-radius:12px;color:#1f6f4a;text-align:center;display:grid;gap:.6vw}
+.codecard .cc-ok b{font-size:4.4vw;font-weight:900}
+.codecard .cc-ok span{font-size:3.2vw}
+
+.codecard .cc-ok.cc-ng{background:#fff0e0;border-color:#e8a85c;color:#9a5a10}
+.cancelnote{margin:3vw 3vw 2vw;padding:3.6vw 4vw;border-radius:16px;border:2px solid #7cc79b;background:#e3f4ea;color:#1f6f4a;text-align:center;display:grid;gap:1.2vw}
+.cancelnote.ng{border-color:#e8a85c;background:#fff0e0;color:#9a5a10}
+.cancelnote b{font-size:5vw;font-weight:900}
+.cancelnote span{font-size:3.5vw;line-height:1.6;color:#333}
