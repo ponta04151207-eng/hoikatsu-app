@@ -167,93 +167,100 @@ async function onRoom(req, url, env) {
 }
 
 
-/* ===== LINEの通知 =====
-   有料プランの人が、LINEの公式アカウントとつなぐと、毎日お昼に、必要なときだけ通知を送る。
+/* ===== メールの通知 =====
+   有料プランの人がメールアドレスを登録すると、毎日お昼に、必要なときだけメールを送る。
    - 締切の7日前・前日・当日、見学の前日、空き数を取り込んだ日(毎月1日・15日)
-   設定: シークレット LINE_CHANNEL_SECRET と LINE_TOKEN、Cronトリガー「0 3 * * *」(日本時間12時)。 */
+   送信はBrevo(無料で1日300通まで)。設定: シークレット MAIL_API_KEY、変数 MAIL_FROM(送り主のアドレス)、
+   Cronトリガー「0 3 * * *」(日本時間12時)。 */
 const APP_LINK = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
-async function lineVerify(body, sig, secret) {
-  if (!sig || !secret) return false;
-  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(body)));
-  let b = ''; mac.forEach(x => { b += String.fromCharCode(x); });
-  return safeEq(btoa(b), sig);
-}
-async function lineSend(env, path, body) {
-  const r = await fetch('https://api.line.me/v2/bot/message/' + path, { method: 'POST', headers: { authorization: 'Bearer ' + env.LINE_TOKEN, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+const MAIL_RE = /^[^\s@<>"',;]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
+async function mailSend(env, to, subject, text) {
+  if (!env.MAIL_API_KEY || !env.MAIL_FROM) return false;
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.MAIL_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: { name: '保活アプリ', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text })
+  });
   return r.ok;
 }
-const lineReply = (env, rt, text) => lineSend(env, 'reply', { replyToken: rt, messages: [{ type: 'text', text }] });
-async function lineList(env) { const r = await env.SUBS.get('line:list'); return r ? JSON.parse(r) : []; }
-async function lineListSet(env, a) { await env.SUBS.put('line:list', JSON.stringify(a)); }
+async function mailList(env) { const r = await env.SUBS.get('mail:list'); return r ? JSON.parse(r) : []; }
+async function mailListSet(env, a) { await env.SUBS.put('mail:list', JSON.stringify(a)); }
 function tokOf(body) { return String((body && body.token) || '').toUpperCase().replace(/[\s-]/g, ''); }
-async function lineUnlink(env, token) {
-  const raw = await env.SUBS.get('lu:' + token);
-  if (raw) { const u = JSON.parse(raw); await env.SUBS.delete('lid:' + u.uid); }
-  await env.SUBS.delete('lu:' + token);
-  await lineListSet(env, (await lineList(env)).filter(t => t !== token));
+async function mailStop(env, token) {
+  await env.SUBS.delete('mu:' + token);
+  await mailListSet(env, (await mailList(env)).filter(t => t !== token));
 }
-async function onLine(req, url, env) {
-  if (url.pathname === '/line/webhook' && req.method === 'POST') {
-    const body = await req.text();
-    if (!(await lineVerify(body, req.headers.get('x-line-signature'), env.LINE_CHANNEL_SECRET))) return json(env, { error: 'bad signature' }, 400);
-    const evs = (JSON.parse(body).events) || [];
-    for (const ev of evs) {
-      const uid = ev.source && ev.source.userId; if (!uid) continue;
-      if (ev.type === 'follow') {
-        await lineReply(env, ev.replyToken, '友だち追加、ありがとうございます。\n保活アプリの「設定」→「LINEで通知を受け取る」で出る、6けたの番号を送ってください。\n(例: 連携 123456)');
-      } else if (ev.type === 'unfollow') {
-        const t = await env.SUBS.get('lid:' + uid); if (t) await lineUnlink(env, t);
-      } else if (ev.type === 'message' && ev.message && ev.message.type === 'text') {
-        const tx = ev.message.text.normalize('NFKC');
-        const m = tx.match(/(\d{6})/);
-        if (/解除|停止|やめ/.test(tx)) {
-          const t = await env.SUBS.get('lid:' + uid);
-          if (t) await lineUnlink(env, t);
-          await lineReply(env, ev.replyToken, '通知を止めました。また使うときは、アプリから、つなぎ直してください。');
-        } else if (m) {
-          const token = await env.SUBS.get('lk:' + m[1]);
-          if (!token) { await lineReply(env, ev.replyToken, '番号が見つかりませんでした。番号は30分で使えなくなります。アプリで、もう一度番号を出してください。'); continue; }
-          await env.SUBS.delete('lk:' + m[1]);
-          const old = await env.SUBS.get('lid:' + uid); if (old && old !== token) await lineUnlink(env, old);
-          const prev = await env.SUBS.get('lu:' + token); const items = prev ? JSON.parse(prev).items || [] : [];
-          await env.SUBS.put('lu:' + token, JSON.stringify({ uid, items }));
-          await env.SUBS.put('lid:' + uid, token);
-          const list = await lineList(env); if (list.indexOf(token) < 0) { list.push(token); await lineListSet(env, list); }
-          await lineReply(env, ev.replyToken, '✅ 保活アプリとつながりました。\n締切の7日前・前日・当日、見学の前日、空き数を更新した日に、お知らせします。\n止めるときは「停止」と送ってください。');
-        } else {
-          await lineReply(env, ev.replyToken, 'このアカウントは、お知らせ専用です。お問い合わせは、アプリの「設定」→「お問い合わせ」からお願いします。');
-        }
-      }
-    }
-    return json(env, { ok: true });
+async function offLink(env, token) {
+  const sig = (await hmacHex(env.MAIL_API_KEY || 'x', 'off:' + token)).slice(0, 24);
+  return 'https://' + (env.API_HOST || 'hoikatsu-api.ponta04151207.workers.dev') + '/mail/off?t=' + token + '&s=' + sig;
+}
+function page(msg) {
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>保活アプリ</title><body style="font-family:sans-serif;padding:32px 20px;line-height:1.8;font-size:17px"><p>' + msg + '</p><p><a href="' + APP_LINK + '">保活アプリを開く</a></p></body>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+function footer(off) {
+  return '\n\nアプリを開く: ' + APP_LINK + '\n\n---\nこのメールは、保活アプリで通知を登録した方にお送りしています。\n通知を止める: ' + off + '\n運営: ハリケア';
+}
+async function onMail(req, url, env) {
+  if (url.pathname === '/mail/off' && req.method === 'GET') {
+    const t = String(url.searchParams.get('t') || ''), sg = String(url.searchParams.get('s') || '');
+    const want = (await hmacHex(env.MAIL_API_KEY || 'x', 'off:' + t)).slice(0, 24);
+    if (!/^[A-Z2-9]{20}$/.test(t) || !safeEq(sg, want)) return page('リンクが正しくありません。アプリの「設定」から止めてください。');
+    await mailStop(env, t);
+    return page('メールの通知を止めました。また使うときは、アプリの「設定」から登録してください。');
   }
   if (req.method !== 'POST') return null;
   let body; try { body = await req.json(); } catch (e) { return json(env, { error: 'bad' }, 400); }
   const token = tokOf(body);
   const st = await status(env, token);
   if (!st) return json(env, { error: 'unknown' }, 404);
-  if (url.pathname === '/line/link') {
+  if (url.pathname === '/mail/start') {
     if (!st.active) return json(env, { error: 'inactive' }, 403);
+    const email = String(body.email || '').trim();
+    if (!MAIL_RE.test(email)) return json(env, { error: 'address' }, 400);
+    if (await env.SUBS.get('mw:' + token)) return json(env, { error: 'wait' }, 429);
     const a = new Uint32Array(1); crypto.getRandomValues(a);
     const code = String(100000 + (a[0] % 900000));
-    await env.SUBS.put('lk:' + code, token, { expirationTtl: 1800 });
-    return json(env, { code });
+    await env.SUBS.put('mv:' + token, JSON.stringify({ email, code, n: 0 }), { expirationTtl: 1800 });
+    await env.SUBS.put('mw:' + token, '1', { expirationTtl: 60 });
+    const ok = await mailSend(env, email, '【保活アプリ】確認の番号: ' + code,
+      '保活アプリのメール通知の登録で、確認の番号をお送りします。\n\n確認の番号: ' + code + '\n\nアプリの画面に、この番号を入れてください(30分有効)。\n心当たりがないときは、このメールを捨ててください。登録はされません。\n\n---\n保活アプリ(運営: ハリケア)');
+    if (!ok) return json(env, { error: 'send' }, 502);
+    return json(env, { ok: true });
   }
-  if (url.pathname === '/line/status') return json(env, { linked: !!(await env.SUBS.get('lu:' + token)) });
-  if (url.pathname === '/line/unlink') { await lineUnlink(env, token); return json(env, { ok: true }); }
-  if (url.pathname === '/line/sync') {
-    const raw = await env.SUBS.get('lu:' + token); if (!raw) return json(env, { linked: false });
+  if (url.pathname === '/mail/verify') {
+    const raw = await env.SUBS.get('mv:' + token);
+    if (!raw) return json(env, { error: 'expired' }, 400);
+    const v = JSON.parse(raw);
+    if (v.n >= 5) { await env.SUBS.delete('mv:' + token); return json(env, { error: 'expired' }, 400); }
+    if (String(body.code || '').normalize('NFKC').replace(/\D/g, '') !== v.code) {
+      v.n++; await env.SUBS.put('mv:' + token, JSON.stringify(v), { expirationTtl: 1800 });
+      return json(env, { error: 'code' }, 400);
+    }
+    await env.SUBS.delete('mv:' + token);
+    const prev = await env.SUBS.get('mu:' + token);
+    await env.SUBS.put('mu:' + token, JSON.stringify({ email: v.email, items: prev ? JSON.parse(prev).items || [] : [] }));
+    const list = await mailList(env); if (list.indexOf(token) < 0) { list.push(token); await mailListSet(env, list); }
+    await mailSend(env, v.email, '【保活アプリ】メール通知を登録しました',
+      'メール通知の登録が終わりました。\n締切の7日前・前日・当日、見学の前日、区の空き数を更新した日(毎月1日・15日)に、お知らせします。\n迷惑メールに入らないよう、このアドレスを連絡先に入れておくと安心です。' + footer(await offLink(env, token)));
+    return json(env, { ok: true, email: v.email });
+  }
+  if (url.pathname === '/mail/status') {
+    const raw = await env.SUBS.get('mu:' + token);
+    return json(env, raw ? { on: true, email: JSON.parse(raw).email } : { on: false });
+  }
+  if (url.pathname === '/mail/stop') { await mailStop(env, token); return json(env, { ok: true }); }
+  if (url.pathname === '/mail/sync') {
+    const raw = await env.SUBS.get('mu:' + token); if (!raw) return json(env, { on: false });
     const u = JSON.parse(raw);
     u.items = (Array.isArray(body.items) ? body.items : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && typeof x.t === 'string').slice(0, 80)
       .map(x => ({ d: x.d, t: x.t.slice(0, 60), k: x.k === 'visit' ? 'visit' : 'deadline' }));
-    await env.SUBS.put('lu:' + token, JSON.stringify(u));
-    return json(env, { linked: true });
+    await env.SUBS.put('mu:' + token, JSON.stringify(u));
+    return json(env, { on: true });
   }
   return null;
 }
 function jstDay(offset) { return new Date(Date.now() + 9 * 3600000 + (offset || 0) * 86400000).toISOString().slice(0, 10); }
-export function lineMessage(items, today, in1, in7, vacDay) {
+export function notice(items, today, in1, in7, vacDay) {
   const out = [];
   items.forEach(x => {
     if (x.k === 'visit' && x.d === in1) out.push('👀 明日は「' + x.t + '」の見学です。');
@@ -264,19 +271,20 @@ export function lineMessage(items, today, in1, in7, vacDay) {
     }
   });
   if (vacDay) out.push('🔔 区の空き数を取り込みました。候補園の空きが変わっていないか、アプリで確認できます。');
-  if (!out.length) return '';
-  return '【保活アプリのお知らせ】\n' + out.join('\n') + '\n\nアプリを開く: ' + APP_LINK;
+  if (!out.length) return null;
+  const subj = out.some(t => /今日が締切|明日が締切/.test(t)) ? '【保活アプリ】締切が近づいています' : out.some(t => /見学/.test(t)) ? '【保活アプリ】明日は見学です' : out.some(t => /7日/.test(t)) ? '【保活アプリ】締切まで、あと7日です' : '【保活アプリ】空き数を更新しました';
+  return { subject: subj, text: out.join('\n') };
 }
 async function onCron(env) {
-  if (!env.LINE_TOKEN) return;
+  if (!env.MAIL_API_KEY) return;
   const today = jstDay(0), in1 = jstDay(1), in7 = jstDay(7), dd = today.slice(8);
   const vacDay = dd === '01' || dd === '15';
-  for (const token of await lineList(env)) {
-    const raw = await env.SUBS.get('lu:' + token); if (!raw) continue;
+  for (const token of await mailList(env)) {
+    const raw = await env.SUBS.get('mu:' + token); if (!raw) continue;
     const u = JSON.parse(raw);
     const st = await status(env, token); if (!st || !st.active) continue; /* 有料期間が終わった人には送らない */
-    const text = lineMessage(u.items || [], today, in1, in7, vacDay);
-    if (text) await lineSend(env, 'push', { to: u.uid, messages: [{ type: 'text', text }] });
+    const n = notice(u.items || [], today, in1, in7, vacDay);
+    if (n) await mailSend(env, u.email, n.subject, n.text + footer(await offLink(env, token)));
   }
 }
 
@@ -290,7 +298,7 @@ export default {
       if (url.pathname === '/status') return await onStatus(url, env);
       if (url.pathname === '/portal') return await onPortal(url, env);
       if (url.pathname.indexOf('/room/') === 0) { const r = await onRoom(req, url, env); if (r) return r; }
-      if (url.pathname.indexOf('/line/') === 0) { const r = await onLine(req, url, env); if (r) return r; }
+      if (url.pathname.indexOf('/mail/') === 0) { const r = await onMail(req, url, env); if (r) return r; }
       return json(env, { ok: true, name: 'hoikatsu-api' });
     } catch (e) { return json(env, { error: 'server' }, 500); }
   },

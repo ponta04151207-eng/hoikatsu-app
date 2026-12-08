@@ -73,7 +73,6 @@
 /* ===== 追加: 使いやすさの改善(2026-12-08) ===== */
 (function(){
   'use strict';
-  var LINE_ID = ''; /* LINE公式アカウントのID(例: '@123abcde')。空のあいだは「準備中」と出ます */
   var MAIL = 'ponta04151207@gmail.com';
   var APP = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
   function g(k,d){ try{ var s=localStorage.getItem(k); return s===null?d:JSON.parse(s); }catch(e){ return d; } }
@@ -141,7 +140,7 @@
       t.addEventListener('click',function(){ var h=pl.classList.toggle('sp-hide'); t.textContent=h?'プランを見る・変える ▾':'プランをとじる ▴'; }); }
   }
 
-  /* 設定: LINE通知・通園・お問い合わせ・使い方 */
+  /* 設定: メール通知・通園・お問い合わせ・使い方 */
   function sendItems(){
     var X=window.HKX; if(!X) return [];
     var out=[];
@@ -151,43 +150,48 @@
     return out.slice(0,80);
   }
   function api(path,body){ var X=window.HKX; return fetch(X.api+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
-  var LN_KEY='hoikatsu-improved-line-v1';
+  var LN_KEY='hoikatsu-improved-mail-v1';
   function lineSync(){
     var X=window.HKX, tok=X&&X.tok(); if(!tok||!g(LN_KEY,null)) return;
     var items=sendItems(), sig=JSON.stringify(items); var ln=g(LN_KEY,{});
     if(ln.sig===sig&&Date.now()-(ln.t||0)<86400000) return;
-    api('/line/sync',{token:tok,items:items}).then(function(j){ if(j.linked){ p(LN_KEY,{sig:sig,t:Date.now()}); } else localStorage.removeItem(LN_KEY); }).catch(function(){});
+    api('/mail/sync',{token:tok,items:items}).then(function(j){ if(j.on){ ln.sig=sig; ln.t=Date.now(); p(LN_KEY,ln); } else localStorage.removeItem(LN_KEY); }).catch(function(){});
   }
+  var mStep=0, mAddr='';
   function lineRender(){
     var b=document.getElementById('spLine'); if(!b) return;
     var X=window.HKX, tok=X&&X.tok(), m='<p class="sp-lm" role="status"></p>';
-    var what='<ul class="sp-lw"><li>締切の7日前・前日・当日</li><li>見学の前日</li><li>区の空き数を更新した日(毎月1日・15日)</li></ul>';
-    if(!LINE_ID){ b.innerHTML=what+'<p class="sp-ln">LINEの通知は、準備中です。もうすぐ使えるようになります。</p>'; return; }
+    var what='<ul class="sp-lw"><li>締切の7日前・前日・当日</li><li>見学の前日</li><li>区の空き数を更新した日(毎月1日・15日)</li></ul><p class="sp-ln">お昼ごろに、お知らせがある日だけ届きます。</p>';
     if(!tok){ b.innerHTML=what+'<p class="sp-ln">👑 有料プランを購入すると、使えます。</p>'; return; }
-    if(g(LN_KEY,null)){ b.innerHTML='<p class="sp-ok">✅ LINEとつながっています</p>'+what+'<button type="button" data-ln="off">通知をやめる</button>'+m; return; }
-    b.innerHTML=what+'<ol class="sp-ls"><li><a class="btnlike" href="https://line.me/R/ti/p/'+encodeURIComponent(LINE_ID)+'" target="_blank" rel="noopener">① LINEで友だち追加する</a></li><li><button type="button" class="primary" data-ln="link">② LINEとつなぐ</button></li></ol><p class="sp-ln">②を押すと、LINEが開きます。そのまま送信すると、つながります。</p><button type="button" data-ln="check">つないだあと、ここを押して確認</button>'+m;
+    var ln=g(LN_KEY,null);
+    if(ln){ b.innerHTML='<p class="sp-ok">✅ メールで通知を受け取っています</p><p class="sp-ln">送り先: '+esc(ln.email||'')+'</p>'+what+'<button type="button" data-ln="off">通知をやめる</button><button type="button" data-ln="re">送り先を変える</button>'+m; return; }
+    if(mStep===1){ b.innerHTML='<p class="sp-ln"><b>'+esc(mAddr)+'</b> に、確認の番号(6けた)を送りました。</p><label class="field" for="spMc">確認の番号</label><input id="spMc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="例: 123456"><button type="button" class="primary" data-ln="verify">登録する</button><button type="button" data-ln="back">アドレスを入れ直す</button><p class="sp-ln">届かないときは、迷惑メールのフォルダも見てください。</p>'+m; return; }
+    b.innerHTML=what+'<label class="field" for="spMa">メールアドレス</label><input id="spMa" type="email" inputmode="email" autocomplete="email" placeholder="例: hoikatsu@example.com" value="'+esc(mAddr)+'"><button type="button" class="primary" data-ln="start">確認の番号を送る</button><p class="sp-ln">アドレスは、通知を送るためだけに使います。いつでも止められます。</p>'+m;
   }
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-ln]'); if(!b) return;
     var k=b.getAttribute('data-ln'), X=window.HKX, tok=X.tok(), box=document.getElementById('spLine'), msg=box.querySelector('.sp-lm');
     function say(t){ if(msg) msg.textContent=t; }
-    if(k==='link'){ say('番号を作っています…');
-      var w=window.open('about:blank','_blank');
-      api('/line/link',{token:tok}).then(function(j){ if(!j.code) throw new Error(j.error||'x');
-        var u='https://line.me/R/oaMessage/'+encodeURIComponent(LINE_ID)+'/?'+encodeURIComponent('連携 '+j.code);
-        if(w) w.location.href=u; else location.href=u; say('LINEで「連携 '+j.code+'」を送ってください。(30分有効)'); })
-      .catch(function(err){ if(w) w.close(); say(String(err.message)==='inactive'?'有料期間が終わっているため、つなげません。':'つなげませんでした。あとで、もう一度試してください。'); });
-    } else if(k==='check'){ say('確認しています…');
-      api('/line/status',{token:tok}).then(function(j){ if(j.linked){ p(LN_KEY,{t:0}); lineRender(); lineSync(); } else say('まだ、つながっていません。LINEで番号を送ったか、確かめてください。'); }).catch(function(){ say('確認できませんでした。'); });
-    } else if(k==='off'){ if(!confirm('LINEの通知をやめますか?')) return;
-      api('/line/unlink',{token:tok}).then(function(){ localStorage.removeItem(LN_KEY); lineRender(); }).catch(function(){ say('やめられませんでした。LINEで「停止」と送っても、やめられます。'); });
+    var ERR={address:'メールアドレスの形が、正しくないようです。',wait:'1分ほど待ってから、もう一度押してください。',inactive:'有料期間が終わっているため、登録できません。',send:'メールを送れませんでした。アドレスを確かめてください。',code:'番号が違います。メールの番号を、もう一度確かめてください。',expired:'番号の期限が切れました。もう一度、番号を送ってください。'};
+    if(k==='start'){ mAddr=(document.getElementById('spMa').value||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mAddr)){ say(ERR.address); return; } say('送っています…'); b.disabled=true;
+      api('/mail/start',{token:tok,email:mAddr}).then(function(j){ if(!j.ok) throw new Error(j.error); mStep=1; lineRender(); var c=document.getElementById('spMc'); if(c) c.focus(); })
+      .catch(function(err){ b.disabled=false; say(ERR[err.message]||'送れませんでした。あとで、もう一度試してください。'); });
+    } else if(k==='verify'){ var c=(document.getElementById('spMc').value||'').trim(); say('確認しています…');
+      api('/mail/verify',{token:tok,code:c}).then(function(j){ if(!j.ok) throw new Error(j.error); p(LN_KEY,{email:j.email,t:0}); mStep=0; lineRender(); lineSync(); var m2=document.querySelector('#spLine .sp-lm'); if(m2) m2.textContent='登録しました。確認のメールを送りました。'; })
+      .catch(function(err){ say(ERR[err.message]||'確認できませんでした。'); if(err.message==='expired'){ mStep=0; setTimeout(lineRender,1500); } });
+    } else if(k==='back'){ mStep=0; lineRender();
+    } else if(k==='off'||k==='re'){ if(k==='off'&&!confirm('メールの通知をやめますか?')) return;
+      api('/mail/stop',{token:tok}).then(function(){ localStorage.removeItem(LN_KEY); mStep=0; lineRender(); if(k==='off'){ var m2=document.querySelector('#spLine .sp-lm'); if(m2) m2.textContent='通知をやめました。'; } }).catch(function(){ say('できませんでした。メールの「通知を止める」のリンクからも、止められます。'); });
     }
   });
+  /* ほかの端末やメールのリンクで止めたときに、表示を合わせる */
+  function mailCheck(){ var X=window.HKX, tok=X&&X.tok(); if(!tok||!g(LN_KEY,null)) return;
+    api('/mail/status',{token:tok}).then(function(j){ if(j.on===false){ localStorage.removeItem(LN_KEY); lineRender(); } else if(j.email){ var o=g(LN_KEY,{}); if(o.email!==j.email){ o.email=j.email; p(LN_KEY,o); lineRender(); } } }).catch(function(){}); }
   function settings(){
     var v=document.getElementById('viewSet'); if(!v||document.getElementById('spSet')) return;
     var w=document.createElement('div'); w.id='spSet';
     var r=g(R_KEY,{});
-    w.innerHTML='<details class="sp-more" id="spLineD"><summary><span>📱 LINEで通知を受け取る<small>締切・見学・空き数の更新を、LINEでお知らせ(有料)</small></span></summary><div class="sp-body" id="spLine"></div></details>'
+    w.innerHTML='<details class="sp-more" id="spLineD"><summary><span>✉️ メールで通知を受け取る<small>締切・見学・空き数の更新を、メールでお知らせ(有料)</small></span></summary><div class="sp-body" id="spLine"></div></details>'
       +'<details class="sp-more" id="spRoute"><summary><span>🚃 自宅・勤務先(通園の時間)<small>園のカードから、通園の時間を調べられます</small></span></summary><div class="sp-body"><label class="field" for="spHome">自宅の住所・最寄り駅</label><input id="spHome" placeholder="例: 世田谷区桜新町1-1-1" value="'+esc(r.home||'')+'"><label class="field" for="spWork">勤務先の住所・最寄り駅</label><input id="spWork" placeholder="例: 渋谷駅" value="'+esc(r.work||'')+'"><button type="button" class="primary" id="spRsave">保存する</button><p class="sp-ln" id="spRm">このスマホの中だけに保存します。地図を開くときだけ、Googleマップに送られます。</p></div></details>'
       +'<details class="sp-more"><summary><span>✉️ お問い合わせ<small>使い方・お支払い・解約のこと</small></span></summary><div class="sp-body"><p class="sp-ln">メールで受け付けています。2〜3日以内にお返事します。</p><a class="btnlike" href="mailto:'+MAIL+'?subject='+encodeURIComponent('保活アプリのお問い合わせ')+'">メールで問い合わせる</a><p class="sp-ln">解約は、「課金でできること」の「解約・支払い方法の変更」から、いつでもできます。</p></div></details>'
       +'<button type="button" class="sp-guide" id="spGuideBtn">📖 はじめての使い方を、もう一度見る</button>';
@@ -214,5 +218,5 @@
   var busy=false;
   function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true});
-  run(); setTimeout(function(){ run(); if(window.HK&&HK.renderFind) HK.renderFind(); lineSync(); intro(false); },700);
+  run(); setTimeout(function(){ run(); if(window.HK&&HK.renderFind) HK.renderFind(); lineSync(); mailCheck(); intro(false); },700);
 })();

@@ -12,4 +12,4 @@ binding = "SUBS"
 id = "ここにKVのIDを入れる"
 
 [triggers]
-crons = ["0 3 * * *"]  # 毎日 日本時間12時: LINEの通知
+crons = ["0 3 * * *"]  # 毎日 日本時間12時: メールの通知
