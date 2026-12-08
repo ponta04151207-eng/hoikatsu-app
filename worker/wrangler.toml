@@ -10,3 +10,6 @@ APP_URL = "https://ponta04151207-eng.github.io/hoikatsu-app/"
 [[kv_namespaces]]
 binding = "SUBS"
 id = "ここにKVのIDを入れる"
+
+[triggers]
+crons = ["0 3 * * *"]  # 毎日 日本時間12時: LINEの通知

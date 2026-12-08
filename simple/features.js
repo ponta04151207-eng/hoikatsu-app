@@ -51,6 +51,7 @@ var EVENTS = [
   {id:'second-result', date:'2027-02-18', kind:'区', title:'二次選考の結果の問い合わせ開始日(令和9年4月入園)', note:'内定した人には、保育園等から電話で連絡があります。'},
   {id:'start', date:'2027-04-01', kind:'入園', title:'令和9年4月 入園', note:''}
 ];
+window.HKX = {events: function(){ return EVENTS; }, custom: function(){ return sched.custom || []; }, tok: function(){ return unlockTok(); }, active: function(){ return TRIAL || unlockActive(); }, api: API_URL};
 var UNDATED = [
   '令和9年4月(一次)の入園申込者数の公表(区は「今後公開予定」としています)',
   '令和9年4月(二次)の入園可能数の公表(区は「今後公開予定」としています)',
@@ -1749,6 +1750,7 @@ function azGeoAll(done){
 /* 認可保育園(園を探す)から使う */
 window.HKNEAR = {
   tel: function(f){ var r = addrMap[f[0] + '|' + f[1]]; return r && r[3] ? r[3] : ''; },
+  addr: function(f){ var r = addrMap[f[0] + '|' + f[1]]; return r ? r[2] : ''; },
   dist: function(f){ var r = addrMap[f[0] + '|' + f[1]]; return r ? azDist(r[2]) : null; },
   line: function(f){ var d = window.HKNEAR.dist(f), r = addrMap[f[0] + '|' + f[1]]; if(!azO) return r ? '<div class="n" style="margin:4px 0 0; font-size:13px">📍 ' + esc(r[2]) + '</div>' : ''; return '<div class="n" style="margin:4px 0 0; font-size:13px">' + (r ? '📍 ' + esc(r[2]) + ' ・ ' : '') + (d === null ? '📏 位置を調べられませんでした' : '📏 <b>' + azFmt(d) + '</b>') + '</div>'; }
 };
