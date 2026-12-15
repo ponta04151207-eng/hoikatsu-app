@@ -179,7 +179,7 @@ async function mailSend(env, to, subject, text) {
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': env.MAIL_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ sender: { name: '保活アプリ', email: env.MAIL_FROM }, to: [{ email: to }], subject, textContent: text })
+    body: JSON.stringify({ sender: { name: '保活アプリ', email: env.MAIL_FROM }, replyTo: { email: env.MAIL_REPLY || 'info@harikea.com' }, to: [{ email: to }], subject, textContent: text })
   });
   return r.ok;
 }
