@@ -277,6 +277,8 @@ export function notice(items, today, in1, in7, vacDay) {
 }
 async function onCron(env) {
   if (!env.MAIL_API_KEY) return;
+  /* Brevoの鍵は90日使われないと止まるので、毎日1回だけ軽く使う */
+  try { await fetch('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1', { headers: { 'api-key': env.MAIL_API_KEY, accept: 'application/json' } }); } catch (e) {}
   const today = jstDay(0), in1 = jstDay(1), in7 = jstDay(7), dd = today.slice(8);
   const vacDay = dd === '01' || dd === '15';
   for (const token of await mailList(env)) {
