@@ -174,8 +174,8 @@
     function say(t){ if(msg) msg.textContent=t; }
     var ERR={address:'メールアドレスの形が、正しくないようです。',wait:'1分ほど待ってから、もう一度押してください。',inactive:'有料期間が終わっているため、登録できません。',send:'メールを送れませんでした。アドレスを確かめてください。',code:'番号が違います。メールの番号を、もう一度確かめてください。',expired:'番号の期限が切れました。もう一度、番号を送ってください。'};
     if(k==='start'){ mAddr=(document.getElementById('spMa').value||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mAddr)){ say(ERR.address); return; } say('送っています…'); b.disabled=true;
-      api('/mail/start',{token:tok,email:mAddr}).then(function(j){ if(!j.ok) throw new Error(j.error); mStep=1; lineRender(); var c=document.getElementById('spMc'); if(c) c.focus(); })
-      .catch(function(err){ b.disabled=false; say(ERR[err.message]||'送れませんでした。あとで、もう一度試してください。'); });
+      api('/mail/start',{token:tok,email:mAddr}).then(function(j){ if(!j.ok){ var er=new Error(j.error); er.detail=j.detail||''; throw er; } mStep=1; lineRender(); var c=document.getElementById('spMc'); if(c) c.focus(); })
+      .catch(function(err){ b.disabled=false; say((ERR[err.message]||'送れませんでした。あとで、もう一度試してください。')+(err.detail?' ('+String(err.detail).slice(0,120)+')':'')); });
     } else if(k==='verify'){ var c=(document.getElementById('spMc').value||'').trim(); say('確認しています…');
       api('/mail/verify',{token:tok,code:c}).then(function(j){ if(!j.ok) throw new Error(j.error); p(LN_KEY,{email:j.email,t:0}); mStep=0; lineRender(); lineSync(); var m2=document.querySelector('#spLine .sp-lm'); if(m2) m2.textContent='登録しました。確認のメールを送りました。'; })
       .catch(function(err){ say(ERR[err.message]||'確認できませんでした。'); if(err.message==='expired'){ mStep=0; setTimeout(lineRender,1500); } });

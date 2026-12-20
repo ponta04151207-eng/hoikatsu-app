@@ -175,12 +175,13 @@ async function onRoom(req, url, env) {
 const APP_LINK = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
 const MAIL_RE = /^[^\s@<>"',;]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
 async function mailSend(env, to, subject, text) {
-  if (!env.MAIL_API_KEY || !env.MAIL_FROM) return false;
+  if (!env.MAIL_API_KEY || !env.MAIL_FROM) { mailSend.last = 'no-config'; return false; }
   const r = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'api-key': env.MAIL_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({ sender: { name: '保活アプリ', email: env.MAIL_FROM }, replyTo: { email: env.MAIL_REPLY || 'info@harikea.com' }, to: [{ email: to }], subject, textContent: text })
   });
+  if (!r.ok) { let t = ''; try { t = (await r.text()).slice(0, 160); } catch (e) {} mailSend.last = r.status + ' ' + t; }
   return r.ok;
 }
 async function mailList(env) { const r = await env.SUBS.get('mail:list'); return r ? JSON.parse(r) : []; }
@@ -224,7 +225,7 @@ async function onMail(req, url, env) {
     await env.SUBS.put('mw:' + token, '1', { expirationTtl: 60 });
     const ok = await mailSend(env, email, '【保活アプリ】確認の番号: ' + code,
       '保活アプリのメール通知の登録で、確認の番号をお送りします。\n\n確認の番号: ' + code + '\n\nアプリの画面に、この番号を入れてください(30分有効)。\n心当たりがないときは、このメールを捨ててください。登録はされません。\n\n---\n保活アプリ(運営: ハリケア)');
-    if (!ok) return json(env, { error: 'send' }, 502);
+    if (!ok) return json(env, { error: 'send', detail: String(mailSend.last || '') }, 502);
     return json(env, { ok: true });
   }
   if (url.pathname === '/mail/verify') {
