@@ -73,7 +73,7 @@
 /* ===== 追加: 使いやすさの改善(2026-12-08) ===== */
 (function(){
   'use strict';
-  var MAIL = 'ponta04151207@gmail.com';
+  var MAIL = 'info@harikea.com';
   var APP = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
   function g(k,d){ try{ var s=localStorage.getItem(k); return s===null?d:JSON.parse(s); }catch(e){ return d; } }
   function p(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -219,8 +219,40 @@
     draw(); document.body.appendChild(o);
   }
 
+  /* 最終点検(2026-12-22)の直し */
+  function polish(){
+    var X=window.HKX, trial=X&&X.trial?X.trial():true, tok=X&&X.tok();
+    /* 販売を始めたあとは、「お試し」「購入受付前」の文を出さない */
+    if(!trial){
+      document.querySelectorAll('.ux-trial').forEach(function(e){ e.style.setProperty('display','none','important'); });
+      document.querySelectorAll('.ux-honest').forEach(function(e){ if(/購入受付前/.test(e.textContent)){ e.style.display='none'; var t=e.nextElementSibling; if(t&&t.classList.contains('sp-tg')) t.style.display='none'; } });
+    }
+    /* まだ買っていない人には、解約ボタンを出さない(説明の文は残す) */
+    document.querySelectorAll('.ux-terms [data-portal]').forEach(function(bt){
+      var n=bt.nextElementSibling, hide=!tok;
+      bt.style.display=hide?'none':'';
+      if(n&&n.classList.contains('ux-cancel-n')){ n.style.display=hide?'none':''; var t=n.nextElementSibling; if(t&&t.classList.contains('sp-tg')) t.style.display=hide?'none':''; }
+    });
+    /* 以前のアプリからの引き継ぎは、たたむ */
+    var mg=document.getElementById('uxMigrate');
+    if(mg&&!mg.closest('.sp-mig')){
+      var h3=mg.previousElementSibling; while(h3&&h3.tagName!=='H3') h3=h3.previousElementSibling;
+      if(h3){ var d=document.createElement('details'); d.className='sp-mig'; d.innerHTML='<summary>以前のアプリを使っていた方へ(記録の引き継ぎ)</summary>';
+        h3.before(d); var n=h3, stop=document.getElementById('uxMigrateMsg');
+        while(n){ var nx=n.nextElementSibling; d.appendChild(n); if(n===stop) break; n=nx; }
+        h3.style.display='none'; }
+    }
+    /* 小さすぎる文字を、読める大きさにする */
+    document.querySelectorAll('main *, #uxHome *, section *, .card *').forEach(function(e){
+      if(e.dataset.spfz||!e.offsetParent) return;
+      if(e.closest('nav,table,.cal,.calgrid,svg,.sp-badge,.sp-pill,.sp-start,.badge')) return;
+      var has=false; for(var i=0;i<e.childNodes.length;i++){ var c=e.childNodes[i]; if(c.nodeType===3&&c.textContent.trim().length>3){ has=true; break; } }
+      if(!has) return; e.dataset.spfz='1';
+      var f=parseFloat(getComputedStyle(e).fontSize); if(f<12) e.style.setProperty('font-size','12px','important');
+    });
+  }
   var busy=false;
-  function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); }catch(e){} busy=false; }
+  function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); polish(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true});
   run(); setTimeout(function(){ run(); if(window.HK&&HK.renderFind) HK.renderFind(); lineSync(); mailCheck(); intro(false); },700);
 })();

@@ -93,3 +93,21 @@ nav button,nav a{min-height:48px}
 .sp-flow span{display:inline-block;font-size:12.5px;background:#fff;border:1px solid #d9e5e1;border-radius:6px;padding:0 6px;margin:0 2px}
 .sp-step{background:#fff8ea;border:1.5px solid #f0d9ae;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.7;margin:4px 0 10px}
 .sp-step>span{display:inline-block;background:#2f8f7e;color:#fff;font-size:11.5px;font-weight:800;padding:0 8px;border-radius:99px;margin-right:4px}
+
+/* 最終点検(2026-12-22) */
+main button,section button,.card button,#uxHome button,select,summary,.btnlike,input[type=text],input[type=search],input[type=email],input[type=date],input[type=number],input:not([type]){min-height:42px}
+.fcard button.mini,.fcard .bk,.fcard .sp-route button{min-height:44px!important}
+.sp-tg{min-height:40px;padding:8px 0}
+.sp-mig{margin:14px 0 4px;border-top:1px dashed #d9e5e1;padding-top:8px}
+.sp-mig>summary{cursor:pointer;font-size:14px;font-weight:700;color:#4d6370;list-style:none;display:flex;align-items:center}
+.sp-mig>summary::before{content:"＋ "}
+.sp-mig[open]>summary::before{content:"－ "}
+body button:not(.sp-tg):not(.sp-iskip),body select,body summary,body a.btnlike,body .fcard .fimg a{min-height:42px!important}
+body nav button,body nav a{min-height:48px!important}
+body .sp-tg{min-height:38px!important}
+body:not(#_):not(#_) button:not(.sp-iskip):not(.sp-tg),body:not(#_):not(#_) select,body:not(#_):not(#_) summary,body:not(#_):not(#_) a.btnlike{min-height:42px!important}
+body:not(#_):not(#_) .sp-tg{min-height:38px!important}
+body:not(#_):not(#_) nav button,body:not(#_):not(#_) nav a{min-height:48px!important}
+
+.sp-tg{display:block!important;text-align:left}
+#spSet>details:nth-of-type(3){display:none}

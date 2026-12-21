@@ -1258,6 +1258,8 @@ var D_KEY = 'hoikatsu-improved-docs-v1';
 var dd = lsGet(D_KEY, {a: 'work', b: 'work', opts: {}, done: {}, way: 'mail'});
 if(!dd.opts) dd.opts = {}; if(!dd.done) dd.done = {}; if(!dd.way) dd.way = 'mail';
 function dSave(){ lsSet(D_KEY, dd); }
+/* 一次の締切を過ぎたら、二次の締切を使う */
+function curDl(w){ var f = evDate('first-' + w); return daysLeft(f) >= 0 ? f : (evDate('second-' + w) || f); }
 function evDate(id){ return EVENTS.filter(function(e){ return e.id === id; })[0].date; }
 function monthsBack(s, n){ var d = ymd(s); d.setMonth(d.getMonth() - n); return fmt(d); }
 
@@ -1307,7 +1309,7 @@ function dRow(id, t, n, dated){
 }
 function renderDocs(){
   var list = docList(), done = list.filter(function(d){ return dd.done[d.id]; }).length;
-  var dl = dd.way === 'mail' ? evDate('first-mail') : evDate('first-visit');
+  var dl = dd.way === 'mail' ? curDl('mail') : curDl('visit');
   var k = daysLeft(dl);
   var MAILD = daysLeft(evDate('first-mail')) >= 0 ? evDate('first-mail') : evDate('second-mail'), VISD = daysLeft(evDate('first-visit')) >= 0 ? evDate('first-visit') : evDate('second-visit'), SELN = daysLeft(evDate('first-mail')) >= 0 ? '一次選考' : '二次選考';
   var h = '<section class="panel"><h2>💻 オンラインで申込む</h2><p class="hint" style="margin:0 0 8px">区の電子申請なら、スマホから申込めます。印刷も郵送もいりません。' + SELN + 'の締切は、郵送と同じ' + md(MAILD) + 'です(あと' + Math.max(0, daysLeft(MAILD)) + '日)。ログインや入力は、区のページで、ご自身でしてください。</p><a class="primary" href="' + ONLINE + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:14px; border-radius:999px; font-weight:700">区の電子申請のページを開く</a><p class="hint" style="margin:8px 0 0">先に、下の書類リストで、必要な書類をそろえて、写真かPDFにしておくと、早く進みます。申込書の様式は <a href="' + FORM_PDF + '" target="_blank" rel="noopener">PDF</a>・<a href="' + FORM_XLS + '" target="_blank" rel="noopener">Excel</a> です。</p>'
@@ -1324,7 +1326,7 @@ function renderDocs(){
   DOPTS.forEach(function(o){ h += '<label class="qk" style="border-top:0"><span style="display:flex; gap:10px; align-items:flex-start"><input type="checkbox" data-o="' + o[0] + '"' + (dd.opts[o[0]] ? ' checked' : '') + ' style="width:24px; height:24px; flex:none"><span>' + esc(o[1]) + '</span></span></label>'; });
   h += '</section>';
   h += '<section class="panel"><h2>2. 出し方と、書類の日付</h2>'
-    + '<label class="field" for="hkDway">出し方</label><select id="hkDway" style="width:100%"><option value="mail"' + (dd.way === 'mail' ? ' selected' : '') + '>郵送・オンライン(締切 ' + md(evDate('first-mail')) + ')</option><option value="visit"' + (dd.way === 'visit' ? ' selected' : '') + '>窓口(締切 ' + md(evDate('first-visit')) + ')</option></select>'
+    + '<label class="field" for="hkDway">出し方</label><select id="hkDway" style="width:100%"><option value="mail"' + (dd.way === 'mail' ? ' selected' : '') + '>郵送・オンライン(締切 ' + md(curDl('mail')) + ')</option><option value="visit"' + (dd.way === 'visit' ? ' selected' : '') + '>窓口(締切 ' + md(curDl('visit')) + ')</option></select>'
     + '<div class="nx"><div class="big">あと' + (k < 0 ? 0 : k) + '日</div><div>' + (k < 0 ? 'この締切は過ぎています。' : '締切 ' + md(dl)) + '</div></div>'
     + '<p class="hint">就労証明書・診断書・就学証明・受託証明書は、<b>提出日の直近3か月以内</b>に作られたものが必要です。締切日に出す場合の目安は、<b>' + md(monthsBack(dl, 3)) + '以降</b>の日付のものです。書いてもらうのに日数がかかるので、早めにお願いしましょう。</p></section>';
   h += '<section class="panel"><h2>3. 書類リスト <span class="sc ' + (done === list.length ? '' : 'soon') + '">' + done + '/' + list.length + '</span></h2>';
@@ -1376,7 +1378,7 @@ function empText(dl){
   return 'お疲れさまです。\n認可保育園の入園申込みのため、就労証明書(世田谷区指定の様式)の作成をお願いしたく、ご連絡しました。\n\n様式は、区のホームページからダウンロードしたものを添付します。\n区への提出期限が' + md(dl) + 'のため、' + (ask ? ask + 'までに' : 'お忙しいところ恐縮ですが、なるべく早く') + 'いただけると助かります。\n発行日は、提出日の直近3か月以内のものが必要です。(' + md(monthsBack(dl, 3)) + '以降の日付でお願いします)\n\nお手数をおかけしますが、どうぞよろしくお願いいたします。';
 }
 function draftSection(){
-  var dl = dd.way === 'mail' ? evDate('first-mail') : evDate('first-visit');
+  var dl = dd.way === 'mail' ? curDl('mail') : curDl('visit');
   var h = '<section class="panel"><h2>5. 下書き</h2><p class="hint" style="margin:0 0 6px">区の申込書は、決まった様式に自分で書きます。ここでは、書く内容を先に整えておくメモと、勤務先へのお願いの文章を作ります。<b>マイナンバーや口座番号は、入れないでください。</b>入れた内容は、この端末の中だけに保存されます。</p>';
   DFIELDS.forEach(function(g){
     h += '<h3 style="font-size:15px; margin:14px 0 2px; color:var(--muted)">' + esc(g[0]) + '</h3>';
@@ -1538,7 +1540,7 @@ document.addEventListener('visibilitychange', function(){
 showLock();
 
 /* ===== 設定 ===== */
-var CONTACT = 'ponta04151207@gmail.com', APP_URL = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/';
+var CONTACT = 'info@harikea.com', APP_URL = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/';
 var tbS = document.createElement('button');
 tbS.type = 'button'; tbS.id = 'tabSet'; tbS.setAttribute('role', 'tab'); tbS.setAttribute('aria-selected', 'false');
 tbS.innerHTML = '<span class="ti">⚙️</span><span>設定</span>';
