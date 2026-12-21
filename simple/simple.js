@@ -157,7 +157,11 @@
     if(ln.sig===sig&&Date.now()-(ln.t||0)<86400000) return;
     api('/mail/sync',{token:tok,items:items}).then(function(j){ if(j.on){ ln.sig=sig; ln.t=Date.now(); p(LN_KEY,ln); } else localStorage.removeItem(LN_KEY); }).catch(function(){});
   }
+  var MS_KEY='hoikatsu-improved-mailstep-v1';
   var mStep=0, mAddr='';
+  (function(){ var o=g(MS_KEY,null); if(o&&o.t&&Date.now()-o.t<1800000){ mStep=o.s||0; mAddr=o.a||''; } })();
+  function mSave(){ if(mStep) p(MS_KEY,{s:mStep,a:mAddr,t:Date.now()}); else localStorage.removeItem(MS_KEY); }
+  var FLOW='<ol class="sp-flow"><li><b>メールアドレスを入れて</b>「確認の番号を送る」を押す</li><li>届いたメール<span>【保活アプリ】確認の番号</span>を開いて、<b>6けたの番号</b>を見る</li><li>この画面に戻って、<b>番号を入れて「登録する」</b>を押す</li></ol>';
   function lineRender(){
     var b=document.getElementById('spLine'); if(!b) return;
     var X=window.HKX, tok=X&&X.tok(), m='<p class="sp-lm" role="status"></p>';
@@ -165,8 +169,8 @@
     if(!tok){ b.innerHTML=what+'<p class="sp-ln">👑 有料プランを購入すると、使えます。</p>'; return; }
     var ln=g(LN_KEY,null);
     if(ln){ b.innerHTML='<p class="sp-ok">✅ メールで通知を受け取っています</p><p class="sp-ln">送り先: '+esc(ln.email||'')+'</p>'+what+'<button type="button" data-ln="off">通知をやめる</button><button type="button" data-ln="re">送り先を変える</button>'+m; return; }
-    if(mStep===1){ b.innerHTML='<p class="sp-ln"><b>'+esc(mAddr)+'</b> に、確認の番号(6けた)を送りました。</p><label class="field" for="spMc">確認の番号</label><input id="spMc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="例: 123456"><button type="button" class="primary" data-ln="verify">登録する</button><button type="button" data-ln="back">アドレスを入れ直す</button><p class="sp-ln">届かないときは、迷惑メールのフォルダも見てください。</p>'+m; return; }
-    b.innerHTML=what+'<label class="field" for="spMa">メールアドレス</label><input id="spMa" type="email" inputmode="email" autocomplete="email" placeholder="例: hoikatsu@example.com" value="'+esc(mAddr)+'"><button type="button" class="primary" data-ln="start">確認の番号を送る</button><p class="sp-ln">アドレスは、通知を送るためだけに使います。いつでも止められます。</p>'+m;
+    if(mStep===1){ b.innerHTML='<div class="sp-step"><span>2 / 3</span> <b>'+esc(mAddr)+'</b> に、確認のメールを送りました。メールの件名は「【保活アプリ】確認の番号: ○○○○○○」です。その<b>6けたの番号</b>を、下に入れてください。</div><p class="sp-ln">このあとアプリを閉じても、30分以内なら、ここから続けられます。</p><label class="field" for="spMc">確認の番号</label><input id="spMc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="例: 123456"><button type="button" class="primary" data-ln="verify">登録する</button><button type="button" data-ln="back">アドレスを入れ直す</button><p class="sp-ln">届かないときは、迷惑メールのフォルダも見てください。</p>'+m; return; }
+    b.innerHTML=what+'<p class="sp-fh">登録のしかた(約1分)</p>'+FLOW+'<label class="field" for="spMa">メールアドレス</label><input id="spMa" type="email" inputmode="email" autocomplete="email" placeholder="例: hoikatsu@example.com" value="'+esc(mAddr)+'"><button type="button" class="primary" data-ln="start">確認の番号を送る</button><p class="sp-ln">アドレスは、通知を送るためだけに使います。いつでも止められます。</p>'+m;
   }
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-ln]'); if(!b) return;
@@ -174,12 +178,12 @@
     function say(t){ if(msg) msg.textContent=t; }
     var ERR={address:'メールアドレスの形が、正しくないようです。',wait:'1分ほど待ってから、もう一度押してください。',inactive:'有料期間が終わっているため、登録できません。',send:'メールを送れませんでした。アドレスを確かめてください。',code:'番号が違います。メールの番号を、もう一度確かめてください。',expired:'番号の期限が切れました。もう一度、番号を送ってください。'};
     if(k==='start'){ mAddr=(document.getElementById('spMa').value||'').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mAddr)){ say(ERR.address); return; } say('送っています…'); b.disabled=true;
-      api('/mail/start',{token:tok,email:mAddr}).then(function(j){ if(!j.ok){ var er=new Error(j.error); er.detail=j.detail||''; throw er; } mStep=1; lineRender(); var c=document.getElementById('spMc'); if(c) c.focus(); })
+      api('/mail/start',{token:tok,email:mAddr}).then(function(j){ if(!j.ok){ var er=new Error(j.error); er.detail=j.detail||''; throw er; } mStep=1; mSave(); lineRender(); var c=document.getElementById('spMc'); if(c) c.focus(); })
       .catch(function(err){ b.disabled=false; say((ERR[err.message]||'送れませんでした。あとで、もう一度試してください。')+(err.detail?' ('+String(err.detail).slice(0,120)+')':'')); });
     } else if(k==='verify'){ var c=(document.getElementById('spMc').value||'').trim(); say('確認しています…');
-      api('/mail/verify',{token:tok,code:c}).then(function(j){ if(!j.ok) throw new Error(j.error); p(LN_KEY,{email:j.email,t:0}); mStep=0; lineRender(); lineSync(); var m2=document.querySelector('#spLine .sp-lm'); if(m2) m2.textContent='登録しました。確認のメールを送りました。'; })
-      .catch(function(err){ say(ERR[err.message]||'確認できませんでした。'); if(err.message==='expired'){ mStep=0; setTimeout(lineRender,1500); } });
-    } else if(k==='back'){ mStep=0; lineRender();
+      api('/mail/verify',{token:tok,code:c}).then(function(j){ if(!j.ok) throw new Error(j.error); p(LN_KEY,{email:j.email,t:0}); mStep=0; mSave(); lineRender(); lineSync(); var m2=document.querySelector('#spLine .sp-lm'); if(m2) m2.textContent='✅ 登録できました。「登録しました」のメールも届きます。'; })
+      .catch(function(err){ say(ERR[err.message]||'確認できませんでした。'); if(err.message==='expired'){ mStep=0; mSave(); setTimeout(lineRender,1500); } });
+    } else if(k==='back'){ mStep=0; mSave(); lineRender();
     } else if(k==='off'||k==='re'){ if(k==='off'&&!confirm('メールの通知をやめますか?')) return;
       api('/mail/stop',{token:tok}).then(function(){ localStorage.removeItem(LN_KEY); mStep=0; lineRender(); if(k==='off'){ var m2=document.querySelector('#spLine .sp-lm'); if(m2) m2.textContent='通知をやめました。'; } }).catch(function(){ say('できませんでした。メールの「通知を止める」のリンクからも、止められます。'); });
     }
