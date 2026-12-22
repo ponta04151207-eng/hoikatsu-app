@@ -201,7 +201,7 @@
       +'<button type="button" class="sp-guide" id="spGuideBtn">📖 はじめての使い方を、もう一度見る</button>';
     v.prepend(w);
     document.getElementById('spRsave').addEventListener('click',function(){ p(R_KEY,{home:document.getElementById('spHome').value.trim(),work:document.getElementById('spWork').value.trim()}); document.getElementById('spRm').textContent='保存しました。園のカードの「くわしく」から使えます。'; if(window.HK&&HK.renderFind) HK.renderFind(); });
-    document.getElementById('spGuideBtn').addEventListener('click',function(){ intro(true); });
+    document.getElementById('spGuideBtn').addEventListener('click',function(){ p(HT_KEY,{}); intro(true); });
     lineRender();
   }
 
@@ -215,7 +215,7 @@
            ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。']];
     var i=0, o=document.createElement('div'); o.id='spIntro'; o.className='sp-intro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
     function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p><div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
-    o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); return; } o.remove(); p(IN_KEY,1); if(!force) go(0); });
+    o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); return; } o.remove(); p(IN_KEY,1); setTimeout(function(){ tour(); },250); });
     draw(); document.body.appendChild(o);
   }
 
@@ -251,6 +251,70 @@
       var f=parseFloat(getComputedStyle(e).fontSize); if(f<12) e.style.setProperty('font-size','12px','important');
     });
   }
+  /* ===== 画面を指さす案内(はじめての人) ===== */
+  var HT_KEY='hoikatsu-improved-hints-v1';
+  function navBtns(){ return [].slice.call(document.querySelectorAll('nav button,nav a')); }
+  function tour(){
+    if(document.getElementById('spTour')) return;
+    var hb=navBtns()[0]; if(hb) hb.click();
+    var S=[
+      {q:'#spToday',t:'いま、やること',d:'ここに、次にやることが1つだけ出ます。まずは、このボタンから点数を確認します。'},
+      {q:'#uxHome .ux-roadmap',t:'進める順番',d:'点数 → 園を探す → 見学して比べる → 希望順 → 書類、の順に進めます。どこからでも押せます。'},
+      {q:'nav',t:'下のメニュー',d:'いつでも、ここから行きたい画面に移れます。「設定」には、通知と使い方があります。'}
+    ];
+    var i=0, w=document.createElement('div'); w.id='spTour'; w.className='sp-tour';
+    w.innerHTML='<div class="sp-thole"></div><div class="sp-ttip" role="dialog" aria-live="polite"></div>';
+    document.body.appendChild(w);
+    var hole=w.querySelector('.sp-thole'), tip=w.querySelector('.sp-ttip');
+    function end(){ w.remove(); window.removeEventListener('resize',place); var h=g(HT_KEY,{}); h._tour=1; p(HT_KEY,h); window.scrollTo(0,0); }
+    function place(){
+      var el=document.querySelector(S[i].q); if(!el||!el.offsetParent&&S[i].q!=='nav'){ next(); return; }
+      var r=el.getBoundingClientRect(), pad=6, H=window.innerHeight;
+      hole.style.cssText='left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+pad*2)+'px;height:'+(r.height+pad*2)+'px';
+      tip.innerHTML='<span class="sp-tn">'+(i+1)+' / '+S.length+'</span><b>'+S[i].t+'</b><p>'+S[i].d+'</p><div class="sp-tb"><button type="button" class="sp-tskip" data-tr="skip">とばす</button><button type="button" class="primary" data-tr="next">'+(i<S.length-1?'次へ':'はじめる')+'</button></div>';
+      var th=tip.offsetHeight, below=r.bottom+pad+12, above=r.top-pad-12-th;
+      var top=(below+th<H-8)?below:(above>8?above:Math.max(8,H-th-8));
+      tip.style.top=top+'px';
+    }
+    function show(){
+      var el=document.querySelector(S[i].q); if(!el){ next(); return; }
+      if(S[i].q!=='nav'){ var r=el.getBoundingClientRect(), y=window.scrollY+r.top-Math.max(70,(window.innerHeight-Math.min(r.height,window.innerHeight*0.5))/2-90); window.scrollTo(0,Math.max(0,y)); }
+      setTimeout(place,60);
+    }
+    function next(){ i++; if(i>=S.length){ end(); return; } show(); }
+    w.addEventListener('click',function(e){ var b=e.target.closest('[data-tr]'); if(!b) return; if(b.getAttribute('data-tr')==='skip') end(); else next(); });
+    window.addEventListener('resize',place);
+    show();
+  }
+
+  /* ===== タブごとの、はじめてのヒント(1回だけ) ===== */
+  var HINTS=[
+    [/園を探す/,'🔍 園を探す','上の欄に園の名前を入れると、すぐ探せます。カードの「くわしく」で、空き・点数・見学予約が開きます。'],
+    [/候補/,'💗 候補・比較','気になる園を入れると、見学メモを書いて、園どうしを比べられます。1園までは無料です。'],
+    [/申込み準備/,'✅ 申込み準備','家庭の状況を選ぶと、予想の点数が出ます。入れた内容は残るので、途中でやめても続きからできます。'],
+    [/スケジュール/,'📅 スケジュール','締切までの日数と、やることがわかります。日付を押すと、自分の予定も入れられます。'],
+    [/設定/,'⚙️ 設定','メールの通知、通園の時間、バックアップは、ここにあります。使い方も、もう一度見られます。']
+  ];
+  function hint(label){
+    if(document.getElementById('spIntro')||document.getElementById('spTour')) return;
+    var h=g(HT_KEY,{}); if(!h._tour) return;
+    for(var k=0;k<HINTS.length;k++){ if(HINTS[k][0].test(label)){
+      if(h['t'+k]) return; h['t'+k]=1; p(HT_KEY,h);
+      var old=document.getElementById('spHint'); if(old) old.remove();
+      var d=document.createElement('div'); d.id='spHint'; d.className='sp-hint'; d.setAttribute('role','status');
+      d.innerHTML='<b>'+HINTS[k][1]+'</b><p>'+HINTS[k][2]+'</p><button type="button" class="primary">わかった</button>';
+      d.querySelector('button').addEventListener('click',function(){ d.remove(); });
+      document.body.appendChild(d); return; } }
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('nav button,nav a'); if(!b) return;
+    var old=document.getElementById('spHint'); if(old) old.remove();
+    var t=b.textContent; setTimeout(function(){ hint(t); },350);
+  });
+  /* 前から使っている人には、案内もヒントも出さない */
+  (function(){ var h=g(HT_KEY,null); if(h) return; var vis=(window.HK&&HK.getVisits)?HK.getVisits():[];
+    if(g(IN_KEY,null)||vis.length||g(SC_KEY,null)){ var o={_tour:1}; HINTS.forEach(function(_,k){ o['t'+k]=1; }); p(HT_KEY,o); } })();
+
   var busy=false;
   function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); polish(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true});
