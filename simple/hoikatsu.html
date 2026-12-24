@@ -588,7 +588,7 @@ img{max-width:100%}
     <section class="panel" id="secFind" aria-labelledby="h-find">
       <h2 id="h-find">園の一覧(前年の倍率つき)</h2>
       <p class="hint" id="fIntro" style="margin:0 0 6px">昨年の4月入園(一次選考)で、申込数が入園可能数の何倍だったかを並べています。「第1希望」はその園を第一に希望した人、「全希望」は希望順位に関係なく書いた人の数です。第1希望が少なくても全希望が多い園は、他の園に入れなかった人が集まるため、高い点数が必要になることがあります。点数による有利・不利は反映していません。昨年の実績で、今年の結果を保証するものではありません。</p>
-      <div class="fname"><label class="field" for="fName">園の名前で探す</label><input id="fName" type="search" placeholder="例: わらべうた、桜新町" autocomplete="off" enterkeyhint="search"></div>
+      <div class="fname"><label class="field" for="fName">園の名前で探す</label><input id="fName" type="search" placeholder="例: わらべうた、ごうとくじ" autocomplete="off" enterkeyhint="search"><div id="fHit" aria-live="polite"></div></div>
       <div class="ctl">
         <div><label class="field" for="fRegion">地域</label><select id="fRegion"></select></div>
         <div><label class="field" for="fSort">並び順</label>
@@ -2126,11 +2126,35 @@ window.SHISUU_DIST.r8 = {
 
   /* 園を探す(前年申込数による参考倍率の一覧) */
   function nrm(t){ return String(t || '').normalize('NFKC').replace(/[\s　・()（）]/g, '').replace(/[\u30a1-\u30f6]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); }).toLowerCase(); }
+  /* 検索欄のすぐ下に、結果を出す */
+  function fHitBox(n){
+    var el = $('fHit'); if(!el) return; var h = '';
+    if(fName && n) h = '<button type="button" class="fhit" data-fhit="go"><b>' + n + '園</b> 見つかりました<span>見る ↓</span></button>';
+    else if(fName){
+      var all = window.HKSEARCH ? facRows.filter(function(f){ return HKSEARCH.score(f, fName) > 0; }).length : 0;
+      var g = !all && window.HKSEARCH ? HKSEARCH.guess(facRows, fName) : [];
+      h = '<div class="fhit0"><b>「' + esc(fName) + '」の園は見つかりません</b>'
+        + (all ? '<p>下の「地域」や「いま空きがある園だけ」で、しぼられています。</p><button type="button" data-fhit="reset">しぼり込みを外して見る(' + all + '園)</button>'
+          : g.length ? '<p>もしかして</p>' + g.map(function(t){ return '<button type="button" data-fhit="q" data-q="' + esc(t) + '">' + esc(t) + '</button>'; }).join('')
+          : '<p>ひらがなや、名前の一部でも探せます。</p>') + '</div>';
+    }
+    if(el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
+  }
+  function fGo(){ var c = $('fList'); if(c) window.scrollTo({top: c.getBoundingClientRect().top + window.scrollY - 12, behavior:'smooth'}); }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-fhit]'); if(!b) return; var k = b.getAttribute('data-fhit');
+    if(k === 'q'){ fName = b.getAttribute('data-q'); $('fName').value = fName; fShown = 15; renderFind(); }
+    if(k === 'reset'){ document.querySelectorAll('#secFind select, #secFind input[type=checkbox]').forEach(function(x){
+      if(x.id === 'fRegion' && x.value){ x.value = ''; x.dispatchEvent(new Event('change', {bubbles:true})); } if(x.id === 'fNow' && x.checked) x.click(); }); }
+    if(k !== 'q') setTimeout(fGo, 80);
+  });
+  $('fName').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); e.target.blur(); setTimeout(function(){ if(fRows.length) fGo(); }, 350); } });
   function renderFind(){
     if(!FAC){ $('fList').innerHTML = '<p class="hint">園ごとのデータを読み込めませんでした。</p>'; $('fMore').hidden = true; return; }
     var a = facRows.filter(function(f){ return !fRegion || f[0] === fRegion; })
       .map(function(f){ return {f:f, s:stat(f, cls)}; });
-    if(fName){ var nq = nrm(fName); a = a.filter(function(x){ return nrm(x.f[1] + (window.HKNEAR && HKNEAR.addr ? HKNEAR.addr(x.f) : '')).indexOf(nq) >= 0; }); }
+    if(fName && window.HKSEARCH) a = a.filter(function(x){ return (x.hit = HKSEARCH.score(x.f, fName)) > 0; });
+    else if(fName){ var nq = nrm(fName); a = a.filter(function(x){ return nrm(x.f[1] + (window.HKNEAR && HKNEAR.addr ? HKNEAR.addr(x.f) : '')).indexOf(nq) >= 0; }); }
     else if(fHide) a = a.filter(function(x){ return x.s.vac > 0 && x.s.fi !== null; });
     if(fNow) a = a.filter(function(x){ return nowTotal(x.f) > 0; });
     function rv(x){ return fSort.indexOf('r2') === 0 ? x.s.r2 : x.s.r1; }
@@ -2140,7 +2164,9 @@ window.SHISUU_DIST.r8 = {
     else if(fSort === 'near' && window.HKNEAR) a.sort(function(x, y){ var dx = HKNEAR.dist(x.f), dy = HKNEAR.dist(y.f); return (dx === null ? 1e9 : dx) - (dy === null ? 1e9 : dy); });
     else if(fSort === 'vacdesc') a.sort(function(x, y){ return (y.s.vac === null ? -1 : y.s.vac) - (x.s.vac === null ? -1 : x.s.vac); });
     else a.sort(function(x, y){ return x.f[1].localeCompare(y.f[1], 'ja'); });
+    if(fName && window.HKSEARCH && fSort !== 'near') a = a.map(function(x, i){ return [x, i]; }).sort(function(p, q){ return (q[0].hit - p[0].hit) || (p[1] - q[1]); }).map(function(p){ return p[0]; });
     fRows = a;
+    fHitBox(a.length);
     var shown = a.slice(0, fShown);
     $('fCount').textContent = (fName ? '「' + fName + '」で ' + a.length + '園見つかりました。' : cls + '歳児クラス ' + a.length + '園中 ' + shown.length + '園を表示') + (fName && !a.length ? ' 名前の一部(例: 「わらべ」)でも探せます。' : '');
     var meTotal = DIST ? calc().total : 0;
@@ -2889,9 +2915,10 @@ window.SHISUU_ADDR = {
 };
 /*ADDR-END*/
 </script>
-<script src="gardens.js?v=2"></script>
+<script src="gardens.js?v=3"></script>
+<script src="search.js?v=1"></script>
 <script src="azuke.js?v=1"></script>
 <script src="ichiji.js?v=1"></script>
 <script src="features.js?v=292"></script>
-<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261222"></script><link rel="stylesheet" href="simple.css?v=17"><script src="simple.js?v=13"></script></body>
+<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261222"></script><link rel="stylesheet" href="simple.css?v=19"><script src="simple.js?v=13"></script></body>
 </html>
