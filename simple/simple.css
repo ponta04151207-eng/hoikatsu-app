@@ -195,3 +195,10 @@ body:not([data-ux=account]) .sp-bk,body:not([data-focus=tabSet]) .sp-bk{display:
 .fhit0{margin-top:8px;padding:12px 14px;border-radius:14px;background:#fff0d9;font-size:14.5px;line-height:1.5}
 .fhit0 p{margin:4px 0 6px;font-size:14px}
 #fHit .fhit0 button{margin:0 8px 6px 0;padding:9px 16px;border-radius:999px;border:1.5px solid #0f8a76;background:#fff;color:#0c6b55;font-size:15px;font-weight:700}
+
+/* 画面の「戻る」 */
+.sp-back{position:fixed;left:max(10px,calc(50% - 320px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:5px;min-height:42px;padding:0 16px 0 12px;border:1.5px solid #fff;border-radius:999px;background:#1f3340;color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 3px 10px rgba(20,35,43,.3)}
+.sp-back span{font-size:22px;line-height:1;margin-top:-3px}
+.sp-back[hidden]{display:none!important}
+body:has(.sp-hint) .sp-back{display:none!important}
+body[data-ux]:not([data-ux=home]){padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}

@@ -215,7 +215,7 @@
            ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。']];
     var i=0, o=document.createElement('div'); o.id='spIntro'; o.className='sp-intro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
     function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p><div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
-    o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); return; } o.remove(); p(IN_KEY,1); setTimeout(function(){ tour(); },250); });
+    o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); if(window.HKBACK) (function(n){ HKBACK.layer(function(){ return o.isConnected&&i>=n; },function(){ i=n-1; draw(); }); })(i); return; } o.remove(); p(IN_KEY,1); setTimeout(function(){ tour(); },250); });
     draw(); document.body.appendChild(o);
   }
 
@@ -340,7 +340,7 @@
       setTimeout(place,60);
     }
     function next(){ i++; if(i>=S.length){ end(); return; } show(); }
-    w.addEventListener('click',function(e){ var b=e.target.closest('[data-tr]'); if(!b) return; if(b.getAttribute('data-tr')==='skip') end(); else next(); });
+    w.addEventListener('click',function(e){ var b=e.target.closest('[data-tr]'); if(!b) return; if(b.getAttribute('data-tr')==='skip') end(); else { next(); if(w.isConnected&&window.HKBACK) (function(n){ HKBACK.layer(function(){ return w.isConnected&&i>=n; },function(){ i=n-1; setTimeout(show,120); }); })(i); } });
     window.addEventListener('resize',place);
     show();
   }

@@ -1931,7 +1931,7 @@ window.SHISUU_DIST.r8 = {
   $('to2').addEventListener('click', function(){ show(2); });
   $('back1').addEventListener('click', function(){ show(1); });
   $('to3').addEventListener('click', function(){ show(3); });
-  $('back2').addEventListener('click', function(){ show(1); });
+  $('back2').addEventListener('click', function(){ show(2); });
 
   /* ---- 見学メモ(記録はこのブラウザのlocalStorageに保存。使えない環境では画面を閉じるまでだけ保持) ---- */
   var V_ITEMS = [
@@ -2590,6 +2590,7 @@ window.SHISUU_DIST.r8 = {
 
   setYear(keys[0]); show(1);
   window.HK = {
+    step: show,
     getVisits: function(){ return visits; }, rerender: function(){ renderVisit(); },
     setVisits: function(a){ visits = a; vSave(); renderVisit(); },
     facMap: facMap, stat: stat, times: times, cls: function(){ return cls; }, esc: esc,
@@ -2920,5 +2921,5 @@ window.SHISUU_ADDR = {
 <script src="azuke.js?v=1"></script>
 <script src="ichiji.js?v=1"></script>
 <script src="features.js?v=292"></script>
-<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261222"></script><link rel="stylesheet" href="simple.css?v=19"><script src="simple.js?v=13"></script></body>
+<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261225"></script><link rel="stylesheet" href="simple.css?v=20"><script src="back.js?v=1"></script><script src="simple.js?v=14"></script></body>
 </html>
