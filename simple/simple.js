@@ -15,6 +15,7 @@
       el.classList.add('sp-fold');
       var b=document.createElement('button'); b.type='button'; b.className='sp-tg'; b.textContent='くわしく ▸';
       b.addEventListener('click',function(e){e.stopPropagation();var o=el.classList.toggle('sp-open');b.textContent=o?'とじる ▴':'くわしく ▸';});
+      if(el.scrollHeight<=el.clientHeight+3){ el.classList.remove('sp-fold'); return; } /* 2行に収まる文は、たたまない */
       el.after(b);
     });
   }
@@ -67,7 +68,6 @@
   function run(){ if(busy) return; busy=true; try{ home(); roadmap(); find(); paid(); fold(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,120); }).observe(document.body,{childList:true,subtree:true});
   run(); setTimeout(run,600);
-  var bd=document.createElement('div'); bd.className='sp-badge'; bd.textContent='見やすい版（お試し）'; document.body.appendChild(bd);
 })();
 
 /* ===== 追加: 使いやすさの改善(2026-12-08) ===== */
@@ -104,7 +104,7 @@
     var els=[].slice.call(v.querySelectorAll('select[id],input[id]')).filter(function(x){return x.type!=='button';});
     if(!els.length) return;
     if(!scDone){ scDone=true; var sv=g(SC_KEY,null);
-      if(sv&&sv.v) els.forEach(function(x){ if(!(x.id in sv.v)) return; var val=sv.v[x.id]; if(x.type==='checkbox'||x.type==='radio') x.checked=!!val; else x.value=val; x.dispatchEvent(new Event('change',{bubbles:true})); x.dispatchEvent(new Event('input',{bubbles:true})); });
+      if(sv&&sv.v) els.forEach(function(x){ if(!(x.id in sv.v)) return; var val=sv.v[x.id]; if(x.id==='round'&&val==='first'&&x.value==='second') return; if(x.type==='checkbox'||x.type==='radio') x.checked=!!val; else x.value=val; x.dispatchEvent(new Event('change',{bubbles:true})); x.dispatchEvent(new Event('input',{bubbles:true})); });
       v.addEventListener('change',function(){ var o={}; v.querySelectorAll('select[id],input[id]').forEach(function(x){ o[x.id]=(x.type==='checkbox'||x.type==='radio')?x.checked:x.value; }); p(SC_KEY,{v:o,t:Date.now()}); });
     }
   }
@@ -251,6 +251,64 @@
       var f=parseFloat(getComputedStyle(e).fontSize); if(f<12) e.style.setProperty('font-size','12px','important');
     });
   }
+  /* ===== 使ってみて直したところ(2026-12-24) ===== */
+  /* 園カード: 自分の点数での、入りやすさの目安(有料。無料は候補に入れた1園だけ) */
+  window.HKEASE=function(f,prem){
+    if(!window.HK||!HK.ease||!g(SC_KEY,null)) return '';
+    var mine=HK.getVisits().some(function(v){ return !v.ex&&v.name===f[1]&&v.area===f[0]; });
+    if(!prem&&!mine) return '';
+    var e=HK.ease(f); if(!e) return '';
+    return '<div class="sp-ez '+e.k+'"><span>あなたの点数だと</span><b>'+({easy:'入りやすい',mid:'ふつう',hard:'厳しい'}[e.k])+'</b><small>目安</small></div>';
+  };
+  function setHtml(el,h){ if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; } }
+  function better(){
+    var X=window.HKX, trial=X&&X.trial?X.trial():true, sc=g(SC_KEY,null);
+    var vis=(window.HK&&HK.getVisits)?HK.getVisits().filter(function(v){return !v.ex;}):[];
+    /* 園の名前検索を一番上へ */
+    var sf=document.getElementById('secFind'), fn=sf&&sf.querySelector('.fname'), h2=sf&&sf.querySelector('h2');
+    if(fn&&h2&&h2.nextElementSibling!==fn) h2.after(fn);
+    /* 入りやすさの案内(一覧の上に1つだけ) */
+    var fc=document.getElementById('fCount');
+    if(fc){ var n=document.getElementById('spEzN'); if(!n){ n=document.createElement('button'); n.type='button'; n.id='spEzN'; n.className='sp-ezn'; fc.after(n); }
+      var free=window.HK_PREMIUM===false, hd=!!sc&&!free;
+      if(n.hidden!==hd) n.hidden=hd; n.dataset.k=sc?'paid':'score';
+      setHtml(n,sc?'👑 全部の園に「あなたの点数での入りやすさ」を出す(有料)<small>無料では、候補に入れた1園だけ見られます ›</small>':'🧮 点数を入れると、園ごとの「入りやすさ」が出ます ›'); }
+    /* 下のメニューに、候補の数 */
+    var nb=document.querySelector('nav [data-go="candidates"]');
+    if(nb){ var q=nb.querySelector('.sp-cnt'); if(!vis.length){ if(q) q.remove(); } else { if(!q){ q=document.createElement('span'); q.className='sp-cnt'; nb.appendChild(q); } if(q.textContent!==String(vis.length)) q.textContent=vis.length; } }
+    /* ホーム: 自分のまとめ */
+    var td=document.getElementById('spToday');
+    if(td){ var m=document.getElementById('spMine'); if(!m){ m=document.createElement('div'); m.id='spMine'; m.className='sp-mine'; td.after(m); }
+      var d=X&&X.docs?X.docs():null;
+      setHtml(m,'<button type="button" data-spgo="0"><small>予想点数</small><b>'+(sc?HK.total()+'<i>点</i>':'未入力')+'</b></button><button type="button" data-spgo="2"><small>候補の園</small><b>'+vis.length+'<i>園</i></b></button><button type="button" data-spgo="4"><small>書類</small><b>'+(d?d.done+'<i>/'+d.all+'</i>':'―')+'</b></button>'); }
+    /* 結果: 入力例のままなら、はっきり知らせる */
+    var s3=document.getElementById('s3'), ex=document.getElementById('spEx');
+    if(s3){ if(sc){ if(ex) ex.remove(); } else if(!ex){ ex=document.createElement('div'); ex.id='spEx'; ex.className='sp-ex'; ex.innerHTML='<b>⚠️ これは入力例の点数です</b><p>まだ、ご家庭の状況が入っていません。</p><button type="button" class="primary" data-ex="edit">状況を入れる</button><button type="button" data-ex="ok">このままで合っている</button>'; s3.prepend(ex); } }
+    /* 比較の表: まだ1つも書いていない行は、たたむ */
+    document.querySelectorAll('#hkAll table.cmp, #vCmp table.cmp').forEach(function(t){
+      if(t.dataset.spr) return; t.dataset.spr='1'; var k=0;
+      t.querySelectorAll('tbody tr').forEach(function(r){ var c=r.querySelectorAll('td'); if(!c.length) return; for(var i=0;i<c.length;i++){ var x=c[i].textContent.replace(/[\s―—\-]/g,''); if(x&&x!=='○0△0✕0') return; } r.classList.add('sp-emp'); k++; });
+      if(k){ var b=document.createElement('button'); b.type='button'; b.className='sp-empb'; b.textContent='まだ書いていない項目('+k+')を見る ▾'; b.addEventListener('click',function(){ var o=t.classList.toggle('sp-all'); b.textContent=o?'書いていない項目をかくす ▴':'まだ書いていない項目('+k+')を見る ▾'; }); (t.closest('.tblwrap')||t).after(b); }
+    });
+    /* 比較の「園を追加」は、たたむ(園を探すから足すのが基本) */
+    var ca=document.querySelector('#secCmp .cmpadd');
+    if(ca&&!ca.closest('.sp-more')){ var dt=document.createElement('details'); dt.className='sp-more'; dt.innerHTML='<summary><span>園の名前で足す</span></summary><div class="sp-body"></div>'; ca.before(dt); dt.querySelector('.sp-body').appendChild(ca); }
+    /* 設定: バックアップは下へ */
+    var mg=document.getElementById('uxMigrate'), vs=document.getElementById('viewSet');
+    if(mg&&vs){ var ac=document.getElementById('uxAccount'), bx=mg;
+      if(ac&&ac.contains(mg)){ while(bx.parentElement!==ac) bx=bx.parentElement; } else bx=null;
+      if(bx&&!bx.classList.contains('ux-subnav')){ bx.classList.add('sp-bk'); vs.after(bx); } }
+    /* 販売を始めたら、「お試し中」を出さない */
+    if(!trial){ document.querySelectorAll('.badge').forEach(function(e){ if(/お試し中/.test(e.textContent)&&e.style.display!=='none') e.style.display='none'; });
+      document.querySelectorAll('#hkPlus .hint').forEach(function(e){ if(/お試しで全員/.test(e.textContent)&&e.style.display!=='none') e.style.display='none'; }); }
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-ex],#spEzN'); if(!b) return;
+    if(b.id==='spEzN'){ if(b.dataset.k==='score') go(0); else { tabSet(); setTimeout(function(){ var a=document.querySelector('.ux-subnav [data-target="tabPaid"]'); if(a) a.click(); },80); } return; }
+    if(b.dataset.ex==='ok'){ document.getElementById('round').dispatchEvent(new Event('change',{bubbles:true})); better(); today(); }
+    else { document.getElementById('back2').click(); document.getElementById('back1').click(); window.scrollTo(0,0); }
+  });
+
   /* ===== 画面を指さす案内(はじめての人) ===== */
   var HT_KEY='hoikatsu-improved-hints-v1';
   function navBtns(){ return [].slice.call(document.querySelectorAll('nav button,nav a')); }
@@ -316,7 +374,7 @@
     if(g(IN_KEY,null)||vis.length||g(SC_KEY,null)){ var o={_tour:1}; HINTS.forEach(function(_,k){ o['t'+k]=1; }); p(HT_KEY,o); } })();
 
   var busy=false;
-  function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); polish(); }catch(e){} busy=false; }
+  function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); polish(); better(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true});
   run(); setTimeout(function(){ run(); if(window.HK&&HK.renderFind) HK.renderFind(); lineSync(); mailCheck(); intro(false); },700);
 })();

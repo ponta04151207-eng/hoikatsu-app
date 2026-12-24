@@ -51,7 +51,7 @@ var EVENTS = [
   {id:'second-result', date:'2027-02-18', kind:'区', title:'二次選考の結果の問い合わせ開始日(令和9年4月入園)', note:'内定した人には、保育園等から電話で連絡があります。'},
   {id:'start', date:'2027-04-01', kind:'入園', title:'令和9年4月 入園', note:''}
 ];
-window.HKX = {trial: function(){ return TRIAL; }, events: function(){ return EVENTS; }, custom: function(){ return sched.custom || []; }, tok: function(){ return unlockTok(); }, active: function(){ return TRIAL || unlockActive(); }, api: API_URL};
+window.HKX = {docs: function(){ try{ var l = docList(); return {all: l.length, done: l.filter(function(d){ return dd.done[d.id]; }).length}; }catch(e){ return null; } }, trial: function(){ return TRIAL; }, events: function(){ return EVENTS; }, custom: function(){ return sched.custom || []; }, tok: function(){ return unlockTok(); }, active: function(){ return TRIAL || unlockActive(); }, api: API_URL};
 var UNDATED = [
   '令和9年4月(一次)の入園申込者数の公表(区は「今後公開予定」としています)',
   '令和9年4月(二次)の入園可能数の公表(区は「今後公開予定」としています)',
@@ -740,26 +740,33 @@ function renderSched(){
 
   h += '<section class="panel" id="hkCal"></section>';
   h += '<section class="panel"><h2>区の日程</h2>';
+  var pastEv = '', nPast = 0;
   EVENTS.forEach(function(ev){
     var k = daysLeft(ev.date);
-    h += '<div class="ev' + (k < 0 ? ' pastev' : '') + (ev.note ? ' has' : '') + '"><div class="d">' + md(ev.date) + ' ' + chip(k) + '</div><div><b>' + esc(ev.title) + '</b></div>'
+    var row = '<div class="ev' + (k < 0 ? ' pastev' : '') + (ev.note ? ' has' : '') + '"><div class="d">' + md(ev.date) + ' ' + chip(k) + '</div><div><b>' + esc(ev.title) + '</b></div>'
       + (ev.note ? '<div class="n">' + esc(ev.note) + '</div>' : '')
       + '</div>';
+    if(k < 0){ pastEv += row; nPast++; } else h += row;
   });
+  if(nPast) h += '<details class="pastbox"><summary>過ぎた日程(' + nPast + ')</summary>' + pastEv + '</details>';
   h += '<button type="button" id="hkIcs" style="width:100%; margin-top:12px">📥 全部まとめてカレンダーに入れる(.icsファイル)</button><p class="hint">締切には、7日前・前日・当日の朝9時のお知らせも付きます。ダウンロードしたファイルを開くと、カレンダーアプリに入ります。</p></section>';
 
-  h += '<section class="panel"><h2>今後公開予定</h2><ul class="about plain">' + UNDATED.map(function(u){ return '<li>' + esc(u) + '</li>'; }).join('') + '</ul><p class="hint">決まったら、このファイルの日程を直します。区のページ: <a href="' + SRC.url + '" target="_blank" rel="noopener">令和9年4月入園のページ</a></p></section>';
+  h += '<section class="panel"><h2>今後公開予定</h2><ul class="about plain">' + UNDATED.map(function(u){ return '<li>' + esc(u) + '</li>'; }).join('') + '</ul><p class="hint">区が発表したら、日程に追加します。区のページ: <a href="' + SRC.url + '" target="_blank" rel="noopener">令和9年4月入園のページ</a></p></section>';
 
   var ts = allTasks();
   ts.sort(function(a, b){ return (a.due || '9999').localeCompare(b.due || '9999'); });
   h += '<section class="panel"><h2>やることリスト</h2><p class="hint" style="margin:0 0 6px">日付は目安です。必要な書類は、区の「保育のごあんない」で確認してください。チェックは、このスマホにだけ保存されます。</p>';
+  var pastTk = '', nTk = 0;
   ts.forEach(function(t){
     var dn = !!sched.done[t.id], k = t.due ? daysLeft(t.due) : null;
-    h += '<div class="tk' + (dn ? ' dn' : '') + '"><input type="checkbox" data-t="' + esc(t.id) + '"' + (dn ? ' checked' : '') + ' aria-label="' + esc(t.title) + '"><div class="x"><b>' + esc(t.title) + '</b><small>' + (t.due ? '目安 ' + md(t.due) + ' ' + (dn ? '' : chip(k)) : '日付は決まっていません') + '</small>'
+    var row = '<div class="tk' + (dn ? ' dn' : '') + '"><input type="checkbox" data-t="' + esc(t.id) + '"' + (dn ? ' checked' : '') + ' aria-label="' + esc(t.title) + '"><div class="x"><b>' + esc(t.title) + '</b><small>' + (t.due ? '目安 ' + md(t.due) + ' ' + (dn ? '' : chip(k)) : '日付は決まっていません') + '</small>'
       + '</div>' + (t.own ? '<button type="button" class="mini" data-del="' + esc(t.id) + '">削除</button>' : '') + '</div>';
+    if(dn || (k !== null && k < 0)){ pastTk += row; nTk++; } else h += row;
   });
+  if(nTk) h += '<details class="pastbox" id="hkPastTk"' + (window.hkPastOpen ? ' open' : '') + '><summary>終わったもの・過ぎたもの(' + nTk + ')</summary>' + pastTk + '</details>';
   h += '<div class="addtk"><label class="field" for="hkNt" style="margin:0">自分のやることを足す</label><input id="hkNt" type="text" placeholder="例: 祖父母に送迎をお願いする"><label class="field" for="hkNd" style="margin:0">日付(なくても大丈夫です)</label><input id="hkNd" type="date"><button type="button" class="primary" id="hkNa">追加する</button></div></section>';
   view.innerHTML = h;
+  var pbx = document.getElementById('hkPastTk'); if(pbx) pbx.addEventListener('toggle', function(){ window.hkPastOpen = pbx.open; });
   var sbd = view.querySelector('.hkb-sched .bmsg'); if(sbd) sbd.onclick = function(){ document.getElementById('tabDocs').click(); };
   renderCal();
   Array.prototype.forEach.call(view.querySelectorAll('.ev.has'), function(e){ e.addEventListener('click', function(){ e.classList.toggle('open'); }); });

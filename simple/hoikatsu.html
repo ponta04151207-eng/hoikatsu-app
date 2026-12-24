@@ -1759,7 +1759,9 @@ window.SHISUU_DIST.r8 = {
     buildParent('parentA', 0, '保護者A');
     buildParent('parentB', 1, '保護者B');
     buildAdj();
-    $('round').value = 'first';
+    /* 一次選考の締切(11月10日)を過ぎたら、二次選考を最初に選んでおく */
+    if(String(Y.label).indexOf('令和9年') >= 0 && new Date() >= new Date(2026, 10, 11)) state.round = 'second';
+    $('round').value = state.round;
     $('src').innerHTML = '点数表の出典: <a href="'+Y.source.url+'" target="_blank" rel="noopener">'+esc(Y.source.name)+'</a>(確認日 '+Y.checkedOn+')<br>申込期限: '+Y.deadlines.map(esc).join(' / ');
     $('tiebreak').innerHTML = Y.tiebreak.map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
     $('notices').innerHTML = Y.notices.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')
@@ -2182,12 +2184,12 @@ window.SHISUU_DIST.r8 = {
         function st(label, v, sub){ return '<div class="st"><span class="lb">' + label + '</span>' + v + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
         var last = (overlay && s.vacLast !== null && s.vacLast !== s.vac && s.vac !== null) ? '昨年 ' + s.vacLast + '人' : '';
         return '<article class="fcard"><div class="fh"><span class="fn">' + esc(x.f[1]) + '</span><span class="area">' + esc(x.f[0]) + '</span>'
-          + '<button type="button" class="mini" data-fadd="' + i + '" aria-label="' + esc(x.f[1]) + 'の見学を記録">＋ 記録</button></div>'
+          + '</div>'
           + '<div class="fs">'
           + st('入園可能', s.vac === null ? '―' : '<b>' + s.vac + '人</b>', last)
           + st('第1希望', (z || s.fi === null) ? '―' : '<b>' + times(s.r1) + '</b>', (z || s.fi === null) ? '' : s.fi + '人')
           + st('全希望', (z || s.all === null) ? '―' : '<b>' + times(s.r2) + '</b>', (z || s.all === null) ? '' : s.all + '人')
-          + '</div>' + (window.HKNEAR ? HKNEAR.line(x.f) : '')
+          + '</div>' + (window.HKEASE ? HKEASE(x.f, PREM) : '') + (window.HKNEAR ? HKNEAR.line(x.f) : '')
           + '<details class="fmore"><summary>くわしく(空き・点数・通園・見学予約)</summary>' + nowStrip(x.f) + distBox(x.f) + ageTable(x.f)
           + (window.HKROUTE ? HKROUTE(x.f) : '')
           + '<button type="button" class="bk" data-fbook="' + i + '">📞 見学を予約する</button><div class="bkp" hidden></div></details>'
@@ -2461,8 +2463,9 @@ window.SHISUU_DIST.r8 = {
     var b = e.target.closest('[data-fadd]'); if(!b) return;
     var x = fRows[+b.getAttribute('data-fadd')];
     var dupF = visits.filter(function(v){ return !v.ex && v.name === x.f[1] && v.area === x.f[0]; })[0];
-    if(dupF){ tab('visit', 'secMemo'); openForm(dupF.id); return; }
-    openForm(null, {name:x.f[1], area:x.f[0]});
+    /* 入力欄は「候補・比較」にあるので、先に画面を移す */
+    var nvC = document.querySelector('nav [data-go="candidates"]'); if(nvC) nvC.click();
+    setTimeout(function(){ if(dupF) openForm(dupF.id); else openForm(null, {name:x.f[1], area:x.f[0]}); }, 650);
   });
 
   /* ---- 昨年入園した子の点数分布 ---- */
@@ -2888,6 +2891,6 @@ window.SHISUU_ADDR = {
 </script>
 <script src="azuke.js?v=1"></script>
 <script src="ichiji.js?v=1"></script>
-<script src="features.js?v=287"></script>
-<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261222"></script><link rel="stylesheet" href="simple.css?v=12"><script src="simple.js?v=10"></script></body>
+<script src="features.js?v=292"></script>
+<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261222"></script><link rel="stylesheet" href="simple.css?v=15"><script src="simple.js?v=13"></script></body>
 </html>
