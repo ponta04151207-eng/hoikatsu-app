@@ -2184,7 +2184,7 @@ window.SHISUU_DIST.r8 = {
         function st(label, v, sub){ return '<div class="st"><span class="lb">' + label + '</span>' + v + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
         var last = (overlay && s.vacLast !== null && s.vacLast !== s.vac && s.vac !== null) ? '昨年 ' + s.vacLast + '人' : '';
         return '<article class="fcard"><div class="fh"><span class="fn">' + esc(x.f[1]) + '</span><span class="area">' + esc(x.f[0]) + '</span>'
-          + '</div>'
+          + '</div>' + (window.HKGARDEN ? HKGARDEN(x.f) : '')
           + '<div class="fs">'
           + st('入園可能', s.vac === null ? '―' : '<b>' + s.vac + '人</b>', last)
           + st('第1希望', (z || s.fi === null) ? '―' : '<b>' + times(s.r1) + '</b>', (z || s.fi === null) ? '' : s.fi + '人')
@@ -2889,8 +2889,9 @@ window.SHISUU_ADDR = {
 };
 /*ADDR-END*/
 </script>
+<script src="gardens.js?v=1"></script>
 <script src="azuke.js?v=1"></script>
 <script src="ichiji.js?v=1"></script>
 <script src="features.js?v=292"></script>
-<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261222"></script><link rel="stylesheet" href="simple.css?v=15"><script src="simple.js?v=13"></script></body>
+<link rel="stylesheet" href="improvements.css?v=20261205-cancel"><script src="improvements.js?v=20261222"></script><link rel="stylesheet" href="simple.css?v=16"><script src="simple.js?v=13"></script></body>
 </html>
