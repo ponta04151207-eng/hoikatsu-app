@@ -205,13 +205,14 @@
     lineRender();
   }
 
-  /* はじめての人への案内(3画面) */
+  /* はじめての人への案内(4画面) */
   var IN_KEY='hoikatsu-improved-intro-v1';
   function intro(force){
     if(!force){ if(g(IN_KEY,null)) return; var vis=(window.HK&&HK.getVisits)?HK.getVisits():[]; if(vis.length||g(SC_KEY,null)){ p(IN_KEY,1); return; } }
     if(document.getElementById('spIntro')) return;
     var S=[['🧮','まずは、点数を確認','家庭の状況を選ぶだけで、区の点数表で、予想点数を計算します。約2〜3分です。'],
            ['🔍','通える園を探して、比べる','名前や住所で園を探して、前年の倍率や空きを見られます。見学メモで、園どうしを比べられます。'],
+           ['🍼','急なときの、預け先も','「預け先を探す」で、病児・病後児保育、一時預かり、認可外の施設を、無料で探せます。近い順にも並べられます。'],
            ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。']];
     var i=0, o=document.createElement('div'); o.id='spIntro'; o.className='sp-intro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
     function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p><div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
@@ -318,6 +319,7 @@
     var S=[
       {q:'#spToday',t:'いま、やること',d:'ここに、次にやることが1つだけ出ます。まずは、このボタンから点数を確認します。'},
       {q:'#uxHome .ux-roadmap',t:'進める順番',d:'点数 → 園を探す → 見学して比べる → 希望順 → 書類、の順に進めます。どこからでも押せます。'},
+      {q:'#uxHome .rm-azuke:not(.rm-sched)',t:'🍼 預け先を探す',d:'子どもが病気のときの病児保育や、用事があるときの一時預かりを、ここから探せます。無料です。'},
       {q:'nav',t:'下のメニュー',d:'いつでも、ここから行きたい画面に移れます。「設定」には、通知と使い方があります。'}
     ];
     var i=0, w=document.createElement('div'); w.id='spTour'; w.className='sp-tour';
