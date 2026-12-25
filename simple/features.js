@@ -1125,7 +1125,7 @@ function renderWish(){
 
   h += '<p class="hint" style="margin:0 0 8px">区は「希望する園の数や順位で、有利・不利にはならない」と説明しています(出典: <a href="' + WSRC.url + '" target="_blank" rel="noopener">' + esc(WSRC.name) + '</a>、区の更新 ' + esc(WSRC.upd) + '、確認日 ' + esc(WSRC.checked) + ')。選考は点数の高い順です。だから、順位は<b>行きたい順</b>で大丈夫です。このリストは、考えを整理して、申込書に写すためのものです。</p>';
   h += '<div class="wk-paid"><b>' + CR + ' 無料は1園まで・2園から有料</b><p>1園だけ入れて、入りやすさの目安を見るのは無料です。2園以上を並べて、第10希望まで順位をつけるのは、有料版(月490円)の機能です。</p><p class="wk-paid2">' + (window.HK_PREMIUM === false ? '2園目からは、有料版で追加できます。' : 'いまはお試しで、全員が使えます。有料になるときは、先にお知らせします。') + '</p></div>';
-  h += '<div class="mysc"><span>あなたの予想点数</span><b>' + (HK.total ? HK.total() : '') + '<small>点</small></b></div><p class="hint" style="margin:0 0 6px">この点数からみた、各園の入りやすさの目安を、園の名前の横に出しています。</p>';
+  h += '<div class="mysc"><span>あなたの予想点数</span><b>' + (HK.total ? HK.total() : '') + '<small>点</small></b></div><p class="nosure"><b>「入りやすい」でも、必ず入れるとは限りません。</b>人気の園だけにせず、入りやすい園も入れておくと安心です。</p><p class="hint" style="margin:0 0 6px">この点数からみた、各園の入りやすさの目安を、園の名前の横に出しています。</p>';
   var rest = vs.filter(function(v){ return wish.indexOf(v.id) < 0; });
   var lockFree = window.HK_PREMIUM === false && wish.length >= 1;
   var canAdd = !lockFree && wish.length < 10 && rest.length;

@@ -219,3 +219,6 @@ body[data-ux]:not([data-ux=home]){padding-bottom:calc(150px + env(safe-area-inse
 #fFeat .ffx{display:block;margin:6px auto 0;padding:8px 14px;border:0;background:none;color:#0c6b55;font-size:14px;font-weight:700;text-decoration:underline;box-shadow:none}
 .cft{display:inline-block;text-align:left;font-size:13px;line-height:1.6}
 .cft{width:9.6em;white-space:normal!important;overflow-wrap:anywhere}
+.nosure{margin:8px 0 12px;padding:10px 13px;border-radius:12px;background:#fff4d9;color:#5c3d00;font-size:14px;line-height:1.6}
+.nosure b{display:block;font-size:15px}
+.sp-ez{flex-wrap:wrap}.sp-ez em{flex-basis:100%;font-style:normal;font-size:12.5px;line-height:1.5;color:#4d5e67}

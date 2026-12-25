@@ -258,7 +258,7 @@
     var mine=HK.getVisits().some(function(v){ return !v.ex&&v.name===f[1]&&v.area===f[0]; });
     if(!prem&&!mine) return '';
     var e=HK.ease(f); if(!e) return '';
-    return '<div class="sp-ez '+e.k+'"><span>あなたの点数だと</span><b>'+({easy:'入りやすい',mid:'ふつう',hard:'厳しい'}[e.k])+'</b><small>目安</small></div>';
+    return '<div class="sp-ez '+e.k+'"><span>あなたの点数だと</span><b>'+({easy:'入りやすい',mid:'ふつう',hard:'厳しい'}[e.k])+'</b><small>目安</small><em>「入りやすい」でも、必ず入れるとは限りません。</em></div>';
   };
   function setHtml(el,h){ if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; } }
   function better(){
