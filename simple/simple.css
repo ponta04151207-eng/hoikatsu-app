@@ -202,3 +202,4 @@ body:not([data-ux=account]) .sp-bk,body:not([data-focus=tabSet]) .sp-bk{display:
 .sp-back[hidden]{display:none!important}
 body:has(.sp-hint) .sp-back{display:none!important}
 body[data-ux]:not([data-ux=home]){padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+.gd-w{display:block;margin-top:8px;padding:9px 11px;border-radius:11px;background:#ffe9e4;color:#9a2a14;font-size:14px;font-weight:700;line-height:1.5}
