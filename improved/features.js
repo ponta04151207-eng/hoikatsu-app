@@ -89,6 +89,8 @@ var QOPT = {
 
 
 /* ===== 有料版のカギ ===== */
+/* 買う前に、必ず見せる注意 */
+function noSure(){ return '<p class="nobuy" style="margin:12px 0 8px; padding:10px 13px; border-radius:12px; background:#fff4d9; color:#5c3d00; font-size:13.5px; line-height:1.65"><b>入園を約束するものではありません。</b><br>点数や入りやすさは目安です。選考の結果について、運営者は責任を負いません(<a href="terms.html" style="color:#5c3d00">利用規約 第2条</a>)。</p>'; }
 function legalLinks(){ return '<a href="terms.html" target="_blank" rel="noopener">利用規約</a> / <a href="privacy.html" target="_blank" rel="noopener">プライバシー</a> / <a href="tokusho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a>'; }
 function secHtml(){
   return '<div class="secbox" style="margin:12px 0; padding:10px 12px; background:#eef8f3; border:1.5px solid #bfe3d3; border-radius:14px"><p style="margin:0 0 6px; font-weight:900; color:#1f6f61; font-size:14px">🔒 セキュリティ対策について</p>'
@@ -97,7 +99,7 @@ function secHtml(){
 function buyHtml(onlyCode){
   if(onlyCode) return '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>';
   return '<p style="margin:10px 0 4px"><b>' + CR + ' ' + esc(PRICE) + '</b><br><span class="hint">選んだ期間(6ヶ月・毎月)ごとに自動で更新されます。いつでも解約できます。有料の機能がすべて使えます。夫婦の2人で使えます。</span></p>'
-    + (PAYLINK_H ? '<a class="primary" href="' + esc(PAYLINK_H) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">6ヶ月プラン ¥2,450(1ヶ月分お得)で購入する</a>' : '') + (PAYLINK_M ? '<a class="primary" href="' + esc(PAYLINK_M) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">毎月プラン ¥490で購入する</a>' : '') + ((PAYLINK_H || PAYLINK_M) ? '' : '<p class="hint">購入の受付は、準備中です。</p>')
+    + ((PAYLINK_H || PAYLINK_M) ? noSure() : '') + (PAYLINK_H ? '<a class="primary" href="' + esc(PAYLINK_H) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">6ヶ月プラン ¥2,450(1ヶ月分お得)で購入する</a>' : '') + (PAYLINK_M ? '<a class="primary" href="' + esc(PAYLINK_M) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">毎月プラン ¥490で購入する</a>' : '') + ((PAYLINK_H || PAYLINK_M) ? '' : '<p class="hint">購入の受付は、準備中です。</p>')
     + '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>'
     + secHtml()
     + '<p class="hint" style="margin-top:10px">' + legalLinks() + '</p>';
@@ -1437,7 +1439,7 @@ function planHtml(){
   ];
   var cur = P.filter(function(x){ return x[0] === sel; })[0];
   var own = unlockActive(), exp = unlockUntil() && !own;
-  var h = '<div class="plans">';
+  var h = (!TRIAL && !own ? '<p class="nobuy" style="order:-2; margin:8px 0 14px; padding:9px 13px; border-radius:12px; background:#fff4d9; color:#5c3d00; font-size:13.5px; line-height:1.6"><b>入園を約束するものではありません。</b><br>点数や入りやすさは目安です。</p>' : '') + '<div class="plans">';
   P.forEach(function(x){
     h += '<button type="button" class="plan' + (x[0] === sel ? ' on' : '') + '" data-plan="' + x[0] + '" aria-pressed="' + (x[0] === sel) + '">' + (x[5] ? '<span class="pb">' + x[5] + '</span>' : '') + '<span class="pn">' + CR + '<span class="pt">有料</span>' + x[1] + '</span><span class="pp"><b>' + x[2] + '</b> ' + x[3] + '</span><span class="ps">' + x[4] + '</span></button>';
   });
@@ -1454,7 +1456,7 @@ function planHtml(){
   if(TRIAL) h += '<button type="button" class="buy" disabled>いまは無料(お試し中)</button><p class="hint" style="text-align:center">有料になるときは、先にお知らせします。</p>';
   else if(own && API_URL && unlockTok()) h += '';
   else if(own) h += '<button type="button" class="buy" disabled>使えます(' + esc(unlockUntil()) + 'まで)</button><p class="hint" style="text-align:center">' + (API_URL ? '毎月、自動で更新されます。' : '更新のコードは、期限の前にお知らせします。') + '</p>';
-  else if(cur[6]) h += '<a class="buy" href="' + esc(cur[6]) + '" target="_blank" rel="noopener">このプランで始める</a>';
+  else if(cur[6]) h += noSure() + '<a class="buy" href="' + esc(cur[6]) + '" target="_blank" rel="noopener">このプランで始める</a>';
   else h += '<button type="button" class="buy" disabled>購入の受付は、準備中です</button>';
   return h;
 }
