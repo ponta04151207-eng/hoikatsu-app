@@ -95,6 +95,27 @@ info:[['定員','127人（1歳児は18人）'],['お休み','日曜・祝日・�
   };
   function e(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function rows(a){ return '<ul>'+a.map(function(t){return '<li><i>'+e(t[0])+'</i><span>'+e(t[1])+'</span></li>';}).join('')+'</ul>'; }
+  function inf(d,re){ for(var i=0;i<d.info.length;i++) if(re.test(d.info[i][0])) return d.info[i][1]; return ''; }
+  function num(t){ var m=String(t).match(/\d+/); return m?+m[0]:0; }
+  function words(d){ return d.tags.concat(d.text.map(function(t){return t[1];})).join(' '); }
+  /* しぼり込みのボタン。資料に書いてあることだけで判定する */
+  var F=[
+    ['baby','👶 0歳児から',function(d){ return /^0/.test(d.main[2][2]); }],
+    ['yard','🏡 園庭500㎡以上',function(d){ return num(inf(d,/^園庭/))>=500; }],
+    ['food','🥕 野菜作り・食育',function(d){ return /野菜|食育|米を|園庭に畑|食べる楽しみ/.test(words(d)); }],
+    ['walk','🚉 駅から5分以内',function(d){ return d.main[3][0]==='🚉'&&num(d.main[3][2])<=5; }],
+    ['park','🌳 公園が近い',function(d){ return /公園/.test(words(d)); }],
+    ['mix','👫 異年齢の交流',function(d){ return /異年齢|ちがう年/.test(words(d)); }],
+    ['care','🩺 医療的ケアの枠',function(d){ return !!inf(d,/^医療的ケア/); }]
+  ];
+  /* 上の言葉に出てこないが、区の冊子に書いてある園 */
+  var ALSO={mix:'玉川|奥沢 玉川|玉川 玉川|上用賀 玉川|新町',park:'玉川|ふじみ 烏山|南八幡山 烏山|芦花'};
+  window.HKFEAT={
+    list:F.map(function(x){ return [x[0],x[1]]; }),
+    get:function(area,name){ var d=G[area+'|'+name]; return d?{tags:d.tags,policy:d.policy.map(function(t){return t[1];}),yard:inf(d,/^園庭/),walk:d.main[3][1]+' '+d.main[3][2],late:d.main[1][2]}:null; },
+    /* ks のすべてに当てはまる園か。ks が空なら、説明のある園か */
+    has:function(f,ks){ var n=f[0]+'|'+f[1], d=G[n]; return !!d&&ks.every(function(k){ return (ALSO[k]||'').split(' ').indexOf(n)>=0||F.some(function(x){ return x[0]===k&&x[2](d); }); }); }
+  };
   window.HKGARDEN=function(f){
     var d=G[f[0]+'|'+f[1]]; if(!d) return '';
     return '<details class="gd"><summary><b class="gd-h">🌱 どんな園？</b><span class="gd-t">'+d.tags.map(function(t){return '<em>'+e(t)+'</em>';}).join('')+'</span>'+(d.warn?'<span class="gd-w">⚠️ '+e(d.warn)+'</span>':'')+'<span class="gd-btn"></span></summary>'

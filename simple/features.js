@@ -975,13 +975,20 @@ function renderAll(){
   h += row('第1希望の倍率', function(v){ var s = vst(v); return s && s.r1 !== null ? HK.times(s.r1) : '―'; });
   h += row('全希望の倍率', function(v){ var s = vst(v); return s && s.r2 !== null ? '<b>' + HK.times(s.r2) + '</b>' : '―'; });
   h += row('○ △ ✕', function(v){ var c = HK.counts(v); return '○' + c.g + ' △' + c.w + ' ✕' + c.b; });
+  if(window.HKFEAT){ /* 園の説明(区の資料から) */
+    var gf = function(v){ return HKFEAT.get(v.area, v.name); };
+    h += row('🌱 園の特徴', function(v){ var d = gf(v); return d ? '<span class="cft">' + d.tags.map(esc).join('<br>') + '</span>' : '―'; });
+    h += row('🌱 方針', function(v){ var d = gf(v); return d ? '<span class="cft">' + d.policy.map(function(t){ return '・' + esc(t); }).join('<br>') + '</span>' : '―'; });
+    h += row('🌱 園庭など', function(v){ var d = gf(v); return d ? esc(d.yard) : '―'; });
+    h += row('🌱 駅・バス停から', function(v){ var d = gf(v); return d ? esc(d.walk.replace(/^駅から /, '')) : '―'; });
+  }
   HK.items.forEach(function(it){ h += row(it.l, function(v){ var s = v.st[it.id] || 'q'; return '<span class="s ' + s + '">' + HK.status[s].s + '</span>'; }); });
   if(qd.custom && qd.custom.length) h += row('聞けた質問', function(v){ var a = qd.a[v.id] || {}; return qd.custom.filter(function(c){ return a[c.id] && a[c.id].d; }).length + ' / ' + qd.custom.length; });
   h += row('良かったところ', function(v){ return esc(v.good || '') || '―'; });
   h += row('気になったところ', function(v){ return esc(v.bad || '') || '―'; });
   h += row('次に聞くこと', function(v){ return esc(v.ask || '') || '―'; });
   h += row('メモ', function(v){ return esc(v.memo || '') || '―'; });
-  box.innerHTML = h + '</tbody></table></div><p class="hint">○よい △ふつう ✕いまいち。倍率は ' + HK.cls() + '歳児クラスの数字です。</p>';
+  box.innerHTML = h + '</tbody></table></div><p class="hint">○よい △ふつう ✕いまいち。倍率は ' + HK.cls() + '歳児クラスの数字です。🌱は区の資料から書いた園の説明です(説明のない園は―)。</p>';
 }
 
 /* --- PDF・印刷 --- */
