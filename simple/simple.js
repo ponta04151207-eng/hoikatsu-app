@@ -269,8 +269,8 @@
     var mine=HK.getVisits().some(function(v){ return !v.ex&&v.name===f[1]&&v.area===f[0]; });
     if(!prem&&!mine){
       /* 本当の結果は画面に入れない(ぼかしの下は、いつも同じ見本の文) */
-      return '<div class="sp-ezd lock">'+H+'<div class="sp-ezd-blur" aria-hidden="true"><div class="sp-ezd-v mid"><b>ふつう</b><small>目安</small></div><p class="sp-ezd-w">あなたの点数は、昨年この地域に入園した人の中で真ん中あたり。昨年の全希望は2.5倍でした。</p><div class="sp-ezd-bar"><i style="flex:3"></i><i class="me" style="flex:2"></i><i style="flex:4"></i></div></div>'
-        +'<div class="sp-ezd-lk"><b>👑 有料プランで見られます</b><small>無料では、候補に入れた1園だけ見られます</small><button type="button" class="primary" data-ezd="paid">有料プランを見る</button></div></div>';
+      return '<div class="sp-ezd lock">'+H+'<div class="sp-ezd-bw"><span class="sp-ezd-pin">🔒 有料プラン</span><div class="sp-ezd-blur" aria-hidden="true"><div class="sp-ezd-v mid"><b>ふつう</b><small>目安</small></div><p class="sp-ezd-w">あなたの点数は、昨年この地域に入園した人の中で真ん中あたり。昨年の全希望は2.5倍でした。</p><div class="sp-ezd-bar"><i style="flex:3"></i><i class="me" style="flex:2"></i><i style="flex:4"></i></div></div></div>'
+        +'<div class="sp-ezd-lk"><b>👑 この園の入りやすさは、有料プランで見られます</b><small>無料では、候補に入れた1園だけ見られます</small><button type="button" class="primary" data-ezd="paid">有料プランを見る</button></div></div>';
     }
     var e=HK.ease(f);
     if(!e) return '<div class="sp-ezd">'+H+'<p class="sp-ezd-w">この園は、区が公表している人数が少ないため、目安を出せません。</p></div>';
