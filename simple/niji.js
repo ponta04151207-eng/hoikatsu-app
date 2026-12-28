@@ -167,7 +167,7 @@
     if(P){
       h += rows.join('') + '<div class="nj-how"><b>出し方</b><br>電子申請・郵送は<b>1月27日(水)</b>まで(郵送は消印有効)。窓口は<b>2月1日(月)</b>まで。窓口と郵送は、お住まいの地域の総合支所 子ども家庭支援課に出します。</div>';
     } else {
-      h += rows[0] + lockBox('ほかの場合と出し方は、有料プランで見られます', rows.slice(1, 4).join('').replace(/<input[^>]*>/g, '<input type="checkbox" disabled>'));
+      h += rows[0] + lockBox('ほかの場合と出し方は、有料プランで見られます', ['見本の場合その1', '見本の場合その2', '見本の場合その3'].map(function(q){ return '<div class="nj-doc"><input type="checkbox" disabled><div><b>' + q + '</b><span>ここに、出す書類の名前と出し方が出ます。</span></div></div>'; }).join(''));
     }
     h += '</section>';
 
