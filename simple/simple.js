@@ -261,6 +261,33 @@
     var e=HK.ease(f); if(!e) return '';
     return '<div class="sp-ez '+e.k+'"><span>あなたの点数だと</span><b>'+({easy:'入りやすい',mid:'ふつう',hard:'厳しい'}[e.k])+'</b><small>目安</small><em>「入りやすい」でも、必ず入れるとは限りません。</em></div>';
   };
+  /* 園の「くわしく」: あなたの点数だと、この園は(有料。無料は候補に入れた1園だけ。ほかの園はぼかして見せる) */
+  window.HKEZD=function(f,prem){
+    if(!window.HK||!HK.ease) return '';
+    var H='<div class="sp-ezd-h">あなたの点数だと、この園は</div>';
+    if(!g(SC_KEY,null)) return '<div class="sp-ezd">'+H+'<p class="sp-ezd-w">点数を入れると、この園の入りやすさの目安が出ます。</p><button type="button" class="primary" data-ezd="score">🧮 点数を入れる(約2〜3分)</button></div>';
+    var mine=HK.getVisits().some(function(v){ return !v.ex&&v.name===f[1]&&v.area===f[0]; });
+    if(!prem&&!mine){
+      /* 本当の結果は画面に入れない(ぼかしの下は、いつも同じ見本の文) */
+      return '<div class="sp-ezd lock">'+H+'<div class="sp-ezd-blur" aria-hidden="true"><div class="sp-ezd-v mid"><b>ふつう</b><small>目安</small></div><p class="sp-ezd-w">あなたの点数は、昨年この地域に入園した人の中で真ん中あたり。昨年の全希望は2.5倍でした。</p><div class="sp-ezd-bar"><i style="flex:3"></i><i class="me" style="flex:2"></i><i style="flex:4"></i></div></div>'
+        +'<div class="sp-ezd-lk"><b>👑 有料プランで見られます</b><small>無料では、候補に入れた1園だけ見られます</small><button type="button" class="primary" data-ezd="paid">有料プランを見る</button></div></div>';
+    }
+    var e=HK.ease(f);
+    if(!e) return '<div class="sp-ezd">'+H+'<p class="sp-ezd-w">この園は、区が公表している人数が少ないため、目安を出せません。</p></div>';
+    var sc=HK.total?HK.total():null;
+    var tx=function(x){ return (x<10?x.toFixed(1):String(Math.round(x)))+'倍'; }, ws=[];
+    if(e.pp!==null&&e.pp!==undefined) ws.push('あなたの点数は、昨年この地域に入園した人の中で'+(e.pp>=0.6?'高め':e.pp>=0.35?'真ん中あたり':'低め')+'です。');
+    if(e.r2!==null&&e.r2!==undefined) ws.push('昨年の全希望は'+tx(e.r2)+'でした。');
+    var why=ws.length?ws.join(''):e.why+'。';
+    return '<div class="sp-ezd">'+H+'<div class="sp-ezd-v '+e.k+'"><b>'+e.l+'</b><small>目安</small></div>'
+      +'<p class="sp-ezd-w">'+(sc!==null?'予想点数 '+sc+'点。':'')+esc(why)+'</p>'
+      +'<p class="sp-ezd-n">地域全体の昨年の点数の分布と、この園の昨年の倍率から出した目安です。「入りやすい」でも、必ず入れるとは限りません。</p></div>';
+  };
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-ezd]'); if(!b) return;
+    if(b.getAttribute('data-ezd')==='score'){ go(0); window.scrollTo(0,0); return; }
+    tabSet(); setTimeout(function(){ var a=document.querySelector('.ux-subnav [data-target="tabPaid"]'); if(a) a.click(); },80);
+  });
   function setHtml(el,h){ if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; } }
   function better(){
     var X=window.HKX, trial=X&&X.trial?X.trial():true, sc=g(SC_KEY,null);

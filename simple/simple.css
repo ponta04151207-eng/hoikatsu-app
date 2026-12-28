@@ -222,3 +222,21 @@ body[data-ux]:not([data-ux=home]){padding-bottom:calc(150px + env(safe-area-inse
 .nosure{margin:8px 0 12px;padding:10px 13px;border-radius:12px;background:#fff4d9;color:#5c3d00;font-size:14px;line-height:1.6}
 .nosure b{display:block;font-size:15px}
 .sp-ez{flex-wrap:wrap}.sp-ez em{flex-basis:100%;font-style:normal;font-size:12.5px;line-height:1.5;color:#4d5e67}
+/* 園の「くわしく」: あなたの点数だと、この園は(ぼかし欄) */
+.sp-ezd{position:relative;margin:6px 0 10px;padding:12px 14px;border-radius:14px;background:#f6faf9;border:1.5px solid #d9e5e1;overflow:hidden}
+.sp-ezd-h{font-weight:800;font-size:14px;color:#26414a;margin-bottom:6px}
+.sp-ezd-v{display:flex;align-items:baseline;gap:8px;padding:6px 12px;border-radius:12px;background:#eef2f3}
+.sp-ezd-v b{font-size:20px}.sp-ezd-v small{margin-left:auto;font-size:12px;color:#6b7c86}
+.sp-ezd-v.easy{background:#e3f5ec}.sp-ezd-v.easy b{color:#1b7a4b}
+.sp-ezd-v.mid{background:#fff5dc}.sp-ezd-v.mid b{color:#8a5a00}
+.sp-ezd-v.hard{background:#fdeae6}.sp-ezd-v.hard b{color:#b3362a}
+.sp-ezd-w{margin:8px 0 0;font-size:14px;line-height:1.6;color:#26414a}
+.sp-ezd-n{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:#4d5e67}
+.sp-ezd>button{margin-top:10px;width:100%}
+.sp-ezd-bar{display:flex;gap:2px;height:12px;margin-top:10px;border-radius:6px;overflow:hidden}
+.sp-ezd-bar i{background:#9cc3e6}.sp-ezd-bar i.me{background:#ff7b6b}.sp-ezd-bar i:last-child{background:#ffd36b}
+.sp-ezd.lock{min-height:150px;background:#fffaf0;border-color:#f0d9ae}
+.sp-ezd-blur{filter:blur(6px);user-select:none;-webkit-user-select:none;pointer-events:none;opacity:.85}
+.sp-ezd-lk{position:absolute;left:0;right:0;bottom:0;top:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 14px;text-align:center;background:linear-gradient(rgba(255,250,240,.35),rgba(255,250,240,.9))}
+.sp-ezd-lk b{font-size:15px;color:#6b4a00}.sp-ezd-lk small{font-size:12.5px;color:#4d5e67}
+.sp-ezd-lk button{margin-top:6px;min-width:60%}
