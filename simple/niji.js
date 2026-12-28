@@ -20,7 +20,7 @@
     {d:'2027-01-27', t:'二次の締切(郵送・電子申請)', n:'郵送は消印有効です。', dl:1},
     {d:'2027-02-01', t:'二次の締切(窓口に持っていく場合)', n:'厳守です。', dl:1},
     {d:'2027-02-18', t:'二次選考の結果の問い合わせ開始', n:'二次選考は2月下旬に行われます。内定した人にだけ、保育園などから電話で連絡があります。'},
-    {d:'2027-03-31', t:'内定したら、この日までに園で面接・健康診断', n:'日にちは園から連絡があります。受けないと、内定が取り消されます。'}
+    {d:'2027-03-31', lb:'3月末', t:'内定したら、3月末までに園で面接・健康診断', n:'日にちは園から連絡があります。受けないと、内定が取り消されます。'}
   ];
   var DOCS = [
     {id:'wish', q:'希望する園を足したい・順番を変えたい', a:'「申込内容変更・取下届」を出します。'},
@@ -48,7 +48,7 @@
     + '.nj-top b{font-size:16px}'
     + '.nj-in{max-width:640px;margin:0 auto;padding:12px 12px 40px}'
     + '.nj-card{background:var(--surface,#fff);border:1px solid var(--line,#d6e6ee);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow,none)}'
-    + '.nj-card h3{margin:0 0 8px;font-size:16.5px;line-height:1.45}'
+    + '.nj-card h3{margin:0 0 8px;font-size:16.5px;line-height:1.45;color:var(--fg,#1f3340)}'
     + '.nj-hero{background:linear-gradient(135deg,#fff4d9,#ffe6e1);border:1.5px solid #f0d9ae;color:#3b2a00}'
     + '.nj-hero b{display:block;font-size:18px;line-height:1.45}.nj-hero small{display:block;margin-top:4px;font-size:13px;color:#5c4400}'
     + '.nj-key{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff;font-size:14px;line-height:1.65;color:#1f3340}'
@@ -87,6 +87,8 @@
     var V = window.SHISUU_VAC || {}, ks = Object.keys(V).sort(function(a, b){ return V[b].order - V[a].order; });
     return {two:false, set: ks.length ? V[ks[0]] : null};
   }
+  /* 地域を選んでいないときは、候補の園がいちばん多い地域にする */
+  function homeReg(){ var c = {}, best = '', n = 0; HK.getVisits().forEach(function(v){ if(!v.ex && v.area){ c[v.area] = (c[v.area] || 0) + 1; if(c[v.area] > n){ n = c[v.area]; best = v.area; } } }); return best; }
   function gardens(cls, reg){
     var vs = vacSrc(), out = [];
     if(!vs.set) return {vs:vs, list:out};
@@ -125,7 +127,7 @@
   var shown = 10;
 
   function render(){
-    var P = prem(), cls = HK.cls(), reg = st.reg || '';
+    var P = prem(), cls = HK.cls(), reg = (st.reg === undefined) ? homeReg() : st.reg;
     var h = '<div class="nj-top"><button type="button" data-nj="close">‹ もどる</button><b>' + CR + ' 二次募集ガイド</b></div><div class="nj-in">';
     h += '<section class="nj-card nj-hero"><b>一次で内定しなかったときの、次の一手</b><small>令和9年4月入園・世田谷区の認可保育園</small>'
       + '<p class="nj-key">一次で内定しなかった人は、<b style="display:inline;font-size:inherit">全員が自動で二次選考の対象</b>になります。改めて申し込む必要はありません。希望園を足す・順番を変えるなど、変えたいことがある人だけ、締切までに書類を出します。</p></section>';
