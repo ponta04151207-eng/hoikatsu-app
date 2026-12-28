@@ -283,6 +283,84 @@
       +'<p class="sp-ezd-w">'+(sc!==null?'予想点数 '+sc+'点。':'')+esc(why)+'</p>'
       +'<p class="sp-ezd-n">地域全体の昨年の点数の分布と、この園の昨年の倍率から出した目安です。「入りやすい」でも、必ず入れるとは限りません。</p></div>';
   };
+  /* 希望順の提案(2026-12-28・有料): 候補の園を「行きたい順」に並べ、あなたの点数での入りやすさと、組み合わせの見直しを出す */
+  var WP_UNDO=null;
+  function wpRows(){
+    var vs=HK.getVisits().filter(function(v){ return !v.ex&&v.fac&&HK.facMap[v.fac]; });
+    var cur=window.HKWISH?HKWISH.get():[];
+    return vs.map(function(v,i){
+      var f=HK.facMap[v.fac], gr=HK.grade(v), d=window.HKNEAR&&HKNEAR.dist?HKNEAR.dist(f):null, wi=cur.indexOf(v.id);
+      return {v:v,f:f,ez:HK.ease(f),gr:gr,d:d,o:wi>=0?wi:100+i};
+    });
+  }
+  function wpSort(a){
+    return a.slice().sort(function(x,y){
+      if(y.gr.s!==x.gr.s) return y.gr.s-x.gr.s;            /* 見学の評価が高い園を上に */
+      var dx=x.d===null?1e9:x.d, dy=y.d===null?1e9:y.d;
+      if(dx!==dy) return dx-dy;                            /* 同じくらいなら、近い園を上に */
+      return x.o-y.o;                                      /* それでも同じなら、いまの順番のまま */
+    });
+  }
+  function wpKm(m){ return m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km'; }
+  var WP_L={easy:'入りやすい',mid:'ふつう',hard:'厳しい'};
+  function wpExtra(rows){
+    var areas={}, have={};
+    rows.forEach(function(r){ areas[r.f[0]]=1; have[r.f[0]+'|'+r.f[1]]=1; });
+    var out=[];
+    Object.keys(HK.facMap).forEach(function(k){
+      if(have[k]) return; var f=HK.facMap[k]; if(!areas[f[0]]) return;
+      var e=HK.ease(f); if(!e||e.k!=='easy') return;
+      var s=HK.stat(f,HK.cls()); if(!s||!s.vac) return;
+      out.push({f:f,d:window.HKNEAR&&HKNEAR.dist?HKNEAR.dist(f):null,r2:s.r2});
+    });
+    out.sort(function(a,b){ var da=a.d===null?1e9:a.d, db=b.d===null?1e9:b.d; if(da!==db) return da-db; return (a.r2===null?1e9:a.r2)-(b.r2===null?1e9:b.r2); });
+    return out.slice(0,3);
+  }
+  window.HKWP=function(){
+    if(!window.HK||!HK.ease) return '';
+    var H='<div class="sp-wp-h">🧭 希望順の提案</div>';
+    var LEAD='<p class="sp-wp-l">区は「希望の順番で、有利・不利にはならない」と説明しています。入れるかどうかを分けるのは、順番よりも<b>どの園を書くか</b>です。この提案は、見学の評価と通いやすさから行きたい順に並べ、あなたの点数での入りやすさを横に出します。</p>';
+    if(!g(SC_KEY,null)) return '<div class="sp-wp">'+H+'<p class="sp-wp-l">点数を入れると、提案が出ます。</p><button type="button" class="primary" data-ezd="score">🧮 点数を入れる(約2〜3分)</button></div>';
+    var rows=wpRows();
+    if(rows.length<2) return '<div class="sp-wp">'+H+LEAD+'<p class="sp-wp-l">候補の園が2園以上になると、おすすめの並べ方が出ます。「園を探す」から候補に入れてください。</p></div>';
+    var s=wpSort(rows), top=s.slice(0,10), rest=s.slice(10), cnt={easy:0,mid:0,hard:0,none:0};
+    var rated=rows.some(function(r){ return r.gr.n>=3; }), near=rows.some(function(r){ return r.d!==null; });
+    var li=top.map(function(r,i){
+      var k=r.ez?r.ez.k:'none'; cnt[k]++;
+      var why=[]; if(r.gr.n>=3) why.push('見学の評価 '+r.gr.l); if(r.d!==null) why.push('家から'+wpKm(r.d));
+      return '<li class="sp-wp-r"><span class="sp-wp-n">第'+(i+1)+'</span><span class="sp-wp-m"><b>'+esc(r.v.name)+'</b><small>'+esc(why.length?why.join('・'):(r.v.area||''))+'</small></span><span class="sp-wp-e '+k+'">'+(r.ez?WP_L[k]:'目安なし')+'</span></li>';
+    }).join('');
+    var how=rated&&near?'見学の評価が高い順、同じくらいなら家から近い順':rated?'見学の評価が高い順':near?'家から近い順':'候補に入れた順(見学の評価や住所が入ると、それで並べます)';
+    var adv=[];
+    if(cnt.easy===0) adv.push('「入りやすい」目安の園が入っていません。上の園に入れなかったときの受け皿として、入りやすい園を1〜2園、下の方に足しておくと安心です。');
+    else adv.push('「入りやすい」目安の園が'+cnt.easy+'園あります。下の方に置いても、上の園に入れなかったときの受け皿になります。');
+    if(cnt.hard===top.length) adv.push('すべて「厳しい」目安です。認可外や一時預かりなど、ほかの預け先も同時に探しておくと安心です。');
+    if(rest.length) adv.push('候補が'+s.length+'園あるので、第10希望より下の'+rest.length+'園('+rest.map(function(r){ return r.v.name; }).join('、')+')は外しています。');
+    adv.push('通えない園は入れないでください。内定を辞退すると「入園(転園)待機通知書」が出ません(区の「保育のごあんない」)。');
+    var ex=cnt.easy===0?wpExtra(rows):[], exH='';
+    if(ex.length) exH='<div class="sp-wp-x"><b>同じ地域で、あなたの点数だと「入りやすい」目安の園</b><ul>'+ex.map(function(x){ var s2=HK.stat(x.f,HK.cls()); return '<li><span><b>'+esc(x.f[1])+'</b><small>'+esc(x.f[0])+'地域'+(x.d!==null?'・家から'+wpKm(x.d):'')+(s2&&s2.r2!==null?'・昨年の全希望 '+HK.times(s2.r2):'')+'</small></span><button type="button" data-wp="find" data-q="'+esc(x.f[1])+'">園を見る</button></li>'; }).join('')+'</ul><small>見学して、通えそうなら候補に入れてください。</small></div>';
+    var ids=top.map(function(r){ return r.v.id; }).join(',');
+    return '<div class="sp-wp">'+H+LEAD
+      +'<p class="sp-wp-how">並べ方: '+esc(how)+'</p><ol class="sp-wp-ol">'+li+'</ol>'
+      +'<div class="sp-wp-c"><span class="easy">入りやすい '+cnt.easy+'</span><span class="mid">ふつう '+cnt.mid+'</span><span class="hard">厳しい '+cnt.hard+'</span>'+(cnt.none?'<span class="none">目安なし '+cnt.none+'</span>':'')+'</div>'
+      +'<ul class="sp-wp-a">'+adv.map(function(a){ return '<li>'+esc(a)+'</li>'; }).join('')+'</ul>'+exH
+      +'<p class="sp-wp-note">入りやすさは、区が公表している昨年の点数の分布(園ごとではなく地域全体)と、園ごとの昨年の倍率から出した目安です。必ず入れるとは限りません。通いやすさや園の雰囲気など、ご自分の希望を優先して並べかえて大丈夫です。</p>'
+      +'<button type="button" class="primary" data-wp="apply" data-ids="'+esc(ids)+'">この順で、下の希望園リストに入れる</button>'
+      +(WP_UNDO?'<button type="button" data-wp="undo">元の順番に戻す</button>':'')+'<div class="sp-wp-msg" role="status"></div></div>';
+  };
+  /* 無料のとき: 見本をぼかして見せる(本当の結果は画面に入れない) */
+  function wpLock(){
+    return '<div class="sp-wp lock"><div class="sp-wp-h">🧭 希望順の提案</div><div class="sp-ezd-bw"><span class="sp-ezd-pin">🔒 有料プラン</span><div class="sp-ezd-blur" aria-hidden="true"><ol class="sp-wp-ol"><li class="sp-wp-r"><span class="sp-wp-n">第1</span><span class="sp-wp-m"><b>見本の保育園</b><small>見学の評価 A・家から0.6km</small></span><span class="sp-wp-e hard">厳しい</span></li><li class="sp-wp-r"><span class="sp-wp-n">第2</span><span class="sp-wp-m"><b>見本の保育園</b><small>見学の評価 B・家から1.1km</small></span><span class="sp-wp-e mid">ふつう</span></li><li class="sp-wp-r"><span class="sp-wp-n">第3</span><span class="sp-wp-m"><b>見本の保育園</b><small>家から1.4km</small></span><span class="sp-wp-e easy">入りやすい</span></li></ol></div></div>'
+      +'<div class="sp-ezd-lk"><b>👑 候補の園を、行きたい順と入りやすさで並べた提案は、有料プランで見られます</b><small>入りやすい園が足りないときは、同じ地域の園も出します</small><button type="button" class="primary" data-ezd="paid">有料プランを見る</button></div></div>';
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-wp]'); if(!b) return;
+    var k=b.getAttribute('data-wp'), box=b.closest('.sp-wp'), msg=box&&box.querySelector('.sp-wp-msg');
+    if(k==='find'){ var q=b.getAttribute('data-q'); if(HK.tab) HK.tab('visit','secFind'); var fi=document.getElementById('fName'); if(fi){ fi.value=q; fi.dispatchEvent(new Event('input',{bubbles:true})); } return; }
+    if(!window.HKWISH) return;
+    if(k==='apply'){ WP_UNDO=HKWISH.get(); HKWISH.set(b.getAttribute('data-ids').split(',')); var m=document.querySelector('#hkWish .sp-wp-msg'); if(m) m.textContent='希望園リストを、この順に入れました。↑↓で自由に動かせます。'; return; }
+    if(k==='undo'&&WP_UNDO){ var u=WP_UNDO; WP_UNDO=null; HKWISH.set(u); var m2=document.querySelector('#hkWish .sp-wp-msg'); if(m2) m2.textContent='元の順番に戻しました。'; }
+  });
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-ezd]'); if(!b) return;
     if(b.getAttribute('data-ezd')==='score'){ go(0); window.scrollTo(0,0); return; }
@@ -290,6 +368,7 @@
   });
   function setHtml(el,h){ if(el.dataset.h!==h){ el.dataset.h=h; el.innerHTML=h; } }
   function better(){
+    var wl=document.getElementById('spWpLock'); if(wl&&window.HK_PREMIUM===false) setHtml(wl,wpLock());
     var X=window.HKX, trial=X&&X.trial?X.trial():true, sc=g(SC_KEY,null);
     var vis=(window.HK&&HK.getVisits)?HK.getVisits().filter(function(v){return !v.ex;}):[];
     /* 園の名前検索を一番上へ */

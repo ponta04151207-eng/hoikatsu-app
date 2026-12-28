@@ -809,7 +809,7 @@ plus.className = 'panel'; plus.id = 'hkPlus';
 vSec.parentNode.insertBefore(plus, vSec.nextSibling);
 var CROWN = '<span class="hi" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 11l6 5 6-9 6 9 6-5-3 15H7z" fill="#ffd36b" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4" cy="11" r="2" fill="#ff7b6b"/><circle cx="16" cy="6" r="2" fill="#ff7b6b"/><circle cx="28" cy="11" r="2" fill="#ff7b6b"/></svg></span>';
 if(!PREMIUM){
-  plus.innerHTML = '<h2 class="hasicon">' + CROWN + '見学メモ プラス <span class="badge" style="font-size:12px">有料版</span></h2><p class="hint" style="margin:0">PDF・印刷、夫婦の同期は、有料版の機能です。</p>' + buyHtml();
+  plus.innerHTML = '<h2 class="hasicon">' + CROWN + '見学メモ プラス <span class="badge" style="font-size:12px">有料版</span></h2><p class="hint" style="margin:0">PDF・印刷、夫婦の同期は、有料版の機能です。</p><div id="spWpLock"></div>' + buyHtml();
 } else {
   plus.innerHTML = '<h2 class="hasicon">' + CROWN + '見学メモ プラス <span class="badge">有料版・お試し中</span></h2>'
   + '<p class="hint" style="margin:0 0 6px">いまは、お試しで全員が使えます。有料になるときは、先にお知らせします。</p>'
@@ -1128,6 +1128,7 @@ function renderWish(){
   h += '<p class="hint" style="margin:0 0 8px">区は「希望する園の数や順位で、有利・不利にはならない」と説明しています(出典: <a href="' + WSRC.url + '" target="_blank" rel="noopener">' + esc(WSRC.name) + '</a>、区の更新 ' + esc(WSRC.upd) + '、確認日 ' + esc(WSRC.checked) + ')。選考は点数の高い順です。だから、順位は<b>行きたい順</b>で大丈夫です。このリストは、考えを整理して、申込書に写すためのものです。</p>';
   h += '<div class="wk-paid"><b>' + CR + ' 無料は1園まで・2園から有料</b><p>1園だけ入れて、入りやすさの目安を見るのは無料です。2園以上を並べて、第10希望まで順位をつけるのは、有料版(月490円)の機能です。</p><p class="wk-paid2">' + (window.HK_PREMIUM === false ? '2園目からは、有料版で追加できます。' : 'いまはお試しで、全員が使えます。有料になるときは、先にお知らせします。') + '</p></div>';
   h += '<div class="mysc"><span>あなたの予想点数</span><b>' + (HK.total ? HK.total() : '') + '<small>点</small></b></div><p class="nosure"><b>「入りやすい」でも、必ず入れるとは限りません。</b>人気の園だけにせず、入りやすい園も入れておくと安心です。</p><p class="hint" style="margin:0 0 6px">この点数からみた、各園の入りやすさの目安を、園の名前の横に出しています。</p>';
+  if(window.HKWP) h += HKWP(); /* 希望順の提案(simple.js) */
   var rest = vs.filter(function(v){ return wish.indexOf(v.id) < 0; });
   var lockFree = window.HK_PREMIUM === false && wish.length >= 1;
   var canAdd = !lockFree && wish.length < 10 && rest.length;
@@ -1172,6 +1173,7 @@ function renderWish(){
   if(wish.length) h += '<button type="button" id="hkWcp" style="width:100%; margin-top:10px">申込書に写す用に、文字でコピーする</button><div id="hkWm" class="hint" role="status"></div>';
   box.innerHTML = h;
 }
+window.HKWISH = {get: function(){ return wish.slice(); }, set: function(a){ wish = a.filter(function(id, i){ return a.indexOf(id) === i && wVisit(id); }).slice(0, 10); wSave(); renderWish(); }};
 $('hkWish').addEventListener('click', function(e){
   var t = e.target, w = t.getAttribute && t.getAttribute('data-w'), i;
   if(w){
