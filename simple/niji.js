@@ -135,7 +135,7 @@
     /* 日程(区の公表どおり) */
     h += '<section class="nj-card"><h3>📅 二次選考の日程</h3><ol class="nj-tl">' + STEPS.map(function(s){
       var k = left(s.d), kk = k < 0 ? '済み' : k === 0 ? '今日' : 'あと' + k + '日';
-      return '<li class="' + (s.dl ? 'dl' : '') + (k < 0 ? ' past' : '') + '"><span class="d">' + md(s.d) + '<span class="k">' + kk + '</span></span><span class="t">' + esc(s.t) + '</span><span class="n">' + esc(s.n) + '</span></li>';
+      return '<li class="' + (s.dl ? 'dl' : '') + (k < 0 ? ' past' : '') + '"><span class="d">' + (s.lb || md(s.d)) + '<span class="k">' + kk + '</span></span><span class="t">' + esc(s.t) + '</span><span class="n">' + esc(s.n) + '</span></li>';
     }).join('') + '</ol></section>';
 
     /* 空きのある園 */
