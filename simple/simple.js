@@ -309,17 +309,17 @@
     var out=[];
     Object.keys(HK.facMap).forEach(function(k){
       if(have[k]) return; var f=HK.facMap[k]; if(!areas[f[0]]) return;
-      var e=HK.ease(f); if(!e||e.k!=='easy') return;
+      var e=HK.ease(f); if(!e||e.k==='hard') return;
       var s=HK.stat(f,HK.cls()); if(!s||!s.vac) return;
-      out.push({f:f,d:window.HKNEAR&&HKNEAR.dist?HKNEAR.dist(f):null,r2:s.r2});
+      out.push({f:f,k:e.k,d:window.HKNEAR&&HKNEAR.dist?HKNEAR.dist(f):null,r2:s.r2});
     });
-    out.sort(function(a,b){ var da=a.d===null?1e9:a.d, db=b.d===null?1e9:b.d; if(da!==db) return da-db; return (a.r2===null?1e9:a.r2)-(b.r2===null?1e9:b.r2); });
+    out.sort(function(a,b){ if(a.k!==b.k) return a.k==='easy'?-1:1; var da=a.d===null?1e9:a.d, db=b.d===null?1e9:b.d; if(da!==db) return da-db; return (a.r2===null?1e9:a.r2)-(b.r2===null?1e9:b.r2); });
     return out.slice(0,3);
   }
   window.HKWP=function(){
     if(!window.HK||!HK.ease) return '';
     var H='<div class="sp-wp-h">🧭 希望順の提案</div>';
-    var LEAD='<p class="sp-wp-l">区は「希望の順番で、有利・不利にはならない」と説明しています。入れるかどうかを分けるのは、順番よりも<b>どの園を書くか</b>です。この提案は、見学の評価と通いやすさから行きたい順に並べ、あなたの点数での入りやすさを横に出します。</p>';
+    var LEAD='<p class="sp-wp-l">順番では不利にならないので、入れるかどうかを分けるのは<b>どの園を書くか</b>です。見学の評価と通いやすさから行きたい順に並べ、あなたの点数での入りやすさを横に出します。</p>';
     if(!g(SC_KEY,null)) return '<div class="sp-wp">'+H+'<p class="sp-wp-l">点数を入れると、提案が出ます。</p><button type="button" class="primary" data-ezd="score">🧮 点数を入れる(約2〜3分)</button></div>';
     var rows=wpRows();
     if(rows.length<2) return '<div class="sp-wp">'+H+LEAD+'<p class="sp-wp-l">候補の園が2園以上になると、おすすめの並べ方が出ます。「園を探す」から候補に入れてください。</p></div>';
@@ -336,9 +336,9 @@
     else adv.push('「入りやすい」目安の園が'+cnt.easy+'園あります。下の方に置いても、上の園に入れなかったときの受け皿になります。');
     if(cnt.hard===top.length) adv.push('すべて「厳しい」目安です。認可外や一時預かりなど、ほかの預け先も同時に探しておくと安心です。');
     if(rest.length) adv.push('候補が'+s.length+'園あるので、第10希望より下の'+rest.length+'園('+rest.map(function(r){ return r.v.name; }).join('、')+')は外しています。');
-    adv.push('通えない園は入れないでください。内定を辞退すると「入園(転園)待機通知書」が出ません(区の「保育のごあんない」)。');
-    var ex=cnt.easy===0?wpExtra(rows):[], exH='';
-    if(ex.length) exH='<div class="sp-wp-x"><b>同じ地域で、あなたの点数だと「入りやすい」目安の園</b><ul>'+ex.map(function(x){ var s2=HK.stat(x.f,HK.cls()); return '<li><span><b>'+esc(x.f[1])+'</b><small>'+esc(x.f[0])+'地域'+(x.d!==null?'・家から'+wpKm(x.d):'')+(s2&&s2.r2!==null?'・昨年の全希望 '+HK.times(s2.r2):'')+'</small></span><button type="button" data-wp="find" data-q="'+esc(x.f[1])+'">園を見る</button></li>'; }).join('')+'</ul><small>見学して、通えそうなら候補に入れてください。</small></div>';
+    var ex=cnt.easy===0?wpExtra(rows):[], exH='', exE=ex.some(function(x){ return x.k==='easy'; });
+    if(cnt.easy===0&&!ex.length) adv.push('候補と同じ地域には、あなたの点数で「入りやすい」「ふつう」の目安の園が見つかりませんでした。となりの地域の園も見てみてください。');
+    if(ex.length) exH='<div class="sp-wp-x"><b>同じ地域で、あなたの点数だと「'+(exE?'入りやすい':'ふつう')+'」目安の園'+(exE?'':'(「入りやすい」は見つかりませんでした)')+'</b><ul>'+ex.map(function(x){ var s2=HK.stat(x.f,HK.cls()); return '<li><span><b>'+esc(x.f[1])+(exE&&x.k!=='easy'?' (ふつう)':'')+'</b><small>'+esc(x.f[0])+'地域'+(x.d!==null?'・家から'+wpKm(x.d):'')+(s2&&s2.r2!==null?'・昨年の全希望 '+HK.times(s2.r2):'')+'</small></span><button type="button" data-wp="find" data-q="'+esc(x.f[1])+'">園を見る</button></li>'; }).join('')+'</ul><small>見学して、通えそうなら候補に入れてください。</small></div>';
     var ids=top.map(function(r){ return r.v.id; }).join(',');
     return '<div class="sp-wp">'+H+LEAD
       +'<p class="sp-wp-how">並べ方: '+esc(how)+'</p><ol class="sp-wp-ol">'+li+'</ol>'
