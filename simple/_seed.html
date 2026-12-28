@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>seed</title><script>
+function st(s){var ids=['teacher','nareshi','sick','lunch','goods','hours','route','cost'],o={};ids.forEach(function(k,i){o[k]=s.charAt(i)||'q';});return o;}
+var V=[
+ {id:'t1',name:'太子堂',area:'世田谷',fac:'世田谷|太子堂',date:'2026-12-10',st:st('gggwgggq'),memo:'',ex:false,cmp:false},
+ {id:'t2',name:'三宿',area:'世田谷',fac:'世田谷|三宿',date:'2026-12-12',st:st('gggggggg'),memo:'',ex:false,cmp:false},
+ {id:'t3',name:'池尻',area:'世田谷',fac:'世田谷|池尻',date:'2026-12-14',st:st('gwbbwqqq'),memo:'',ex:false,cmp:false},
+ {id:'t4',name:'経堂',area:'世田谷',fac:'世田谷|経堂',date:'',st:st(''),memo:'',ex:false,cmp:false}
+];
+localStorage.setItem('hoikatsu-improved-visits-v1',JSON.stringify(V));
+localStorage.setItem('hoikatsu-improved-wish-v1',JSON.stringify(['t4','t3']));
+var q=location.search.indexOf('free')>=0?'?paytest=1':'';
+document.write('seeded '+location.origin);
+location.href=location.href.replace('_seed.html','hoikatsu.html').replace(/\?.*$/,'')+q;
+</script>
