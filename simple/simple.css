@@ -270,3 +270,5 @@ body[data-ux]:not([data-ux=home]){padding-bottom:calc(150px + env(safe-area-inse
 .sp-wp-note{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:#4d5e67}
 .sp-wp>button{margin-top:10px;width:100%}
 .sp-wp-msg{margin-top:6px;font-size:13px;color:#0f8a7a}
+body[data-focus=tabWish] #hkPlus>#spWpLock{display:block!important}
+#spWpLock:empty{display:none!important}
