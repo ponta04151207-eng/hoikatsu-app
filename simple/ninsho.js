@@ -1,4 +1,4 @@
-/* 見やすい版: 認証保育所の候補(併願先)。有料。無料は近い1園だけ見られる。
+/* 見やすい版: 認証保育所の候補(併願先)。園の名前・距離などは無料で全部。保育料と補助を引いた目安は有料(無料は最初の1園だけ)。
    認可に入れなかったときの預け先として、世田谷区内の東京都認証保育所を、家から近い順に出す。
    園のデータは区の資料「世田谷区の保育施設」(令和8年9月発行)の認証保育所のページから(下の SRC)。
    保育料は資料にある年齢の列だけ(多くは一番下と一番上の年齢)。資料にない年齢は、近い下の年齢の金額で目安を出す。
@@ -102,6 +102,7 @@
     + '.ns-pin{position:absolute;z-index:1;left:50%;top:30%;transform:translate(-50%,-50%);padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.94);border:1.5px solid #f0d9ae;font-size:13.5px;font-weight:800;color:#6b4a00;white-space:nowrap}'
     + '.ns-lk{text-align:center;margin-top:8px}.ns-lk b{display:block;font-size:14.5px;color:#6b4a00;line-height:1.5}.ns-lk small{display:block;font-size:12.5px;color:var(--muted,#5a7080)}.ns-lk button{width:100%;margin-top:8px}'
     + '.ns-more{width:100%;margin-top:8px}'
+    + '.ns-flock{position:relative;cursor:pointer}.ns-flock .ns-pin{top:50%}'
     + '.ns-src{font-size:12px;color:var(--muted,#5a7080);line-height:1.6;margin:10px 0 0}.ns-src a{color:inherit}'
     + '.ns-note{font-size:13px;line-height:1.6;padding:9px 11px;border-radius:10px;background:var(--note,#fff1c9);color:var(--note-fg,#6a4a00);margin:0 0 10px}'
     + '.ns-steps{margin:0;padding-left:1.3em;font-size:14px;line-height:1.7}.ns-steps li{margin:0 0 6px}';
@@ -125,30 +126,26 @@
       + '<span class="sub">🚉 ' + esc(r[8]) + '</span>'
       + '<span class="sub">🕖 ' + esc(r[7]) + '</span>'
       + '<span class="ns-tag">' + ageL(r[6][0], r[6][1]) + '</span><span class="ns-tag">定員 ' + r[5] + '人</span><span class="ns-tag">入園金 ' + (r[9] ? yen(r[9]) : 'なし') + '</span>';
-    if(full){
+    if(full === 'lock'){
+      h += '<div class="ns-flock" data-ns="paid" role="button" tabindex="0"><div class="ns-fee ns-blur" aria-hidden="true"><span>' + c + '歳児・1日8時間・週5日</span><b>00,000円/月</b><span>区の補助の上限を引くと</span><b>0円/月</b><span>いちばん長い契約</span><b>00,000円/月</b><span>区の補助の上限を引くと</span><b>0,000円/月</b></div><span class="ns-pin">🔒 保育料は有料プラン</span></div>';
+    } else if(full){
       h += '<div class="ns-fee"><span>' + c + '歳児・1日' + r[10] + '時間・週5日</span><b>' + yen(s.v) + '/月</b>'
         + '<span class="net">区の補助の上限を引くと</span><b class="net">' + yen(after(s.v, c)) + '/月</b>'
         + '<span>いちばん長い契約(' + esc(r[12]) + ')</span><b>' + yen(l.v) + '/月</b>'
         + '<span class="net">区の補助の上限を引くと</span><b class="net">' + yen(after(l.v, c)) + '/月</b>'
-        + '<small>' + (s.exact ? '' : '資料に' + c + '歳児の金額がないため、近い年齢の金額で出しています。') + '補助は上限' + yen(cap(c)) + '(' + (st.nin ? '保育の必要性の認定あり' : '認定なし') + ')で計算した目安です。入園金・食事・教材費などは別です。</small></div>'
-        + '<div class="ns-act"><a class="btnlike" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('世田谷区' + r[2] + ' ' + r[1]) + '" target="_blank" rel="noopener">🗺️ 地図</a><a class="btnlike" href="tel:' + r[4].replace(/[^0-9]/g, '') + '">📞 ' + esc(r[4]) + '</a></div>';
+        + '<small>' + (s.exact ? '' : '資料に' + c + '歳児の金額がないため、近い年齢の金額で出しています。') + '補助は上限' + yen(cap(c)) + '(' + (st.nin ? '保育の必要性の認定あり' : '認定なし') + ')で計算した目安です。入園金・食事・教材費などは別です。</small></div>';
+    }
+    if(full){
+      h += '<div class="ns-act"><a class="btnlike" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('世田谷区' + r[2] + ' ' + r[1]) + '" target="_blank" rel="noopener">🗺️ 地図</a><a class="btnlike" href="tel:' + r[4].replace(/[^0-9]/g, '') + '">📞 ' + esc(r[4]) + '</a></div>';
     }
     return h + '</div>';
   }
-  /* ぼかしの下は、いつも同じ見本(本当の園名や金額は画面に入れない) */
-  var DUMMY = [['世田谷', 'ひまわり保育室(見本)', '太子堂1-1-1', '', '03-0000-0000', 30, [0, 5], '7:30〜20:30', '駅から歩いて5分', 20000, 8, [[0, 5, 60000]], '13時間', [[0, 5, 90000]]],
-               ['玉川', 'さくら保育室(見本)', '用賀1-1-1', '', '03-0000-0000', 30, [0, 2], '7:00〜20:00', '駅から歩いて3分', 30000, 8, [[0, 2, 65000]], '13時間', [[0, 2, 95000]]]];
-  function lockBox(what, inner){
-    return '<div class="ns-lock"><span class="ns-pin">🔒 有料プラン</span><div class="ns-blur" aria-hidden="true">' + inner + '</div></div>'
-      + '<div class="ns-lk"><b>' + CR + ' ' + what + '</b><small>無料では、近い順の最初の1園だけ見られます</small><button type="button" class="primary" data-ns="paid">有料プランを見る</button></div>';
-  }
-
   var view = document.createElement('div'); view.id = 'nsView'; view.hidden = true; view.setAttribute('role', 'dialog'); view.setAttribute('aria-label', '認証保育所を探す');
   document.body.appendChild(view);
 
   function render(){
     var P = prem(), c = cls(), L = list();
-    var h = '<div class="ns-top"><button type="button" data-ns="close">‹ もどる</button><b>' + CR + ' 認証保育所を探す</b></div><div class="ns-in">';
+    var h = '<div class="ns-top"><button type="button" data-ns="close">‹ もどる</button><b>認証保育所を探す</b></div><div class="ns-in">';
     h += '<section class="ns-card ns-hero"><b>認可に入れなかったときの、もうひとつの預け先</b><small>東京都の認証保育所・世田谷区内の' + ROWS.length + '園</small>'
       + '<div class="ns-key"><ul>'
       + '<li>東京都が認めた保育施設です。1日13時間以上開いています。</li>'
@@ -175,8 +172,10 @@
       h += '<p style="margin:0 0 4px;font-size:13.5px"><b>' + L.length + '園</b>あります</p>' + L.slice(0, shown).map(function(x){ return row(x, true); }).join('');
       if(L.length > shown) h += '<button type="button" class="ns-more" data-ns="more">もっと見る(のこり' + (L.length - shown) + '園)</button>';
     } else {
-      h += '<p style="margin:0 0 4px;font-size:13.5px"><b>' + L.length + '園</b>あります</p>' + row(L[0], true)
-        + (L.length > 1 ? lockBox('のこり' + (L.length - 1) + '園と、補助を引いた保育料は、有料プランで見られます', DUMMY.map(function(d){ return row({r:d, d:null}, true); }).join('')) : '');
+      h += '<p style="margin:0 0 4px;font-size:13.5px"><b>' + L.length + '園</b>あります</p>'
+        + L.slice(0, shown).map(function(x, i){ return row(x, i === 0 ? true : 'lock'); }).join('');
+      if(L.length > shown) h += '<button type="button" class="ns-more" data-ns="more">もっと見る(のこり' + (L.length - shown) + '園)</button>';
+      if(L.length > 1) h += '<div class="ns-lk"><b>' + CR + ' 2園目からの保育料と、補助を引いた目安は、有料プランで見られます</b><small>園の名前・場所・時間・電話は、無料ですべて見られます</small><button type="button" class="primary" data-ns="paid">有料プランを見る</button></div>';
     }
     h += '</section>';
 
@@ -212,7 +211,7 @@
     if(t.id === 'nsReg'){ st.reg = t.value; p(K, st); shown = 10; render(); }
     else if(t.id === 'nsNin'){ st.nin = t.checked; p(K, st); render(); }
   });
-  view.addEventListener('keydown', function(e){ if(e.target.id === 'nsAddr' && e.key === 'Enter'){ e.preventDefault(); var b = view.querySelector('[data-ns="go"]'); if(b) b.click(); } });
+  view.addEventListener('keydown', function(e){ if(e.target.classList && e.target.classList.contains('ns-flock') && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); e.target.click(); return; } if(e.target.id === 'nsAddr' && e.key === 'Enter'){ e.preventDefault(); var b = view.querySelector('[data-ns="go"]'); if(b) b.click(); } });
   view.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-ns]'); if(!b) return;
     var a = b.getAttribute('data-ns');
@@ -242,7 +241,7 @@
     var r = document.querySelector('#uxHome .ux-roadmap');
     if(r && !document.getElementById('nsRm')){
       var b = document.createElement('button'); b.type = 'button'; b.id = 'nsRm'; b.className = 'rm-azuke rm-ninsho';
-      b.innerHTML = '<b aria-hidden="true">＋</b><em class="rm-ill" aria-hidden="true" style="font-style:normal;font-size:26px;display:grid;place-items:center">🏠</em><span><strong>認証保育所を探す</strong><small>認可に入れなかったときの預け先を、近い順に</small></span><span class="sp-pill">👑 有料</span><i aria-hidden="true">›</i>';
+      b.innerHTML = '<b aria-hidden="true">＋</b><em class="rm-ill" aria-hidden="true" style="font-style:normal;font-size:26px;display:grid;place-items:center">🏠</em><span><strong>認証保育所を探す</strong><small>認可に入れなかったときの預け先を、近い順に</small></span><span class="sp-pill">👑 一部有料</span><i aria-hidden="true">›</i>';
       b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); open(); });
       var nj = document.getElementById('njRm'), sc = r.querySelector('.rm-sched');
       if(nj) nj.after(b); else if(sc) sc.after(b); else r.appendChild(b);
