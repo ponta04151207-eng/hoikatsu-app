@@ -236,15 +236,15 @@
     if(a === 'paid'){ close(); var s = [].slice.call(document.querySelectorAll('nav button,nav a')).filter(function(x){ return /設定/.test(x.textContent); })[0]; if(s) s.click(); setTimeout(function(){ var q = document.querySelector('.ux-subnav [data-target="tabPaid"]'); if(q) q.click(); }, 80); }
   });
 
-  /* 入口: トップの「そのほか」(二次募集ガイドのすぐ下) */
+  /* 入口: トップの「そのほか」(預け先を探すのすぐ下) */
   function entry(){
     var r = document.querySelector('#uxHome .ux-roadmap');
     if(r && !document.getElementById('nsRm')){
       var b = document.createElement('button'); b.type = 'button'; b.id = 'nsRm'; b.className = 'rm-azuke rm-ninsho';
       b.innerHTML = '<b aria-hidden="true">＋</b><em class="rm-ill" aria-hidden="true" style="font-style:normal;font-size:26px;display:grid;place-items:center">🏠</em><span><strong>認証保育所を探す</strong><small>認可に入れなかったときの預け先を、近い順に</small></span><span class="sp-pill">👑 一部有料</span><i aria-hidden="true">›</i>';
       b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); open(); });
-      var nj = document.getElementById('njRm'), sc = r.querySelector('.rm-sched');
-      if(nj) nj.after(b); else if(sc) sc.after(b); else r.appendChild(b);
+      var az = r.querySelector('.rm-azuke:not(.rm-sched):not(.rm-niji):not(.rm-ninsho)');
+      if(az) az.after(b); else r.appendChild(b);
     }
   }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(entry, 160); }).observe(document.body, {childList:true, subtree:true});
