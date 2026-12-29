@@ -161,6 +161,9 @@
     }
     h += '</section>';
 
+    /* 認可以外の預け先(認証保育所)へ */
+    if(window.HKNINSHO) h += '<section class="nj-card"><h3>🏠 認可と並行して、認証保育所も</h3><p class="nj-src" style="margin:0 0 4px">園と直接契約する、東京都の認証保育所です。区の補助で、保育料の多くが戻ります。家から近い順に見られます。</p><button type="button" class="nj-open" data-nj="ninsho">認証保育所を探す</button></section>';
+
     /* 出し直す・追加する書類 */
     var rows = DOCS.map(function(d){ var on = !!st.chk[d.id]; return '<label class="nj-doc' + (on ? ' on' : '') + '"><input type="checkbox" data-njc="' + d.id + '"' + (on ? ' checked' : '') + '><div><b>' + esc(d.q) + '</b><span>' + esc(d.a) + '</span></div></label>'; });
     h += '<section class="nj-card"><h3>📄 出し直す・追加する書類</h3><p class="nj-src" style="margin:0 0 6px">当てはまるものにチェックを入れると、このスマホに残ります。</p>';
@@ -190,6 +193,7 @@
     var a = b.getAttribute('data-nj');
     if(a === 'close'){ close(); return; }
     if(a === 'more'){ shown += 20; render(); return; }
+    if(a === 'ninsho'){ close(); if(window.HKNINSHO) HKNINSHO.open(); return; }
     if(a === 'find'){ close(); var f = document.querySelector('.ux-nav [data-go="find"]') || document.querySelector('[data-go="find"]'); if(f) f.click(); return; }
     if(a === 'paid'){ close(); var s = [].slice.call(document.querySelectorAll('nav button,nav a')).filter(function(x){ return /設定/.test(x.textContent); })[0]; if(s) s.click(); setTimeout(function(){ var q = document.querySelector('.ux-subnav [data-target="tabPaid"]'); if(q) q.click(); }, 80); }
   });
