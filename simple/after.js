@@ -112,6 +112,7 @@
     + '.af-tag.o{background:#e2f4e6;color:#1d7a3a}.af-tag.e{background:#fff3d6;color:#8a5a00}'
     + '.af-how{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#d6e6ee)}.af-how:first-of-type{border-top:0}'
     + '.af-how i{font-style:normal;font-size:22px;line-height:1}.af-how b{display:block;font-size:14.5px;line-height:1.5}.af-how span{display:block;font-size:13px;line-height:1.6;color:var(--muted,#5a7080)}'
+    + '.af-pill{display:inline-block;margin-left:4px;padding:0 8px;border-radius:99px;background:#fff3d6;color:#8a5a00;font-size:11.5px;font-weight:800;vertical-align:1px}'
     + '.af-how button{margin-top:6px}.af-ok{color:#1d7a3a;font-weight:800}'
     + '.af-note{font-size:13px;line-height:1.6;padding:9px 11px;border-radius:10px;background:var(--note,#fff1c9);color:var(--note-fg,#6a4a00);margin:0 0 10px}'
     + '.af-src{font-size:12px;color:var(--muted,#5a7080);line-height:1.6;margin:10px 0 0}.af-src a{color:inherit}'
@@ -128,7 +129,7 @@
     return h;
   }
   function monthOpts(sel){
-    var h = ''; [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].forEach(function(m){ h += '<option value="' + m + '"' + (+sel === m || (!sel && m === 4) ? ' selected' : '') + '>' + m + '月' + (m === 4 ? '(4月入園)' : '') + '</option>'; });
+    var h = ''; [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].forEach(function(m){ h += '<option value="' + m + '"' + (+sel === m || (!sel && m === 4) ? ' selected' : '') + '>' + m + '月' + '</option>'; });
     return h;
   }
   function mailOn(){ return !!g('hoikatsu-improved-mail-v1', null); }
@@ -141,11 +142,11 @@
     h += '<section class="af-card af-hero"><b>入園の内定、おめでとうございます</b><small>保活は、下の子の入園や転園、小学校に上がるときの学童で、また来ます。申込みの時期を登録しておくと、近づいたときにお知らせします。</small></section>';
 
     h += '<section class="af-card"><h3>📝 知らせてほしいこと</h3>'
-      + '<div class="af-q"><label class="hd"><input type="checkbox" data-afc="baby"' + (b.y ? ' checked' : '') + '><span>下の子の保育園の入園<small>きょうだいの入園。生まれる前の子でも登録できます</small></span></label>'
+      + '<div class="af-q"><label class="hd"><input type="checkbox" data-afc="baby"' + (st.baby ? ' checked' : '') + '><span>下の子の保育園の入園<small>きょうだいの入園。生まれる前の子でも登録できます</small></span></label>'
       + (b.y !== undefined ? '<div class="af-sel"><select data-afy="baby" aria-label="入園したい年">' + yearOpts(b.y, y0, 5) + '</select><select data-afm="baby" aria-label="入園したい月">' + monthOpts(b.m) + '</select></div>' : '') + '</div>'
-      + '<div class="af-q"><label class="hd"><input type="checkbox" data-afc="tenen"' + (t.y ? ' checked' : '') + '><span>転園(いまの園から、別の園へ)<small>近くの園や、きょうだいと同じ園に移りたいとき</small></span></label>'
+      + '<div class="af-q"><label class="hd"><input type="checkbox" data-afc="tenen"' + (st.tenen ? ' checked' : '') + '><span>転園(いまの園から、別の園へ)<small>近くの園や、きょうだいと同じ園に移りたいとき</small></span></label>'
       + (t.y !== undefined ? '<div class="af-sel"><select data-afy="tenen" aria-label="転園したい年">' + yearOpts(t.y, y0, 5) + '</select><select data-afm="tenen" aria-label="転園したい月">' + monthOpts(t.m) + '</select></div><p class="af-ex">転園が内定すると、いまの園は退園になります。内定を辞退しても、元の園には戻れません(空きがあれば在園を続けられます)。</p>' : '') + '</div>'
-      + '<div class="af-q"><label class="hd"><input type="checkbox" data-afc="gaku"' + (gk.y ? ' checked' : '') + '><span>学童(新BOP学童クラブ)<small>上の子が小学校に入るとき。対象は1〜3年生です</small></span></label>'
+      + '<div class="af-q"><label class="hd"><input type="checkbox" data-afc="gaku"' + (st.gaku ? ' checked' : '') + '><span>学童(新BOP学童クラブ)<small>上の子が小学校に入るとき。対象は1〜3年生です</small></span></label>'
       + (gk.y !== undefined ? '<div class="af-sel"><select data-afy="gaku" aria-label="小学校に入る年">' + yearOpts(gk.y, y0, 6, 'の4月に入学') + '</select></div>' : '') + '</div>'
       + '</section>';
 
@@ -164,7 +165,7 @@
     h += '<section class="af-card"><h3>🔔 お知らせの受け取り方</h3>'
       + '<div class="af-how"><i aria-hidden="true">📱</i><div><b>アプリを開いたときに、トップでお知らせ</b><span>時期の2週間前から、トップに出ます。' + (any() ? '<span class="af-ok">登録ずみです。</span>' : '上で選ぶと、登録されます。') + '</span></div></div>'
       + '<div class="af-how"><i aria-hidden="true">🗓</i><div><b>スマホのカレンダーに入れる</b><span>お知らせの日に、カレンダーアプリが知らせます。</span><button type="button" data-af="ics"' + (L.length ? '' : ' disabled') + '>📥 カレンダーに入れる(.icsファイル)</button></div></div>'
-      + '<div class="af-how"><i aria-hidden="true">✉️</i><div><b>' + CR + ' メールでお知らせ(有料プラン)</b><span>'
+      + '<div class="af-how"><i aria-hidden="true">✉️</i><div><b>メールでお知らせ <small class="af-pill">👑 有料プラン</small></b><span>'
       + (mailOn() ? '<span class="af-ok">メール通知を受け取っています。</span>ここで登録した時期も、お知らせの日のお昼にメールで届きます。'
         : tokOk() ? 'メール通知を登録すると、ここで登録した時期も、お知らせの日のお昼にメールで届きます。</span><button type="button" data-af="mail">メール通知を登録する</button><span>'
         : '有料プランでメール通知を登録すると、ここで登録した時期もメールで届きます。</span><button type="button" data-af="paid">有料プランを見る</button><span>')
