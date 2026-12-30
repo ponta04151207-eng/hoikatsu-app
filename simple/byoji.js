@@ -232,7 +232,8 @@
   function pill(s){ return s === 'now' ? '<span class="bj-pill bj-now">いま受付中</span>' : s === 'later' ? '<span class="bj-pill bj-later">まだ</span>' : '<span class="bj-pill bj-past">受付は終わり</span>'; }
   function telBtn(nm){ var t = telOf(nm); return t ? '<a class="tel" href="tel:' + t.replace(/[^0-9]/g, '') + '">📞 ' + esc(t) + '</a>' : ''; }
   function short(nm){ return nm.replace(/\(.+\)$/, ''); }
-  function dl(x){ return x.dist === null ? '' : ' ・ ' + dFmt(x.dist); }
+  function kindOf(nm){ var r = rows().filter(function(x){ return x[0] === nm; })[0]; return r ? r[1] : ''; }
+  function dl(x){ return (kindOf(x.nm) === '病後児のみ' ? ' ・ 病後児だけ' : '') + (x.dist === null ? '' : ' ・ ' + dFmt(x.dist)); }
   function dummy(){ return '<div class="bj-r bj-blur" aria-hidden="true"><span class="bj-t">0:00</span><div class="bj-b"><span class="nm">○○○○病児保育室</span><span class="sub">○○○○ ・ 約0.0km</span><a class="tel">📞 03-0000-0000</a></div></div>'; }
 
   function render(){
