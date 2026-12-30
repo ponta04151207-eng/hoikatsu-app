@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>seed</title><script>
+var m=location.search.match(/mode=(\w+)/), mode=m?m[1]:'paid';
+if(mode==='paid') localStorage.setItem('hoikatsu-improved-unlock-v1', JSON.stringify({until:'2027-12-31'})); else localStorage.removeItem('hoikatsu-improved-unlock-v1');
+localStorage.removeItem('hoikatsu-simple-byoji-v1');
+location.replace('hoikatsu.html?byoji=1&bjnow=2027-01-06T21:00' + (mode==='paid'?'':'&paytest=1'));
+</script>
