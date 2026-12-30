@@ -26,7 +26,8 @@
   function z(n){ return ('0' + n).slice(-2); }
   function ymd(y, m, d){ var t = new Date(y, m - 1, d); return t.getFullYear() + '-' + z(t.getMonth() + 1) + '-' + z(t.getDate()); }
   function pd(s){ var a = s.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
-  function today(){ var t = new Date(); return ymd(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+  var DAY = ''; try{ var mm = /[?&]afday=(\d{4}-\d{2}-\d{2})/.exec(location.search); if(mm) DAY = mm[1]; }catch(e){} /* テスト用: ?afday=2027-01-10 でその日として表示 */
+  function today(){ if(DAY) return DAY; var t = new Date(); return ymd(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
   function left(s){ return Math.round((pd(s) - pd(today())) / 864e5); }
   function md(s){ var d = pd(s); return (d.getMonth() + 1) + '月' + d.getDate() + '日(' + '日月火水木金土'.charAt(d.getDay()) + ')'; }
   function ymj(s){ var d = pd(s); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
@@ -66,7 +67,7 @@
     if(k){
       out.push({d:ymd(+k.open.slice(0, 4), +k.open.slice(5, 7), +k.open.slice(8)), t:nm + 'の一次受付が始まります(' + md(k.close) + 'まで)', k:'season', o:1, n:'申込みは原則、電子申請です。窓口では受け付けていません。'});
       out.push({d:k.close, t:nm + 'の一次受付の締切', k:'deadline', o:1, n:'電子申請が原則です。'});
-      out.push({d:k.open2, t:nm + 'の二次受付が始まります(' + md(k.close2) + 'まで)', k:'season', o:1, n:'一次に申し込めなかった人が対象です。'});
+      out.push({d:k.open2, t:nm + 'の二次受付が始まります(' + md(k.close2) + 'まで)', k:'season', o:1, n:'結果は3月上旬以降に、順に発送される予定です。'});
       out.push({d:k.close2, t:nm + 'の二次受付の締切', k:'deadline', o:1, n:'このあとは、急な転居や転職などの人だけの期間外受付(3月)です。'});
     } else {
       out.push({d:ymd(y - 1, 10, 25), t:nm + 'の一次受付が始まるころです', k:'season', n:'例年、11月はじめから12月中旬が一次受付です(令和9年度は11月2日〜12月15日でした)。今年の日程は区のページで確かめてください。'});
@@ -150,15 +151,16 @@
       + (gk.y !== undefined ? '<div class="af-sel"><select data-afy="gaku" aria-label="小学校に入る年">' + yearOpts(gk.y, y0, 6, 'の4月に入学') + '</select></div>' : '') + '</div>'
       + '</section>';
 
-    var L = plan();
+    var A = plan(), L = A.filter(function(x){ return left(x.d) >= 0; }), past = A.length - L.length;
     h += '<section class="af-card"><h3>📅 お知らせの予定</h3>';
-    if(!L.length) h += '<p class="af-src" style="margin:0">上で選ぶと、ここに「いつ、何をお知らせするか」が出ます。</p>';
+    if(!A.length) h += '<p class="af-src" style="margin:0">上で選ぶと、ここに「いつ、何をお知らせするか」が出ます。</p>';
+    else if(!L.length) h += '<p class="af-src" style="margin:0">選んだ時期のお知らせは、もう過ぎています。別の時期を選んでください。</p>';
     else {
       if(L.some(function(x){ return !x.o; })) h += '<p class="af-note">「目安」は、まだ区が日程を出していない年のものです。例年の時期をもとにお知らせします。日付は、区のページで必ず確かめてください。</p>';
       h += '<ol class="af-tl">' + L.map(function(x){
         var k = left(x.d), kk = k < 0 ? '済み' : k === 0 ? '今日' : k <= 60 ? 'あと' + k + '日' : '';
         return '<li class="' + (x.k === 'deadline' ? 'dl' : '') + (k < 0 ? ' past' : '') + '"><span class="d">' + ymj(x.d).replace(/^(\d+)年/, '$1年<br>') + '<span class="k">' + kk + '</span></span><span class="t">' + esc(x.t) + '<span class="af-tag ' + (x.o ? 'o' : 'e') + '">' + (x.o ? '区の公表' : '目安') + '</span></span><span class="n">' + esc(x.n || '') + '</span></li>';
-      }).join('') + '</ol>';
+      }).join('') + '</ol>' + (past ? '<p class="af-src">過ぎた' + past + '件は、出していません。</p>' : '');
     }
     h += '</section>';
 
