@@ -121,6 +121,10 @@ button.primary{background:var(--accent); color:var(--accent-fg); border-color:va
 .locked{border:3px dashed var(--accent); background:var(--accent-soft); border-radius:24px; padding:18px}
 .locked b{font-family:var(--font-display)}
 .locked ul{margin:8px 0 0; padding-left:1.2em; font-size:13px}
+.locked[role=button]{cursor:pointer; -webkit-tap-highlight-color:transparent}
+.locked[role=button]:active{filter:brightness(.97)}
+.locked .lk-pill{display:inline-flex; align-items:center; gap:3px; background:#fbf0dc; color:#9a6418; font-size:11px; font-weight:800; padding:3px 8px; border-radius:99px; white-space:nowrap}
+.locked .lk-go{margin:10px 0 0; font-weight:700; font-size:14px; color:var(--accent); text-decoration:underline; text-underline-offset:3px}
 .badge{display:inline-block; font-size:12px; font-weight:700; background:var(--pop); color:#fff; border-radius:999px; padding:1px 10px; margin-right:6px; vertical-align:2px}
 details{margin-top:12px; font-size:13px}
 summary{cursor:pointer; min-height:40px; display:flex; align-items:center; color:var(--accent); font-weight:700}
@@ -613,14 +617,29 @@ img{max-width:100%}
       <p class="src" id="fSrc"></p>
     </section>
 
-    <div class="locked">
-      <p style="margin:0"><span class="badge">お試し中</span><b>見学メモ プラス</b></p>
+    <div class="locked" id="lkPlus" role="button" tabindex="0" aria-label="見学メモ プラスを開く(有料プラン)">
+      <p style="margin:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap"><b>見学メモ プラス</b><span class="lk-pill">👑 有料プラン</span></p>
       <ul>
         <li>下の「見学メモ プラス」で、すべての園を並べて比べられます</li>
         <li>PDF・印刷と、夫婦で共有リンクを交換もあります</li>
         <li>令和9年4月分の申込者数を区が公表したら、倍率を差し替えます</li>
       </ul>
+      <p class="lk-go">見学メモ プラスを開く ›</p>
     </div>
+    <script>
+    /* 見学メモ プラスの案内枠: タップで見学メモ プラスへ */
+    (function(){
+      var bx = document.getElementById('lkPlus'); if(!bx) return;
+      function go(){
+        var t = document.getElementById('tabPlus');
+        if(t){ t.click(); return; }
+        var v = document.getElementById('tabVisit'); if(v) v.click();
+        setTimeout(function(){ var p = document.getElementById('hkPlus'); if(p) p.scrollIntoView(); }, 150);
+      }
+      bx.addEventListener('click', go);
+      bx.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+    })();
+    </script>
   </div>
 </div>
 
