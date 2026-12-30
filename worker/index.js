@@ -250,6 +250,28 @@ async function onMail(req, url, env) {
     return json(env, raw ? { on: true, email: JSON.parse(raw).email } : { on: false });
   }
   if (url.pathname === '/mail/stop') { await mailStop(env, token); return json(env, { ok: true }); }
+  if (url.pathname === '/mail/byoji') {
+    /* 病児保育の段取りを、使う日の前の晩(20時)に送る。20時を過ぎてからの申し込みは、すぐ送る。本文はアプリが作り、本人の登録アドレスにだけ送る */
+    if (!st.active) return json(env, { error: 'inactive' }, 403);
+    const raw = await env.SUBS.get('mu:' + token); if (!raw) return json(env, { error: 'off' }, 400);
+    const d = String(body.d || '');
+    if (d !== jstDay(1)) return json(env, { error: 'date' }, 400);
+    const text = String(body.text || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').slice(0, 1500);
+    if (!text) return json(env, { error: 'bad' }, 400);
+    const ck = 'mb:' + token + ':' + jstDay(0), cnt = +((await env.SUBS.get(ck)) || 0);
+    if (cnt >= 3) return json(env, { error: 'many' }, 429);
+    await env.SUBS.put(ck, String(cnt + 1), { expirationTtl: 60 * 60 * 30 });
+    const u = JSON.parse(raw);
+    u.byoji = { d, text, sent: false };
+    let sent = false;
+    if (jstHour() >= 20) {
+      sent = await mailSend(env, u.email, byojiSubj(d), text + footer(await offLink(env, token)));
+      if (!sent) return json(env, { error: 'send' }, 502);
+      u.byoji.sent = true;
+    }
+    await env.SUBS.put('mu:' + token, JSON.stringify(u));
+    return json(env, { ok: true, sent });
+  }
   if (url.pathname === '/mail/sync') {
     const raw = await env.SUBS.get('mu:' + token); if (!raw) return json(env, { on: false });
     const u = JSON.parse(raw);
@@ -259,6 +281,20 @@ async function onMail(req, url, env) {
     return json(env, { on: true });
   }
   return null;
+}
+function jstHour() { return new Date(Date.now() + 9 * 3600000).getUTCHours(); }
+function byojiSubj(d) { const t = new Date(d + 'T00:00:00Z'); return '【保活アプリ】明日(' + (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + ')の病児保育の段取り'; }
+/* 毎日20時(Cron「0 11 * * *」): 病児保育の段取りを申し込んだ人に送る */
+async function onEvening(env) {
+  if (!env.MAIL_API_KEY) return;
+  const in1 = jstDay(1);
+  for (const token of await mailList(env)) {
+    const raw = await env.SUBS.get('mu:' + token); if (!raw) continue;
+    const u = JSON.parse(raw);
+    if (!u.byoji || u.byoji.d !== in1 || u.byoji.sent) continue;
+    const st = await status(env, token); if (!st || !st.active) continue;
+    if (await mailSend(env, u.email, byojiSubj(in1), u.byoji.text + footer(await offLink(env, token)))) { u.byoji.sent = true; await env.SUBS.put('mu:' + token, JSON.stringify(u)); }
+  }
 }
 function jstDay(offset) { return new Date(Date.now() + 9 * 3600000 + (offset || 0) * 86400000).toISOString().slice(0, 10); }
 export function notice(items, today, in1, in7, vacDay) {
@@ -305,5 +341,5 @@ export default {
       return json(env, { ok: true, name: 'hoikatsu-api' });
     } catch (e) { return json(env, { error: 'server' }, 500); }
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(onCron(env)); }
+  async scheduled(event, env, ctx) { ctx.waitUntil(event && event.cron === '0 11 * * *' ? onEvening(env) : onCron(env)); }
 };

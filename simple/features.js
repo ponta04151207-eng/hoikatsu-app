@@ -1710,7 +1710,7 @@ var viewAz = document.createElement('div'); viewAz.id = 'viewAzuke'; viewAz.hidd
 view.parentNode.insertBefore(viewAz, view);
 var azMode = 'byoji', azShown = 20, azF = {q: '', cat: '', night: false, all24: false, sort: 'name'}, azB = {area: '', sat: false}, azI = {area: '', cat: ''};
 function endMin(h){ if(/^0:00〜0:00$/.test(h)) return 1440; var m = h.match(/〜(翌)?(\d{1,2}):(\d{2})/); if(!m) return 0; var e = (+m[2]) * 60 + (+m[3]); if(m[1]) e += 1440; return e; }
-function mapA(name, addr){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('世田谷区' + addr + ' ' + name); }
+function mapA(name, addr){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((/^調布市/.test(addr) ? '' : '世田谷区') + addr + ' ' + name); }
 function telA(t){ return '<a href="tel:' + esc(t.replace(/[^0-9]/g, '')) + '">' + esc(t) + '</a>'; }
 function azCard(o){
   return '<article class="azc"><div class="azn">' + esc(o.name) + '</div>' + (o.chip ? '<div style="margin:4px 0 6px"><span class="area" style="font-size:12px; padding:1px 9px">' + esc(o.chip) + '</span></div>' : '')
@@ -1747,6 +1747,7 @@ function gsi(q){
 function azAllAddrs(){
   var list = [];
   if(AZ){ AZ.byoji.rows.forEach(function(r){ list.push(r[3]); }); AZ.ninkagai.rows.forEach(function(r){ list.push(r[3]); }); }
+  if(window.HKBYOJI) HKBYOJI.chofu.forEach(function(r){ list.push(r[3]); });
   ADDRS.forEach(function(r){ list.push(r[2]); });
   if(IC) IC.rows.forEach(function(r){ list.push(r[3]); });
   return list;
@@ -1760,7 +1761,7 @@ function azGeoAll(done){
     if(stop) return;
     if(i >= total){ if(fin >= total){ lsSet(GEO_KEY, azGeo); done(true); } return; }
     var a = list[i++];
-    gsi('東京都世田谷区' + a.split(/\s+/)[0]).then(function(g){ azGeo[a] = g || 0; }, function(){ errs++; if(errs >= 4 && !stop){ stop = true; lsSet(GEO_KEY, azGeo); done(false); } })
+    gsi('東京都' + (/^調布市/.test(a) ? '' : '世田谷区') + a.split(/\s+/)[0]).then(function(g){ azGeo[a] = g || 0; }, function(){ errs++; if(errs >= 4 && !stop){ stop = true; lsSet(GEO_KEY, azGeo); done(false); } })
       .then(function(){ fin++; if(!stop){ azStSet('施設の場所を調べています…(' + fin + '/' + total + ')。1回だけで、次からは早くなります。'); next(); } });
   }
   for(var k = 0; k < 5; k++) next();
@@ -1822,18 +1823,19 @@ function renderAz(){
   var h = '<section class="panel"><h2>🍼 預け先を探す</h2><p class="hint" style="margin:0 0 8px">認可保育園とは別に、病児・病後児保育、一時預かり、認可外保育施設を探せます。区の公表資料をもとにしています。</p>'
     + '<div style="display:flex; gap:6px"><button type="button" data-azm="byoji" class="' + (azMode === 'byoji' ? 'primary' : '') + '" style="flex:1; min-height:40px; padding:0 8px; font-size:14px; white-space:nowrap; border-radius:14px">🤒 病児・病後児</button><button type="button" data-azm="ichiji" class="' + (azMode === 'ichiji' ? 'primary' : '') + '" style="flex:1; min-height:40px; padding:0 8px; font-size:14px; white-space:nowrap; border-radius:14px">🧸 一時預かり</button><button type="button" data-azm="ninkagai" class="' + (azMode === 'ninkagai' ? 'primary' : '') + '" style="flex:1; min-height:40px; padding:0 8px; font-size:14px; white-space:nowrap; border-radius:14px">🏠 認可外</button></div>' + azNearBox() + '</section>';
   if(azMode === 'byoji'){
-    var d = AZ.byoji, rows = d.rows.map(function(r){ return {name: r[0], kind: r[1], area: r[2], addr: r[3], tel: r[4], cap: r[5], hours: r[6], pay: r[7]}; })
+    var d = AZ.byoji, BJ = window.HKBYOJI || null, rows = d.rows.concat(BJ ? BJ.chofu : []).map(function(r){ return {name: r[0], kind: r[1], area: r[2], addr: r[3], tel: r[4], cap: r[5], hours: r[6], pay: r[7]}; })
       .filter(function(r){ return (!azB.area || r.area === azB.area) && (!azB.sat || r.hours.indexOf('土') >= 0); });
     rows.forEach(function(r){ r.dist = azDist(r.addr); });
     if(azO) rows.sort(azByDist);
     h += '<section class="panel"><h2>病児・病後児保育(' + rows.length + '施設)</h2>'
-      + '<div class="hint" style="margin:0 0 8px"><b>使える人</b>: 世田谷区に住んでいて、保育認定(2号・3号)を受けて、区の指定の保育施設に通っている、生後5か月から就学前のお子さん。<br><b>料金</b>: 1人1日2,000円(生活保護世帯などは免除。申請が必要)。</div>'
+      + (BJ ? '<button type="button" class="primary" data-bjopen="1" style="width:100%; min-height:48px; margin:0 0 10px; border-radius:14px; font-size:15px">⏰ 明日の朝の段取りを見る<small style="display:block; font-size:11.5px; font-weight:500">ネット予約の締切と、朝に電話する順番(' + (window.HK_PREMIUM === false ? '1施設まで無料' : '有料プラン') + ')</small></button>' : '')
+      + '<div class="hint" style="margin:0 0 8px"><b>使える人</b>: 世田谷区に住んでいて、保育認定(2号・3号)を受けて、区の指定の保育施設に通っている、生後5か月から就学前のお子さん。<br><b>料金</b>: 1人1日2,000円(生活保護世帯などは免除。申請が必要)。' + (BJ ? '<br><b>調布市の施設</b>: 調布市に住んでいる、満1歳から小学6年生までのお子さん。1日2,500円。市の病児保育予約システムに登録して、ネットで予約します(電話予約はできません)。' : '') + '<br><b>予約の受付時刻</b>は、施設ごとにちがいます。空き状況は、施設が公開していません。</div>'
       + '<details class="faq"><summary>使い方の流れ(区の案内から)</summary><p>① 区(保育課)に、利用の登録をします(電子申請か、郵送・持参)。② 7けたの登録番号が届きます(予約に必要。卒園まで有効)。③ 前日か当日に、施設に予約します(満員のときはキャンセル待ち)。④ 初日の前日か当日に、施設が指定する病院で受診します。⑤ 利用票などを出して、入室します。原則、18時までにお迎えです。同じ病気で続けて使えるのは、原則7日間までです。</p></details>'
       + '<details class="faq"><summary>使えないとき・持ち物</summary><p>新型コロナ、麻しん(はしか)、結核のとき、点滴などの処置が必要な重い症状のとき、1歳を過ぎてMR(麻しん風しん)ワクチンを受けていないときは、使えません。持ち物は、乳幼児医療証、母子健康手帳、お薬手帳、処方薬(1回分ずつ記名)、着替え3組以上、紙おむつ7枚以上など。すべてに名前を書きます。くわしくは、区の案内で確認してください。</p></details>'
-      + '<div style="display:flex; gap:8px; margin:10px 0"><select id="hkAzArea" aria-label="地域" style="flex:1"><option value="">全地域</option>' + ['世田谷', '北沢', '玉川', '砧', '烏山'].map(function(a){ return '<option' + (azB.area === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select><label style="display:flex; align-items:center; gap:6px; flex:1; font-size:14px"><input type="checkbox" id="hkAzSat"' + (azB.sat ? ' checked' : '') + ' style="width:22px; height:22px">土曜もやっている</label></div>';
-    rows.forEach(function(r){ h += azCard({name: r.name, chip: r.area + ' / ' + r.kind, addr: r.addr, lines: [].concat(azDLine(r.dist), ['📍 ' + esc(r.addr), '📞 ' + telA(r.tel), '👶 定員 ' + esc(r.cap) + '名(1日)', '🕗 ' + esc(r.hours), '💴 支払い: ' + esc(r.pay)])}); });
+      + '<div style="display:flex; gap:8px; margin:10px 0"><select id="hkAzArea" aria-label="地域" style="flex:1"><option value="">全地域</option>' + ['世田谷', '北沢', '玉川', '砧', '烏山'].concat(BJ ? ['調布市'] : []).map(function(a){ return '<option' + (azB.area === a ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select><label style="display:flex; align-items:center; gap:6px; flex:1; font-size:14px"><input type="checkbox" id="hkAzSat"' + (azB.sat ? ' checked' : '') + ' style="width:22px; height:22px">土曜もやっている</label></div>';
+    rows.forEach(function(r){ var ch = r.area === '調布市' ? '調布市(市内に住んでいる方)' : r.area + ' / ' + r.kind; h += azCard({name: r.name, chip: ch, addr: r.addr, lines: [].concat(azDLine(r.dist), ['📍 ' + esc(r.addr), '📞 ' + telA(r.tel), '👶 定員 ' + esc(r.cap) + '名(1日)', '🕗 ' + esc(r.hours), '💴 支払い: ' + esc(r.pay)], BJ ? BJ.lines(r.name) : [])}); });
     if(!rows.length) h += '<p class="hint">条件に合う施設はありません。</p>';
-    h += '<p class="hint">出典: <a href="' + d.url + '" target="_blank" rel="noopener">' + esc(d.src) + '</a>(確認日 ' + esc(d.checked) + ')。時間や定員は変わることがあります。電話で確認してください。区の登録制度の対象は、区の資料にある施設です。</p></section>';
+    h += '<p class="hint">出典: <a href="' + d.url + '" target="_blank" rel="noopener">' + esc(d.src) + '</a>(確認日 ' + esc(d.checked) + ')' + (BJ ? '、予約の受付時刻と調布市の施設: ' + BJ.src() : '') + '。時間や定員は変わることがあります。電話で確認してください。区の登録制度の対象は、区の資料にある施設です。</p></section>';
   } else if(azMode === 'ichiji'){
     var ic = IC, irows = ic ? ic.rows.map(function(r){ return {area: r[0], name: r[1], cat: r[2], addr: r[3], tel: r[4], age: r[5], note: r[6], dist: azDist(r[3])}; }) : [];
     irows = irows.filter(function(r){ return (!azI.area || r.area === azI.area) && (!azI.cat || r.cat === azI.cat); });
@@ -1885,6 +1887,7 @@ function showAz(){
 tbAz.addEventListener('click', showAz);
 Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){ if(b !== tbAz) b.addEventListener('click', function(){ viewAz.hidden = true; tbAz.setAttribute('aria-selected', 'false'); }); });
 viewAz.addEventListener('click', function(e){
+  var bo = e.target.closest && e.target.closest('[data-bjopen]'); if(bo && window.HKBYOJI){ HKBYOJI.open(); return; }
   var t = e.target, m = t.getAttribute && t.getAttribute('data-azm');
   if(m){ azMode = m; azShown = 20; azKeep = false; renderAz(); }
   else if(t.id === 'hkAzMore'){ azShown += 20; var y = window.scrollY; renderAz(); window.scrollTo(0, y); }
