@@ -210,7 +210,7 @@
     + '.bj-step{font-size:13px;font-weight:800;color:#8a3a4a;margin:0 0 4px}'
     + '.bj-r{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#d6e6ee)}.bj-r:first-of-type{border-top:0}'
     + '.bj-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#0f8a7a;color:#fff;font-size:15px}'
-    + '.bj-t{flex:none;min-width:52px;font-weight:800;font-size:17px;color:#0f6b5c}'
+    + '.bj-t{flex:none;min-width:52px;font-weight:800;font-size:17px;color:#0f6b5c;line-height:1.2}.bj-t small{display:block;font-size:11px;font-weight:700;color:var(--muted,#5a7080)}'
     + '.bj-b{flex:1;min-width:0}.bj-b .nm{font-weight:800;font-size:15px;line-height:1.4}.bj-b .sub{display:block;font-size:12.5px;color:var(--muted,#5a7080);line-height:1.55}'
     + '.bj-b a.tel{display:inline-block;margin-top:4px;padding:4px 12px;border-radius:12px;border:1.5px solid #bfe3d8;background:#f1faf7;font-weight:700;font-size:14px;text-decoration:none}'
     + '.bj-pill{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:800}'
@@ -281,7 +281,7 @@
           if(pv.length < pl.prev.length) lockedSome = true;
         } else pl.prev.forEach(function(e){
           if(!ok(e.x.nm)){ lockedSome = true; h += dummy(); return; }
-          h += '<div class="bj-r"><span class="bj-t">' + hm(e.from) + '</span><div class="bj-b"><span class="nm">' + esc(short(e.x.nm)) + '</span><span class="sub">' + md(e.day) + ' ' + hm(e.from) + '〜' + hm(e.to) + dl(e.x) + '</span>' + pill(e.st) + '<br>' + telBtn(e.x.nm) + '</div></div>';
+          h += '<div class="bj-r"><span class="bj-t">' + hm(e.from) + '</span><div class="bj-b"><span class="nm">' + esc(short(e.x.nm)) + '</span><span class="sub">' + md(e.day) + ' ' + hm(e.from) + '〜' + hm(e.to) + dl(e.x) + '</span>' + pill(e.st) + '<div>' + telBtn(e.x.nm) + '</div></div></div>';
         });
       }
       /* 2. ネット */
@@ -289,7 +289,7 @@
         h += '<p class="bj-step" style="margin-top:12px">' + (pl.prev.length ? '2' : '1') + '. ネットで予約(空きがなければキャンセル待ち)</p>';
         pl.net.forEach(function(e){
           if(!ok(e.x.nm)){ lockedSome = true; h += dummy(); return; }
-          h += '<div class="bj-r"><span class="bj-t">' + (e.to === null ? '' : hm(e.to)) + '</span><div class="bj-b"><span class="nm">' + esc(short(e.x.nm)) + '</span><span class="sub">' + (e.sd ? esc(rel(e.sd, N)) + ' ' : '前の開室日 ') + hm(e.from) + 'から' + (e.to === null ? '(締切は施設に確認)' : ' ' + md(T) + ' ' + hm(e.to) + 'まで') + dl(e.x) + '</span>' + (e.sd ? pill(e.st) : '')
+          h += '<div class="bj-r"><span class="bj-t">' + (e.to === null ? '' : hm(e.to) + '<small>まで</small>') + '</span><div class="bj-b"><span class="nm">' + esc(short(e.x.nm)) + '</span><span class="sub">' + (e.sd ? esc(rel(e.sd, N)) + ' ' : '前の開室日 ') + hm(e.from) + 'から' + (e.to === null ? '(締切は施設に確認)' : ' ' + md(T) + ' ' + hm(e.to) + 'まで') + dl(e.x) + '</span>' + (e.sd ? pill(e.st) : '')
             + (e.x.b.tdNoNet ? '<span class="sub">ネットができない人は、当日' + hm(e.x.b.td[0]) + 'から電話できます。</span>' : '')
             + (e.x.b.city ? '<span class="sub">調布市の病児保育予約システムから申し込みます。電話予約はできません。</span>' : '') + '</div></div>';
         });
@@ -303,7 +303,7 @@
           k++;
           h += '<div class="bj-r"><span class="bj-n">' + k + '</span><div class="bj-b"><span class="nm">' + hm(c.from) + ' ' + esc(short(c.x.nm)) + '</span><span class="sub">' + hm(c.from) + (c.to ? '〜' + hm(c.to) : 'から') + (c.x.b.tdFree ? '・空きがあるときだけ' : '') + dl(c.x) + '</span>'
             + (c.past ? '<span class="bj-pill bj-past">受付は終わり</span>' : '') + (c.satUnknown ? '<span class="bj-pill bj-warn">土曜の当日予約は施設に確認</span>' : '')
-            + (c.x.rest && c.x.b.mon ? '<span class="sub">⚠️ ' + esc(c.x.b.mon) + '</span>' : '') + '<br>' + telBtn(c.x.nm) + '</div></div>';
+            + (c.x.rest && c.x.b.mon ? '<span class="sub">⚠️ ' + esc(c.x.b.mon) + '</span>' : '') + '<div>' + telBtn(c.x.nm) + '</div></div></div>';
         });
         h += '<p class="bj-hint">受付の始まる時刻は、電話がこみあいます。つながらなければ、次の施設へ。ネットや前の日に予約が取れた施設には、電話しなくて大丈夫です。</p>';
       }
