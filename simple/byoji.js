@@ -234,12 +234,13 @@
   function short(nm){ return nm.replace(/\(.+\)$/, ''); }
   function kindOf(nm){ var r = rows().filter(function(x){ return x[0] === nm; })[0]; return r ? r[1] : ''; }
   function dl(x){ return (kindOf(x.nm) === '病後児のみ' ? ' ・ 病後児だけ' : '') + (x.dist === null ? '' : ' ・ ' + dFmt(x.dist)); }
-  function dummy(){ return '<div class="bj-r bj-blur" aria-hidden="true"><span class="bj-t">0:00</span><div class="bj-b"><span class="nm">○○○○病児保育室</span><span class="sub">○○○○ ・ 約0.0km</span><a class="tel">📞 03-0000-0000</a></div></div>'; }
+  var dumN = {};
+  function dummy(sec){ dumN[sec] = (dumN[sec] || 0) + 1; if(dumN[sec] > 2) return ''; return '<div class="bj-r bj-blur" aria-hidden="true"><span class="bj-t">0:00</span><div class="bj-b"><span class="nm">○○○○病児保育室</span><span class="sub">○○○○ ・ 約0.0km</span><a class="tel">📞 03-0000-0000</a></div></div>'; }
 
   function render(){
     var N = now(), P = prem(), names = chosen();
     if(!day) day = defDay(N);
-    var T = day, pl = plan(names, T, N, distOf);
+    var T = day, pl = plan(names, T, N, distOf); dumN = {};
     var free1 = null; /* 無料は1施設だけ: 電話の順番の1番目(なければネット・前日の1番目) */
     if(!P){ var f = pl.call[0] || pl.net[0] || pl.prev[0]; free1 = f ? f.x.nm : null; }
     function ok(nm){ return P || nm === free1; }
@@ -279,16 +280,16 @@
           var pv = pl.prev.filter(function(e){ return ok(e.x.nm); });
           h += '<p class="bj-off" style="margin:0 0 4px">' + (pv.length ? '前の日の電話予約は、受付が終わりました(' + pv.map(function(e){ return esc(short(e.x.nm)) + ' 〜' + hm(e.to); }).join('、') + ')。当日の朝の電話で申し込めます。' : '前の日の電話予約は、受付が終わりました。') + '</p>';
           if(pv.length < pl.prev.length) lockedSome = true;
-        } else pl.prev.forEach(function(e){
-          if(!ok(e.x.nm)){ lockedSome = true; h += dummy(); return; }
+        } else pl.prev.forEach(function(e){ var sec = 'p';
+          if(!ok(e.x.nm)){ lockedSome = true; h += dummy(sec); return; }
           h += '<div class="bj-r"><span class="bj-t">' + hm(e.from) + '</span><div class="bj-b"><span class="nm">' + esc(short(e.x.nm)) + '</span><span class="sub">' + md(e.day) + ' ' + hm(e.from) + '〜' + hm(e.to) + dl(e.x) + '</span>' + pill(e.st) + '<div>' + telBtn(e.x.nm) + '</div></div></div>';
         });
       }
       /* 2. ネット */
       if(pl.net.length){
         h += '<p class="bj-step" style="margin-top:12px">' + (pl.prev.length ? '2' : '1') + '. ネットで予約(空きがなければキャンセル待ち)</p>';
-        pl.net.forEach(function(e){
-          if(!ok(e.x.nm)){ lockedSome = true; h += dummy(); return; }
+        pl.net.forEach(function(e){ var sec = 'n';
+          if(!ok(e.x.nm)){ lockedSome = true; h += dummy(sec); return; }
           h += '<div class="bj-r"><span class="bj-t">' + (e.to === null ? '' : hm(e.to) + '<small>まで</small>') + '</span><div class="bj-b"><span class="nm">' + esc(short(e.x.nm)) + '</span><span class="sub">' + (e.sd ? esc(rel(e.sd, N)) + ' ' : '前の開室日 ') + hm(e.from) + 'から' + (e.to === null ? '(締切は施設に確認)' : ' ' + md(T) + ' ' + hm(e.to) + 'まで') + dl(e.x) + '</span>' + (e.sd ? pill(e.st) : '')
             + (e.x.b.tdNoNet ? '<span class="sub">ネットができない人は、当日' + hm(e.x.b.td[0]) + 'から電話できます。</span>' : '')
             + (e.x.b.city ? '<span class="sub">調布市の病児保育予約システムから申し込みます。電話予約はできません。</span>' : '') + '</div></div>';
@@ -298,8 +299,8 @@
       if(pl.call.length){
         var k = 0;
         h += '<p class="bj-step" style="margin-top:12px">' + (1 + (pl.prev.length ? 1 : 0) + (pl.net.length ? 1 : 0)) + '. ' + md(T) + 'の朝、この順に電話</p>';
-        pl.call.forEach(function(c){
-          if(!ok(c.x.nm)){ lockedSome = true; h += dummy(); return; }
+        pl.call.forEach(function(c){ var sec = 'c';
+          if(!ok(c.x.nm)){ lockedSome = true; h += dummy(sec); return; }
           k++;
           h += '<div class="bj-r"><span class="bj-n">' + k + '</span><div class="bj-b"><span class="nm">' + hm(c.from) + ' ' + esc(short(c.x.nm)) + '</span><span class="sub">' + hm(c.from) + (c.to ? '〜' + hm(c.to) : 'から') + (c.x.b.tdFree ? '・空きがあるときだけ' : '') + dl(c.x) + '</span>'
             + (c.past ? '<span class="bj-pill bj-past">受付は終わり</span>' : '') + (c.satUnknown ? '<span class="bj-pill bj-warn">土曜の当日予約は施設に確認</span>' : '')
