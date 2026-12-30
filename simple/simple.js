@@ -147,6 +147,7 @@
     X.events().forEach(function(e){ if(e.kind==='締切'&&days(e.date)>=0) out.push({d:e.date,t:e.title,k:'deadline'}); });
     X.custom().forEach(function(c){ if(c.date&&days(c.date)>=0) out.push({d:c.date,t:c.title,k:'deadline'}); });
     if(window.HK&&HK.getVisits) HK.getVisits().forEach(function(v){ if(!v.ex&&v.date&&days(v.date)>=0) out.push({d:v.date,t:v.name,k:'visit'}); });
+    if(window.HKAFTER) HKAFTER.items().forEach(function(x){ out.push(x); }); /* 入園が決まったら: 次の申込み時期 */
     return out.slice(0,80);
   }
   function api(path,body){ var X=window.HKX; return fetch(X.api+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
@@ -165,7 +166,7 @@
   function lineRender(){
     var b=document.getElementById('spLine'); if(!b) return;
     var X=window.HKX, tok=X&&X.tok(), m='<p class="sp-lm" role="status"></p>';
-    var what='<ul class="sp-lw"><li>締切の7日前・前日・当日</li><li>見学の前日</li><li>区の空き数を更新した日(毎月1日・15日)</li></ul><p class="sp-ln">お昼ごろに、お知らせがある日だけ届きます。</p>';
+    var what='<ul class="sp-lw"><li>締切の7日前・前日・当日</li><li>見学の前日</li><li>区の空き数を更新した日(毎月1日・15日)</li><li>「入園が決まったら」で登録した、次の申込みの時期</li></ul><p class="sp-ln">お昼ごろに、お知らせがある日だけ届きます。</p>';
     if(!tok){ b.innerHTML=what+'<p class="sp-ln">👑 有料プランを購入すると、使えます。</p>'; return; }
     var ln=g(LN_KEY,null);
     if(ln){ b.innerHTML='<p class="sp-ok">✅ メールで通知を受け取っています</p><p class="sp-ln">送り先: '+esc(ln.email||'')+'</p>'+what+'<button type="button" data-ln="off">通知をやめる</button><button type="button" data-ln="re">送り先を変える</button>'+m; return; }

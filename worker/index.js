@@ -170,6 +170,7 @@ async function onRoom(req, url, env) {
 /* ===== メールの通知 =====
    有料プランの人がメールアドレスを登録すると、毎日お昼に、必要なときだけメールを送る。
    - 締切の7日前・前日・当日、見学の前日、空き数を取り込んだ日(毎月1日・15日)
+   - 「入園が決まったら」で登録した申込みの時期(k:'season')は、その日に1回
    送信はBrevo(無料で1日300通まで)。設定: シークレット MAIL_API_KEY、変数 MAIL_FROM(送り主のアドレス)、
    Cronトリガー「0 3 * * *」(日本時間12時)。 */
 const APP_LINK = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
@@ -254,7 +255,7 @@ async function onMail(req, url, env) {
     const raw = await env.SUBS.get('mu:' + token); if (!raw) return json(env, { on: false });
     const u = JSON.parse(raw);
     u.items = (Array.isArray(body.items) ? body.items : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && typeof x.t === 'string').slice(0, 80)
-      .map(x => ({ d: x.d, t: x.t.slice(0, 60), k: x.k === 'visit' ? 'visit' : 'deadline' }));
+      .map(x => ({ d: x.d, t: x.t.slice(0, 60), k: x.k === 'visit' ? 'visit' : x.k === 'season' ? 'season' : 'deadline' }));
     await env.SUBS.put('mu:' + token, JSON.stringify(u));
     return json(env, { on: true });
   }
@@ -265,6 +266,7 @@ export function notice(items, today, in1, in7, vacDay) {
   const out = [];
   items.forEach(x => {
     if (x.k === 'visit' && x.d === in1) out.push('👀 明日は「' + x.t + '」の見学です。');
+    if (x.k === 'season' && x.d === today) out.push('🌸 ' + x.t);
     if (x.k === 'deadline') {
       if (x.d === today) out.push('⏰ 今日が締切です: ' + x.t);
       else if (x.d === in1) out.push('📣 明日が締切です: ' + x.t);
@@ -273,7 +275,7 @@ export function notice(items, today, in1, in7, vacDay) {
   });
   if (vacDay) out.push('🔔 区の空き数を取り込みました。候補園の空きが変わっていないか、アプリで確認できます。');
   if (!out.length) return null;
-  const subj = out.some(t => /今日が締切|明日が締切/.test(t)) ? '【保活アプリ】締切が近づいています' : out.some(t => /見学/.test(t)) ? '【保活アプリ】明日は見学です' : out.some(t => /7日/.test(t)) ? '【保活アプリ】締切まで、あと7日です' : '【保活アプリ】空き数を更新しました';
+  const subj = out.some(t => /今日が締切|明日が締切/.test(t)) ? '【保活アプリ】締切が近づいています' : out.some(t => /見学/.test(t)) ? '【保活アプリ】明日は見学です' : out.some(t => /7日/.test(t)) ? '【保活アプリ】締切まで、あと7日です' : out.some(t => /^🌸/.test(t)) ? '【保活アプリ】次の申込みの時期のお知らせ' : '【保活アプリ】空き数を更新しました';
   return { subject: subj, text: out.join('\n') };
 }
 async function onCron(env) {
