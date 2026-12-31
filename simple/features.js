@@ -1919,6 +1919,7 @@ function syLocal(){
   (sched.custom || []).forEach(function(c){ m['sc:' + c.id] = c; });
   if(JSON.stringify(wish) !== '[]' || sy.snap.w) m.w = wish;
   if(JSON.stringify(dd) !== syDefD || sy.snap.d) m.d = dd;
+  if(window.HKFAM) HKFAM.syncLocal(m); /* 家族カレンダー(famcal.js) */
   return m;
 }
 function syCopy(t, done){ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(false); }); else done(false); }
@@ -1951,7 +1952,9 @@ function syApply(items, out){
     else if(ty === 'sc'){ sched.custom = (sched.custom || []).filter(function(c){ return String(c.id) !== id; }); if(!it.x) sched.custom.push(it.d); }
     else if(ty === 'w'){ if(!it.x) wish = it.d; }
     else if(ty === 'd'){ if(!it.x) dd = it.d; }
+    else if(ty.charAt(0) === 'f' && window.HKFAM) HKFAM.syncApply(ty, id, it); /* 家族カレンダー */
   });
+  if(window.HKFAM) HKFAM.syncDone();
   if(changed){ if(vch) HK.setVisits(list); lsSet(Q_KEY, qd); lsSet(S_KEY, sched); lsSet(W_KEY, wish); lsSet(D_KEY, dd); }
   return changed;
 }
@@ -1961,7 +1964,7 @@ function syRender(){
   if(!API_URL){ b.innerHTML = '<p class="hint" style="margin:0">夫婦の自動同期は、準備中です。いまは、下の「1回だけ送る」を使ってください。</p>'; return; }
   var h = '';
   if(!sy.code){
-    h = '<p class="hint" style="margin:0 0 8px">2人のスマホで、見学メモ・質問・希望園・書類・予定のチェックが、自動でそろいます。片方の「部屋」を作って、もう片方がコードで参加します。<br><b>保存について</b>: 同期をつけると、これらの内容が運営者のサーバーに、暗号なしで置かれます(部屋のコードを知る人だけが読み書きできます)。写真は同期されません。最後に使ってから180日で消えます。</p>'
+    h = '<p class="hint" style="margin:0 0 8px">2人のスマホで、見学メモ・質問・希望園・書類・予定のチェック・家族カレンダーが、自動でそろいます。片方の「部屋」を作って、もう片方がコードで参加します。<br><b>保存について</b>: 同期をつけると、これらの内容が運営者のサーバーに、暗号なしで置かれます(部屋のコードを知る人だけが読み書きできます)。写真は同期されません。最後に使ってから180日で消えます。</p>'
       + '<button type="button" class="primary" data-sy="new" style="width:100%; margin-bottom:8px">夫婦の同期を始める(部屋を作る)</button>'
       + '<label class="field" for="hkSyIn">相手から、部屋のコードを受け取ったとき</label><input id="hkSyIn" placeholder="12文字のコード" autocomplete="off" autocapitalize="characters" style="width:100%"><button type="button" data-sy="join" style="width:100%; margin-top:8px">この部屋に参加する</button>';
   } else {
