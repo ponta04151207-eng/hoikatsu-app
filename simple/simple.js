@@ -359,6 +359,19 @@
     else { document.getElementById('back2').click(); document.getElementById('back1').click(); window.scrollTo(0,0); }
   });
 
+  /* スケジュールの画面: 夫婦の共有カレンダーとして使えることを、カレンダーの上で目立たせる */
+  function famBanner(){
+    var cal=document.getElementById('hkCal'); if(!cal||document.getElementById('spFamB')) return;
+    var d=document.createElement('div'); d.id='spFamB'; d.className='sp-famb';
+    d.innerHTML='<span class="sp-famb-i" aria-hidden="true">👫</span><b>夫婦の共有カレンダーとして使えます</b><p>夫婦の同期をすると、このカレンダーの予定と家族カレンダーが、2人のスマホにそろいます。1人が有料プランなら、相手は招待のコードで、料金なしで使えます。</p><div class="sp-famb-b"><button type="button" class="primary" data-famb="fam">📆 家族カレンダーを開く</button><button type="button" data-famb="sync">夫婦で同期する</button></div>';
+    cal.before(d);
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-famb]'); if(!b) return;
+    if(b.getAttribute('data-famb')==='fam'){ var f=document.querySelector('#fcSched button'); if(f) f.click(); return; }
+    var nb=document.querySelector('nav [data-go="candidates"]'); if(nb) nb.click();
+    setTimeout(function(){ var x=document.getElementById('hkD5'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },400);
+  });
   /* ===== 画面を指さす案内(はじめての人) ===== */
   var HT_KEY='hoikatsu-improved-hints-v1';
   function navBtns(){ return [].slice.call(document.querySelectorAll('nav button,nav a')); }
@@ -370,7 +383,7 @@
       {q:'#uxHome .ux-roadmap',t:'進める順番',d:'点数 → 園を探す → 見学して比べる → 希望順 → 書類、の順に進めます。どこからでも押せます。'},
       {q:'#uxHome .rm-azuke:not(.rm-sched):not(.rm-niji):not(.rm-ninsho)',t:'🍼 預け先を探す',d:'子どもが病気のときの病児保育や、用事があるときの一時預かりを、ここから探せます。無料です。'},
       {q:'#nsRm',t:'🏠 認証保育所を探す',d:'認可に入れなかったときの預け先として、東京都の認証保育所を、家から近い順に探せます。園の名前や場所は無料、保育料の目安は有料です。'},
-      {q:'#uxHome .rm-sched',t:'📅 スケジュール',d:'区の締切までの日数と、やることがわかります。日付を押すと自分の予定も入れられて、家族カレンダーで夫婦で共有できます。有料です。'},
+      {q:'#uxHome .rm-sched',t:'📅 スケジュール',d:'区の締切までの日数と、やることがわかります。日付を押すと自分の予定も入れられます。夫婦の共有カレンダーとしても使えて、1人分の料金で2人で使えます。有料です。'},
       {q:'nav',t:'下のメニュー',d:'いつでも、ここから行きたい画面に移れます。「設定」には、通知と使い方があります。'}
     ];
     var i=0, w=document.createElement('div'); w.id='spTour'; w.className='sp-tour';
@@ -403,7 +416,7 @@
     [/園を探す/,'🔍 園を探す','上の欄に園の名前を入れると、すぐ探せます。カードの「くわしく」で、空き・点数・見学予約が開きます。'],
     [/候補/,'💗 候補・比較','気になる園を入れると、見学メモを書いて、園どうしを比べられます。1園までは無料です。'],
     [/申込み準備/,'✅ 申込み準備','家庭の状況を選ぶと、予想の点数が出ます。入れた内容は残るので、途中でやめても続きからできます。'],
-    [/スケジュール/,'📅 スケジュール','締切までの日数と、やることがわかります。日付を押すと、自分の予定も入れられます。'],
+    [/スケジュール/,'📅 スケジュール','締切までの日数と、やることがわかります。日付を押すと、自分の予定も入れられます。','<div class="sp-hfam"><b>👫 夫婦の共有カレンダーとして使えます</b><small>1人が有料プランなら、相手は招待のコードで、料金なしで同じ予定を見られます。</small></div>'],
     [/設定/,'⚙️ 設定','メールの通知、通園の時間、バックアップは、ここにあります。使い方も、もう一度見られます。']
   ];
   function hint(label){
@@ -413,7 +426,7 @@
       if(h['t'+k]) return; h['t'+k]=1; p(HT_KEY,h);
       var old=document.getElementById('spHint'); if(old) old.remove();
       var d=document.createElement('div'); d.id='spHint'; d.className='sp-hint'; d.setAttribute('role','status');
-      d.innerHTML='<b>'+HINTS[k][1]+'</b><p>'+HINTS[k][2]+'</p><button type="button" class="primary">わかった</button>';
+      d.innerHTML='<b>'+HINTS[k][1]+'</b><p>'+HINTS[k][2]+'</p>'+(HINTS[k][3]||'')+'<button type="button" class="primary">わかった</button>';
       d.querySelector('button').addEventListener('click',function(){ d.remove(); });
       document.body.appendChild(d); return; } }
   }
@@ -427,7 +440,7 @@
     if(g(IN_KEY,null)||vis.length||g(SC_KEY,null)){ var o={_tour:1}; HINTS.forEach(function(_,k){ o['t'+k]=1; }); p(HT_KEY,o); } })();
 
   var busy=false;
-  function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); polish(); better(); }catch(e){} busy=false; }
+  function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); polish(); better(); famBanner(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true});
   run(); setTimeout(function(){ run(); if(window.HK&&HK.renderFind) HK.renderFind(); lineSync(); mailCheck(); intro(false); },700);
 })();
