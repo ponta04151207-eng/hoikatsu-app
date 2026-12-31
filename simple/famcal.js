@@ -69,6 +69,16 @@
   }
   function gapText(gp){ return gp.o && gp.m ? '送りも迎えもできる人がいません' : gp.o ? '送りができる人がいません' : gp.m ? 'お迎えができる人がいません' : ''; }
   function gapsAhead(n){ var out = [], d = today(); for(var i = 0; i <= n; i++){ var x = add(d, i), gp = gap(x); if(gp.o || gp.m) out.push({d:x, gp:gp}); } return out; }
+  /* アプリのほかの予定(区の締切・見学・スケジュールで入れた自分の予定)も、カレンダーに灰色で出す(ここでは変えられない) */
+  function extra(d){
+    var out = [], X = window.HKX;
+    try{
+      if(X){ X.events().forEach(function(e){ if(e.date === d) out.push({t:e.title, k:e.kind === '締切' ? '区の締切' : '区の予定'}); });
+        X.custom().forEach(function(c){ if(c.date === d) out.push({t:c.title, k:'自分の予定'}); }); }
+      if(window.HK && HK.getVisits) HK.getVisits().forEach(function(v){ if(!v.ex && v.date === d) out.push({t:v.name + 'の見学', k:'見学'}); });
+    }catch(e){}
+    return out;
+  }
   function itemsOn(d){ return onDay(d).filter(function(e){ return e.items && e.items.trim(); }); }
 
   /* ===== 同期(features.js から呼ばれる) ===== */
@@ -147,12 +157,12 @@
       if(i === 35 && dt.getMonth() !== m - 1) break;
       var L = onDay(d), gp = gap(d), ids = {};
       L.forEach(function(e){ ids[e.who] = 1; });
-      var dots = Object.keys(ids).slice(0, 6).map(function(id){ return '<i style="background:' + colOf(id) + '"></i>'; }).join('');
+      var dots = Object.keys(ids).slice(0, 6).map(function(id){ return '<i style="background:' + colOf(id) + '"></i>'; }).join('') + (extra(d).length ? '<i style="background:#b8c4cc"></i>' : '');
       var cls = 'fc-d' + (dt.getMonth() !== m - 1 ? ' out' : '') + (d === today() ? ' td' : '') + ((gp.o || gp.m) ? ' gap' : '') + (d === sel ? ' sel' : '');
       var lab = md(d) + (L.length ? '、予定' + L.length + '件' : '') + ((gp.o || gp.m) ? '、' + gapText(gp) : '');
       h += '<button type="button" class="' + cls + '" data-fcd="' + d + '" aria-label="' + esc(lab) + '"><span class="n">' + dt.getDate() + '</span><span class="fc-dots">' + dots + '</span>' + ((gp.o || gp.m) ? '<span class="g">' + (gp.o && gp.m ? '送迎' : gp.o ? '送り' : '迎え') + '✕</span>' : '') + (itemsOn(d).length ? '<span class="bg" aria-hidden="true">🎒</span>' : '') + '</button>';
     }
-    h += '</div><div class="fc-leg">' + people().map(function(x){ return '<span><i style="background:' + colOf(x.id) + '"></i>' + esc(x.name) + '</span>'; }).join('') + '<span>🎒 持ち物あり</span><span style="color:#c0392b;font-weight:800">✕ 2人ともできない</span></div>';
+    h += '</div><div class="fc-leg">' + people().map(function(x){ return '<span><i style="background:' + colOf(x.id) + '"></i>' + esc(x.name) + '</span>'; }).join('') + '<span><i style="background:#b8c4cc"></i>区の日程・見学など</span><span>🎒 持ち物あり</span><span style="color:#c0392b;font-weight:800">✕ 2人ともできない</span></div>';
     return h;
   }
   function evRow(e, d){
@@ -174,7 +184,8 @@
     h += '<section class="fc-card">' + monthGrid() + '</section>';
     var L = onDay(sel), gp = gap(sel);
     h += '<section class="fc-card"><h3>' + md(sel) + 'の予定</h3>' + ((gp.o || gp.m) ? '<p class="fc-tag" style="font-size:12.5px;padding:2px 10px">' + gapText(gp) + '</p>' : '')
-      + (L.length ? L.map(function(e){ return evRow(e, sel); }).join('') : '<p class="fc-hint" style="margin:0">予定はありません。</p>')
+      + (L.length ? L.map(function(e){ return evRow(e, sel); }).join('') : (extra(sel).length ? '' : '<p class="fc-hint" style="margin:0">予定はありません。</p>'))
+      + extra(sel).map(function(x){ return '<div class="fc-ev" style="cursor:default"><span class="bar" style="background:#b8c4cc"></span><div><b>' + esc(x.t) + '</b><small>' + esc(x.k) + '(スケジュールの画面の予定です)</small></div></div>'; }).join('')
       + '<button type="button" class="primary fc-btn" data-fc="new">＋ この日に予定を入れる</button></section>';
     /* この先の予定(7日) */
     var up = []; for(var i = 0; i < 7; i++){ var d = add(today(), i); onDay(d).forEach(function(e){ up.push({d:d, e:e}); }); }
