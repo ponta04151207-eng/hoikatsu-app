@@ -2027,7 +2027,7 @@ function syRun(manual){
   syBusy = true;
   var out = syOut(syLocal());
   return syCall('/room/sync', {code: sy.code, items: out}).then(function(a){
-    if(a.st === 404){ sy.code = ''; sy.snap = {}; sySave(); syMsg = 'この部屋は、もうありません。新しく作るか、コードで参加してください。'; ptMsg(syMsg); syRender(); if(PARTNER){ localStorage.removeItem(PT_KEY); location.reload(); } return; }
+    if(a.st === 404){ sy.code = ''; sy.snap = {}; sySave(); syMsg = 'この部屋は、もうありません。新しく作るか、コードで参加してください。'; ptMsg(PREMIUM ? syMsg : 'このコードの部屋が見つかりませんでした。相手から届いたコードを、もう一度確かめてください。', true); syRender(); if(PARTNER){ localStorage.removeItem(PT_KEY); location.reload(); } return; }
     if(a.st !== 200 || !a.j.items) throw new Error('x');
     if(a.j.now) sy.off = a.j.now - Date.now();
     if(!TRIAL && !unlockActive()){ /* このスマホは自分では買っていない: 部屋を作った人の有料プランで使う */
@@ -2048,7 +2048,7 @@ function syRun(manual){
       if(!(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))){ var sel = tabs.querySelector('[aria-selected="true"]'); if(sel) sel.click(); }
     } else if(manual) syMsg = '同期しました。';
     syRender();
-  }).catch(function(e){ if(manual) syMsgSet('通信できませんでした。あとでもう一度、試してください。'); })
+  }).catch(function(e){ if(manual) syMsgSet('通信できませんでした。あとでもう一度、試してください。'); if(!PREMIUM){ sy.code = ''; sy.snap = {}; sySave(); ptMsg('通信できませんでした。あとでもう一度、試してください。', true); } })
     .then(function(){ syBusy = false; });
 }
 function syJoin(code, manual){
