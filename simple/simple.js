@@ -376,7 +376,9 @@
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-famb]'); if(!b) return;
         var nb=document.querySelector('nav [data-go="candidates"]'); if(nb) nb.click();
-    setTimeout(function(){ var x=document.getElementById('hkD5'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },400);
+    function toSync(){ var x=document.getElementById('hkD5'); if(x){ x.open=true; window.scrollTo(0,Math.max(0,window.scrollY+x.getBoundingClientRect().top-10)); } }
+    setTimeout(toSync,400);
+    [900,1500].forEach(function(ms){ setTimeout(function(){ if(window.scrollY<30) toSync(); },ms); });
   });
   /* 下の「スケジュール」(とホームのスケジュールのボタン)を押したら、スケジュールを画面の一番上に出す */
   function schedTop(n){
