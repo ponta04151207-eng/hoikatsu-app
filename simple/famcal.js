@@ -266,7 +266,9 @@
     for(var i = 0; i < 35; i++){ var r = (i * 7) % 5; dummyDays += '<div class="fc-d"><span class="n">' + ((i % 31) + 1) + '</span><span class="fc-dots">' + (r === 1 ? '<i style="background:' + COL[0] + '"></i><i style="background:' + COL[1] + '"></i>' : r === 3 ? '<i style="background:' + COL[2] + '"></i>' : '') + '</span>' + (i === 17 ? '<span class="g">迎え✕</span>' : '') + '</div>'; }
     return '<section class="fc-card"><h3>📆 夫婦・子ども・祖父母の予定を、1つのカレンダーに</h3><ul class="fc-hint" style="padding-left:18px;margin:0;font-size:13.5px;line-height:1.8;color:var(--fg,#1f3340)"><li>夫婦それぞれの予定を色分け</li><li>2人とも送り・迎えができない日を知らせる</li><li>子どもの行事・健診・予防接種・習い事</li><li>前の日に「明日の持ち物」</li><li>毎週・毎月の繰り返し</li><li>熱を出した日と、休んだ人の回数の記録</li><li>夫婦の同期で2人のスマホにそろう(祖父母も参加できます)</li><li>スマホのカレンダーに入れる</li></ul></section>'
       + '<section class="fc-card"><div class="fc-lock"><span class="fc-pin">🔒 有料プラン</span><div class="fc-blur" aria-hidden="true"><div class="fc-grid">' + dummyDays + '</div></div></div>'
-      + '<button type="button" class="primary fc-btn" data-fc="paid">有料プランを見る</button></section>';
+      + '<button type="button" class="primary fc-btn" data-fc="paid">有料プランを見る</button>'
+      + '<p class="fc-hint" style="margin-top:10px">👪 夫婦のどちらかが有料プランなら、もう1人は料金なしで使えます。相手から部屋のコードをもらって、参加してください。</p>'
+      + '<button type="button" class="fc-btn" data-fc="ptjoin">相手のコードで参加する</button></section>';
   }
 
   function render(){
@@ -324,6 +326,7 @@
     if(a === 'ics'){ ics(); return; }
     if(a === 'azuke'){ close(); var az = document.querySelector('#uxHome .rm-azuke:not(.rm-sched):not(.rm-niji):not(.rm-ninsho):not(.rm-fam):not(.rm-after)'); if(az) az.click(); return; }
     if(a === 'sync'){ close(); var tp = document.getElementById('tabPlus'); if(tp) tp.click(); setTimeout(function(){ var d5 = document.getElementById('hkD5'); if(d5){ d5.open = true; d5.scrollIntoView({block:'start'}); } }, 250); return; }
+    if(a === 'ptjoin'){ close(); var tp2 = document.getElementById('tabPlus'); if(tp2) tp2.click(); setTimeout(function(){ var bx = document.getElementById('hkPtBox'); if(bx){ bx.scrollIntoView({block:'center'}); var ip = document.getElementById('hkPtIn'); if(ip) ip.focus(); } }, 250); return; }
     if(a === 'paid'){ close(); var s = [].slice.call(document.querySelectorAll('nav button,nav a')).filter(function(x){ return /設定/.test(x.textContent); })[0]; if(s) s.click(); setTimeout(function(){ var q = document.querySelector('.ux-subnav [data-target="tabPaid"]'); if(q) q.click(); }, 80); }
   });
   view.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-fce],[data-fck]')){ e.preventDefault(); e.target.click(); } });

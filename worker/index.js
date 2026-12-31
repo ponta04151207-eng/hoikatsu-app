@@ -138,8 +138,13 @@ function newRoomCode() {
 const ROOM_RE = /^[A-HJ-NP-Z2-9]{12}$/;
 async function onRoom(req, url, env) {
   if (url.pathname === '/room/new' && req.method === 'POST') {
+    /* 部屋を作れるのは、有料プランの人だけ。相手は、そのコードで参加すれば無料で使える(1人分の料金で夫婦2人) */
+    let body = {}; try { body = await req.json(); } catch (e) {}
+    const tok = String(body.tok || '').toUpperCase().replace(/[\s-]/g, '');
+    const s = await status(env, tok);
+    if (!s || !s.active) return json(env, { error: 'paid' }, 402);
     const code = newRoomCode();
-    await env.SUBS.put('room:' + code, JSON.stringify({}), { expirationTtl: ROOM_TTL });
+    await env.SUBS.put('room:' + code, JSON.stringify({}), { expirationTtl: ROOM_TTL, metadata: { own: tok } });
     return json(env, { code });
   }
   if (url.pathname === '/room/sync' && req.method === 'POST') {
@@ -148,13 +153,17 @@ async function onRoom(req, url, env) {
     let body; try { body = JSON.parse(text); } catch (e) { return json(env, { error: 'bad' }, 400); }
     const code = String(body.code || '').toUpperCase();
     if (!ROOM_RE.test(code)) return json(env, { error: 'code' }, 400);
-    const cur = await env.SUBS.get('room:' + code);
+    const got = await env.SUBS.getWithMetadata('room:' + code);
+    const cur = got.value;
     if (cur === null) return json(env, { error: 'none' }, 404);
+    const meta = got.metadata || {};
     const merged = mergeItems(JSON.parse(cur), body.items || {});
     const out = JSON.stringify(merged);
     if (out.length > ROOM_MAX) return json(env, { error: 'big' }, 413);
-    await env.SUBS.put('room:' + code, out, { expirationTtl: ROOM_TTL });
-    return json(env, { items: merged, now: Date.now() });
+    await env.SUBS.put('room:' + code, out, meta.own ? { expirationTtl: ROOM_TTL, metadata: meta } : { expirationTtl: ROOM_TTL });
+    /* 部屋を作った人の有料プランが続いているか(相手のスマホは、これで有料の機能が開く) */
+    const os = meta.own ? await status(env, meta.own) : null;
+    return json(env, { items: merged, now: Date.now(), paid: !!(os && os.active), until: os && os.active ? os.until : null });
   }
   if (url.pathname === '/room/delete' && req.method === 'POST') {
     let body; try { body = await req.json(); } catch (e) { return json(env, { error: 'bad' }, 400); }

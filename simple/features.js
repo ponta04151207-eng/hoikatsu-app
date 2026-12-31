@@ -28,7 +28,11 @@ function unlockTok(){ var o = lsGet(UL_KEY, null); return (o && typeof o === 'ob
 function unlockUntil(){ var o = lsGet(UL_KEY, null); return (o && typeof o === 'object' && o.until) ? o.until : null; }
 function unlockCanc(){ var o = lsGet(UL_KEY, null); return !!(o && typeof o === 'object' && o.canc); }
 function unlockActive(){ var u = unlockUntil(); if(!u) return false; var t = new Date(); var today = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); return u >= today; }
-var PREMIUM = TRIAL || unlockActive();
+/* 1人分の料金で夫婦2人: 有料の人が作った部屋にコードで参加したスマホは、有料の機能が開く(サーバーが部屋を作った人の有料プランを確かめる) */
+var PT_KEY = 'hoikatsu-improved-partner-v1';
+function partnerActive(){ var p = lsGet(PT_KEY, null), q = lsGet('hoikatsu-improved-sync-v1', null); if(!p || !p.until || !q || !q.code || q.code !== p.code) return false; var t = new Date(); var today = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); return p.until >= today; }
+var PARTNER = !TRIAL && !unlockActive() && partnerActive();
+var PREMIUM = TRIAL || unlockActive() || PARTNER;
 window.HK_TRIAL = (typeof TRIAL !== 'undefined') && TRIAL; window.HK_PREMIUM = PREMIUM; if(window.HK){ try{ HK.renderFind(); HK.rerender(); }catch(e){} }
 
 function lsGet(k, d){ try{ var s = localStorage.getItem(k); return s === null ? d : JSON.parse(s); }catch(e){ return d; } }
@@ -97,9 +101,14 @@ function secHtml(){
   return '<div class="secbox" style="margin:12px 0; padding:10px 12px; background:#eef8f3; border:1.5px solid #bfe3d3; border-radius:14px"><p style="margin:0 0 6px; font-weight:900; color:#1f6f61; font-size:14px">🔒 セキュリティ対策について</p>'
     + '<ul class="hint" style="margin:0; padding-left:1.2em; display:grid; gap:4px"><li><b>カード番号は、このアプリでは入力しません。</b>お支払いは、決済会社Stripeの専用ページで行います。</li><li>カード番号は、運営者にも、このアプリにも届きません。アプリには、カード情報が保存されません。</li><li>購入コードは、人に見せないでください。</li><li>購入ボタンは、このアプリから開きます。メールやメッセージのリンクから、カード番号を入れないでください。</li></ul></div>';
 }
+function ptJoinHtml(){
+  if(!API_URL) return '';
+  return '<div id="hkPtBox" style="border:2px solid var(--accent-soft,#dff4ee); border-radius:16px; padding:10px 12px; margin:10px 0"><b>👪 夫婦の相手が有料プランなら、このスマホは料金なし</b><p class="hint" style="margin:4px 0 6px">相手のスマホの「見学メモ プラス」→「夫婦で同期する」で部屋を作ってもらい、届いた12文字のコードを入れてください。このスマホでも、有料の機能がすべて使えます。</p><input id="hkPtIn" placeholder="12文字のコード" autocomplete="off" autocapitalize="characters" style="width:100%"><button type="button" id="hkPtGo" style="width:100%; margin-top:8px">コードで参加する</button><p class="hint" role="status" id="hkPtM" style="margin:6px 0 0"></p></div>';
+}
+document.addEventListener('click', function(e){ if(e.target && e.target.id === 'hkPtGo'){ var v = document.getElementById('hkPtIn'); ptMsg('確かめています…'); syJoin(v ? v.value : '', true); } });
 function buyHtml(onlyCode){
   if(onlyCode) return '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>';
-  return '<p style="margin:10px 0 4px"><b>' + CR + ' ' + esc(PRICE) + '</b><br><span class="hint">選んだ期間(6ヶ月・毎月)ごとに自動で更新されます。いつでも解約できます。有料の機能がすべて使えます。夫婦の2人で使えます。</span></p>'
+  return '<p style="margin:10px 0 4px"><b>' + CR + ' ' + esc(PRICE) + '</b><br><span class="hint">選んだ期間(6ヶ月・毎月)ごとに自動で更新されます。いつでも解約できます。有料の機能がすべて使えます。1人分の料金で、夫婦2人で使えます(相手は、部屋のコードで参加すると料金なし)。</span></p>'
     + ((PAYLINK_H || PAYLINK_M) ? noSure() : '') + (PAYLINK_H ? '<a class="primary" href="' + esc(PAYLINK_H) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">6ヶ月プラン ¥2,450(1ヶ月分お得)で購入する</a>' : '') + (PAYLINK_M ? '<a class="primary" href="' + esc(PAYLINK_M) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">毎月プラン ¥490で購入する</a>' : '') + ((PAYLINK_H || PAYLINK_M) ? '' : '<p class="hint">購入の受付は、準備中です。</p>')
     + '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>'
     + secHtml()
@@ -837,7 +846,7 @@ plus.className = 'panel'; plus.id = 'hkPlus';
 vSec.parentNode.insertBefore(plus, vSec.nextSibling);
 var CROWN = '<span class="hi" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 11l6 5 6-9 6 9 6-5-3 15H7z" fill="#ffd36b" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4" cy="11" r="2" fill="#ff7b6b"/><circle cx="16" cy="6" r="2" fill="#ff7b6b"/><circle cx="28" cy="11" r="2" fill="#ff7b6b"/></svg></span>';
 if(!PREMIUM){
-  plus.innerHTML = '<h2 class="hasicon">' + CROWN + '見学メモ プラス <span class="badge" style="font-size:12px">有料版</span></h2><p class="hint" style="margin:0">PDF・印刷、夫婦の同期は、有料版の機能です。</p>' + buyHtml();
+  plus.innerHTML = '<h2 class="hasicon">' + CROWN + '見学メモ プラス <span class="badge" style="font-size:12px">有料版</span></h2><p class="hint" style="margin:0">PDF・印刷、夫婦の同期は、有料版の機能です。</p>' + ptJoinHtml() + buyHtml();
 } else {
   plus.innerHTML = '<h2 class="hasicon">' + CROWN + '見学メモ プラス <span class="badge">有料版・お試し中</span></h2>'
   + '<p class="hint" style="margin:0 0 6px">いまは、お試しで全員が使えます。有料になるときは、先にお知らせします。</p>'
@@ -1992,12 +2001,12 @@ function syRender(){
   if(!API_URL){ b.innerHTML = '<p class="hint" style="margin:0">夫婦の自動同期は、準備中です。いまは、下の「1回だけ送る」を使ってください。</p>'; return; }
   var h = '';
   if(!sy.code){
-    h = '<p class="hint" style="margin:0 0 8px">2人のスマホで、見学メモ・質問・希望園・書類・予定のチェック・家族カレンダーが、自動でそろいます。片方の「部屋」を作って、もう片方がコードで参加します。<br><b>保存について</b>: 同期をつけると、これらの内容が運営者のサーバーに、暗号なしで置かれます(部屋のコードを知る人だけが読み書きできます)。写真は同期されません。最後に使ってから180日で消えます。</p>'
+    h = '<p class="hint" style="margin:0 0 8px">2人のスマホで、見学メモ・質問・希望園・書類・予定のチェック・家族カレンダーが、自動でそろいます。有料プランを買った人が「部屋」を作って、相手がコードで参加します。<b>相手のスマホは、料金なしで有料の機能がすべて使えます</b>(1人分の料金で夫婦2人)。<br><b>保存について</b>: 同期をつけると、これらの内容が運営者のサーバーに、暗号なしで置かれます(部屋のコードを知る人だけが読み書きできます)。写真は同期されません。最後に使ってから180日で消えます。</p>'
       + '<button type="button" class="primary" data-sy="new" style="width:100%; margin-bottom:8px">夫婦の同期を始める(部屋を作る)</button>'
       + '<label class="field" for="hkSyIn">相手から、部屋のコードを受け取ったとき</label><input id="hkSyIn" placeholder="12文字のコード" autocomplete="off" autocapitalize="characters" style="width:100%"><button type="button" data-sy="join" style="width:100%; margin-top:8px">この部屋に参加する</button>';
   } else {
     var c = sy.code.replace(/(.{4})/g, '$1 ').trim();
-    h = '<p style="margin:0 0 6px"><b>✅ 同期中</b> <span class="hint">' + (sy.last ? '最後の同期: ' + new Date(sy.last).toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'}) : 'これから同期します') + '</span></p>'
+    h = (PARTNER ? '<p class="hint" style="margin:0 0 6px">👪 このスマホは、相手の有料プランで使っています(料金はかかりません)。</p>' : '') + '<p style="margin:0 0 6px"><b>✅ 同期中</b> <span class="hint">' + (sy.last ? '最後の同期: ' + new Date(sy.last).toLocaleTimeString('ja-JP', {hour: '2-digit', minute: '2-digit'}) : 'これから同期します') + '</span></p>'
       + '<div class="hint" style="margin:0 0 8px">部屋のコード(あいことば。他の人には教えないでください)<br><span style="font-size:18px; font-weight:700; letter-spacing:.08em; user-select:all">' + esc(c) + '</span></div>'
       + '<button type="button" class="primary" data-sy="send" style="width:100%; margin-bottom:8px">LINEなどで相手に送る(タップで参加)</button>'
       + '<button type="button" data-sy="now" style="width:100%; margin-bottom:8px">今すぐ同期する</button>'
@@ -2008,6 +2017,7 @@ function syRender(){
   b.innerHTML = h;
 }
 function syMsgSet(t){ syMsg = t; var m = $('hkSyM'); if(m) m.textContent = t; }
+function ptMsg(t, big){ var m = document.getElementById('hkPtM'); if(m) m.textContent = t; else if(big) alert(t); }
 function syCall(path, body){
   return fetch(API_URL + path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})
     .then(function(r){ return r.json().then(function(j){ return {st: r.status, j: j}; }); });
@@ -2017,9 +2027,17 @@ function syRun(manual){
   syBusy = true;
   var out = syOut(syLocal());
   return syCall('/room/sync', {code: sy.code, items: out}).then(function(a){
-    if(a.st === 404){ sy.code = ''; sy.snap = {}; sySave(); syMsg = 'この部屋は、もうありません。新しく作るか、コードで参加してください。'; syRender(); return; }
+    if(a.st === 404){ sy.code = ''; sy.snap = {}; sySave(); syMsg = 'この部屋は、もうありません。新しく作るか、コードで参加してください。'; ptMsg(syMsg); syRender(); if(PARTNER){ localStorage.removeItem(PT_KEY); location.reload(); } return; }
     if(a.st !== 200 || !a.j.items) throw new Error('x');
     if(a.j.now) sy.off = a.j.now - Date.now();
+    if(!TRIAL && !unlockActive()){ /* このスマホは自分では買っていない: 部屋を作った人の有料プランで使う */
+      if(a.j.paid && a.j.until){ lsSet(PT_KEY, {code: sy.code, until: a.j.until}); if(!PARTNER){ ptMsg('参加しました。有料の機能を開きます…'); location.reload(); return; } }
+      else {
+        localStorage.removeItem(PT_KEY);
+        if(!PARTNER){ sy.code = ''; sy.snap = {}; sySave(); ptMsg('この部屋を作った人の有料プランが確かめられませんでした。相手のスマホで、有料プランが続いているか見てください。', true); return; }
+        syMsg = '部屋を作った人の有料プランが終わったので、このスマホの有料の機能は閉じます。'; syRender(); setTimeout(function(){ location.reload(); }, 3000); return;
+      }
+    }
     var ch = syApply(a.j.items, out);
     var snap = {};
     Object.keys(a.j.items).forEach(function(k){ var it = a.j.items[k]; snap[k] = it.x ? {t: it.t, x: 1} : {t: it.t, h: JSON.stringify(it.d)}; });
@@ -2035,7 +2053,7 @@ function syRun(manual){
 }
 function syJoin(code, manual){
   code = String(code || '').toUpperCase().replace(/[^A-Z2-9]/g, '');
-  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){ syMsgSet('コードは、12文字です。もう一度、確かめてください。'); return; }
+  if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){ syMsgSet('コードは、12文字です。もう一度、確かめてください。'); ptMsg('コードは、12文字です。もう一度、確かめてください。'); return; }
   sy = {code: code, last: 0, off: 0, snap: {}}; sySave(); syMsg = '参加しました。見学メモなどを、まぜています…'; syRender();
   syRun(true).then(function(){ if(sy.code) { syMsg = '参加しました。2人のメモが、そろいました。'; syRender(); } });
 }
@@ -2053,7 +2071,7 @@ function syJoin(code, manual){
     var k = b.getAttribute('data-sy');
     if(k === 'new'){
       syMsgSet('部屋を作っています…');
-      syCall('/room/new', {}).then(function(a){ if(!a.j.code) throw new Error('x'); sy = {code: a.j.code, last: 0, off: 0, snap: {}}; sySave(); syMsg = '部屋ができました。下のボタンで、相手にコードを送ってください。'; syRender(); return syRun(false); })
+      syCall('/room/new', {tok: unlockTok() || ''}).then(function(a){ if(a.st === 402){ syMsgSet(PARTNER ? '部屋は、有料プランを買った人のスマホで作ってください(このスマホは、相手の有料プランで使っています)。' : '部屋を作れるのは、有料プランを買った人のスマホだけです。購入コードを入れてから、もう一度押してください。'); return; } if(!a.j.code) throw new Error('x'); sy = {code: a.j.code, last: 0, off: 0, snap: {}}; sySave(); syMsg = '部屋ができました。下のボタンで、相手にコードを送ってください。'; syRender(); return syRun(false); })
         .catch(function(){ syMsgSet('部屋を作れませんでした。あとでもう一度、試してください。'); });
     }
     else if(k === 'join') syJoin($('hkSyIn').value, true);
@@ -2063,7 +2081,7 @@ function syJoin(code, manual){
       if(navigator.share) navigator.share({title: '保活アプリ 夫婦で同期', text: text, url: url}).catch(function(){});
       else syCopy(text + '\n' + url, function(ok){ syMsgSet(ok ? 'リンクをコピーしました。LINEなどに貼り付けて送ってください。' : 'コピーできませんでした。'); });
     }
-    else if(k === 'stop'){ if(confirm('このスマホの同期をやめますか?(メモは消えません。相手の分も、そのままです)')){ sy = {code: '', last: 0, off: 0, snap: {}}; sySave(); syMsg = '同期をやめました。'; syRender(); } }
+    else if(k === 'stop'){ if(confirm('このスマホの同期をやめますか?(メモは消えません。相手の分も、そのままです)')){ sy = {code: '', last: 0, off: 0, snap: {}}; sySave(); syMsg = '同期をやめました。'; syRender(); if(PARTNER){ localStorage.removeItem(PT_KEY); location.reload(); } } }
     else if(k === 'del'){
       if(confirm('サーバーの記録を消します。2人とも、同期が止まります。(それぞれのスマホの中のメモは、消えません)')){
         syCall('/room/delete', {code: sy.code}).then(function(){ sy = {code: '', last: 0, off: 0, snap: {}}; sySave(); syMsg = 'サーバーの記録を消しました。'; syRender(); }).catch(function(){ syMsgSet('消せませんでした。通信を確かめてください。'); });
@@ -2077,11 +2095,12 @@ function syJoin(code, manual){
   setInterval(function(){ if(!document.hidden) syRun(false); }, 20000);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) syRun(false); });
   if(sy.code) syRun(false);
-  /* 招待リンク */
+})();
+(function(){ /* 招待リンク(無料のスマホでも出す。相手が有料なら料金なしで使える) */
   var m = location.hash.match(/^#room=([A-Za-z2-9]{12})$/);
   if(m && API_URL && !sy.code){
     var bn = document.createElement('div'); bn.className = 'hkb on'; bn.style.flexWrap = 'wrap';
-    bn.innerHTML = '<span class="t">👪 夫婦の同期に招待されました。参加すると、2人の見学メモなどが自動でそろいます(内容は運営者のサーバーに置かれます。写真は同期されません)。</span><button type="button" class="primary" id="hkRoY">参加する</button><button type="button" id="hkRoN">やめる</button>';
+    bn.innerHTML = '<span class="t">👪 夫婦の同期に招待されました。参加すると、2人の見学メモなどが自動でそろいます。'+(PREMIUM ? '' : '相手が有料プランなら、このスマホも料金なしで有料の機能が使えます。')+'(内容は運営者のサーバーに置かれます。写真は同期されません)。</span><button type="button" class="primary" id="hkRoY">参加する</button><button type="button" id="hkRoN">やめる</button>';
     tabs.parentNode.insertBefore(bn, tabs);
     function clr(){ history.replaceState(null, '', location.pathname + location.search); }
     $('hkRoY').addEventListener('click', function(){ clr(); bn.remove(); syJoin(m[1], true); });
