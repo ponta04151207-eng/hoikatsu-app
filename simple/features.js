@@ -710,7 +710,7 @@ function dayItems(d){
 function calPills(it){
   var a = it.slice().sort(function(x, y){ return (x.k === 1 ? 0 : x.k === 5 ? 1 : x.k) - (y.k === 1 ? 0 : y.k === 5 ? 1 : y.k); });
   var lab = function(x){ return x.k === 1 ? '締切' : x.k === 6 ? '空き更新' : x.k === 4 ? x.t.replace(/ の見学$/, '') : x.t; };
-  var n = a.length > 3 ? 2 : 3, h = a.slice(0, n).map(function(x){ return '<b class="cp k' + x.k + (x.done ? ' dn' : '') + '">' + esc(lab(x)) + '</b>'; }).join('');
+  var n = a.length > 2 ? 1 : 2, h = a.slice(0, n).map(function(x){ return '<b class="cp k' + x.k + (x.done ? ' dn' : '') + '">' + esc(lab(x)) + '</b>'; }).join('');
   if(a.length > n) h += '<b class="cp more">+' + (a.length - n) + '</b>';
   return h;
 }
@@ -718,15 +718,15 @@ function calCss(){
   if(document.getElementById('hkCalTxt')) return;
   var c = document.createElement('style'); c.id = 'hkCalTxt';
   c.textContent = '#hkCal .cal7{gap:2px!important;max-width:none!important}'
-    + '#hkCal .cday{min-height:66px!important;padding:3px 1px 2px!important;align-items:stretch!important;justify-content:flex-start!important;gap:1px!important;border-radius:9px!important;border-width:1.5px!important;overflow:hidden;min-width:0}'
+    + '#hkCal .cday{min-height:70px!important;padding:3px 1px 2px!important;align-items:stretch!important;justify-content:flex-start!important;gap:1px!important;border-radius:9px!important;border-width:1.5px!important;overflow:hidden;min-width:0}'
     + '#hkCal .cday .cn{font-size:13px;line-height:1.2;text-align:center}'
     + '#hkCal .cday .dots{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:1px!important;min-height:0!important;white-space:normal!important;font-size:9.5px!important}'
-    + '#hkCal .cp{display:block;font-size:9.5px!important;font-weight:700;line-height:1.3;padding:0 2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;color:#fff;min-width:0}'
+    + '#hkCal .cday .dots .cp{font-size:9.5px!important}#hkCal .cp{font-size:9.5px;font-weight:700;line-height:1.25;padding:1px 2px;border-radius:4px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all;text-align:left;color:#fff;min-width:0}'
     + '#hkCal .cp.k1{background:#d93a2f;text-align:center}#hkCal .cp.k6{background:#128a8a;text-align:center}#hkCal .cp.k2{background:#2a7fc0}#hkCal .cp.k3{background:#2f9a5e}#hkCal .cp.k4{background:#c98a00}#hkCal .cp.k5{background:#7a5cc8}'
     + '#hkCal .cp.dn{opacity:.55;text-decoration:line-through}#hkCal .cp.more{background:none;color:var(--muted,#5a7080);text-align:center;padding:0}'
     + '#hkCal .cday.sel{background:var(--accent-soft,#dff4ee)!important;color:inherit!important;border-color:var(--accent,#0f8a7a)!important;border-width:2.5px!important}#hkCal .cday.sel .cp{outline:none}#hkCal .cday.sel .cp.more{color:var(--accent,#0f8a7a)}'
     + '#hkCal .cday.today .cn{background:var(--accent,#0f8a7a);color:#fff;border-radius:99px;align-self:center;padding:0 6px}'
-    + '#hkCal .cleg .cp{display:inline-block;width:auto;vertical-align:1px;font-size:10.5px!important;padding:0 5px}'
+    + '#hkCal .cleg .cp{display:inline-block!important;width:auto;vertical-align:1px;font-size:10.5px!important;padding:0 5px}'
     + '#hkCal .cdx{display:flex;gap:8px;align-items:flex-start}#hkCal .cdx .cdt{flex:1;min-width:0}#hkCal .cdx .cbar{flex:none;width:5px;align-self:stretch;border-radius:4px}'
     + '#hkCal .cdel{flex:none;min-height:34px;padding:0 10px;font-size:12.5px;border-radius:10px}';
   document.head.appendChild(c);
