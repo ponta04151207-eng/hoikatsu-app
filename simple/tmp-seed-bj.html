@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>病児保育のお試し</title><script>
+/* お試し用(本番には入れない)。このページのある場所だけで、有料/無料の見え方を切りかえる */
+var m=location.search.match(/mode=(\w+)/), mode=m?m[1]:'paid', n=location.search.match(/now=([0-9T:-]+|real)/), now=n?n[1]:'2027-01-06T21:00';
+if(mode==='paid') localStorage.setItem('hoikatsu-improved-unlock-v1', JSON.stringify({until:'2027-12-31'})); else localStorage.removeItem('hoikatsu-improved-unlock-v1');
+localStorage.removeItem('hoikatsu-simple-byoji-v1');
+location.replace('hoikatsu.html?byoji=1' + (now==='real'?'':'&bjnow='+now) + (mode==='paid'?'':'&paytest=1'));
+</script>
