@@ -715,11 +715,11 @@ function dayItems(d){
   HK.getVisits().forEach(function(v){ if(!v.ex && v.date === d) a.push({k: 4, t: v.name + ' の見学', n: v.area || ''}); });
   return a;
 }
-/* 日付のマスに、予定の文を1行ずつ出す(3つまで。多い日は2つと「他2件」) */
+/* 日付のマスに、予定の文を1行ずつ上から出す(4つまで。5つ以上の日は3つと「他2件」) */
 function calPills(it){
   var a = it.slice().sort(function(x, y){ return (x.k === 1 ? 0 : x.k === 5 ? 1 : x.k) - (y.k === 1 ? 0 : y.k === 5 ? 1 : y.k); });
   var lab = function(x){ return x.k === 1 ? '締切' : x.k === 6 ? '空き更新' : x.k === 4 ? x.t.replace(/ の見学$/, '') : x.t; };
-  var n = a.length > 3 ? 2 : 3, h = a.slice(0, n).map(function(x){ return '<b class="cp k' + x.k + (x.done ? ' dn' : '') + '">' + esc(lab(x)) + '</b>'; }).join('');
+  var n = a.length > 4 ? 3 : 4, h = a.slice(0, n).map(function(x){ return '<b class="cp k' + x.k + (x.done ? ' dn' : '') + '">' + esc(lab(x)) + '</b>'; }).join('');
   if(a.length > n) h += '<b class="cp more">他' + (a.length - n) + '件</b>';
   return h;
 }

@@ -159,7 +159,7 @@
       var L = onDay(d), gp = gap(d), ids = {};
       L.forEach(function(e){ ids[e.who] = 1; });
       var pl = L.map(function(e){ return '<b class="fc-p" style="background:' + colOf(e.who) + '">' + esc(e.title || '予定') + '</b>'; }).concat(extra(d).map(function(x){ return '<b class="fc-p gr">' + esc(x.t) + '</b>'; }));
-      var pn = pl.length > 3 ? 2 : 3, dots = pl.slice(0, pn).join('') + (pl.length > pn ? '<b class="fc-p more">他' + (pl.length - pn) + '件</b>' : '');
+      var pn = pl.length > 4 ? 3 : 4, dots = pl.slice(0, pn).join('') + (pl.length > pn ? '<b class="fc-p more">他' + (pl.length - pn) + '件</b>' : '');
       var cls = 'fc-d' + (dt.getMonth() !== m - 1 ? ' out' : '') + (d === today() ? ' td' : '') + ((gp.o || gp.m) ? ' gap' : '') + (d === sel ? ' sel' : '');
       var lab = md(d) + (L.length ? '、予定' + L.length + '件' : '') + ((gp.o || gp.m) ? '、' + gapText(gp) : '');
       h += '<button type="button" class="' + cls + '" data-fcd="' + d + '" aria-label="' + esc(lab) + '"><span class="n">' + dt.getDate() + '</span><span class="fc-dots">' + dots + '</span>' + ((gp.o || gp.m) ? '<span class="g">' + (gp.o && gp.m ? '送迎' : gp.o ? '送り' : '迎え') + '✕</span>' : '') + (itemsOn(d).length ? '<span class="bg" aria-hidden="true">🎒</span>' : '') + '</button>';
