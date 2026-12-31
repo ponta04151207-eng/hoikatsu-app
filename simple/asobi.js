@@ -229,7 +229,7 @@
     if(org) h += '<span class="dist">📏 ' + (x.d === null ? '位置を調べられませんでした' : esc(dFmt(x.d))) + '</span>';
     if(x.k === 'j'){
       h += '<span class="sub">🚉 ' + esc(r[4]) + '</span>';
-      h += '<span class="ab-tag">🏠 児童館</span><span class="ab-tag">0歳〜18歳</span><span class="ab-tag">無料</span>';
+      h += '<span class="ab-tag">🏠 児童館</span><span class="ab-tag">' + (r[7] === 'o' ? '未就学児' : '0歳〜18歳') + '</span><span class="ab-tag">無料</span>';
       h += x.op.o ? '<span class="ab-open y">✅ ' + dl + 'は開館の目安 ・ 9:30〜18:00</span>' : '<span class="ab-open n">💤 ' + dl + 'は休館の目安(' + esc(x.op.w) + ')</span>';
       h += '<span class="ab-baby">👶 ' + esc(r[5]) + '</span>';
     } else {
