@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>wtest</title><pre id="o">...</pre><script>
+var A='https://hoikatsu-api.ponta04151207.workers.dev',o=document.getElementById('o'),t='';
+function p(path,b){return fetch(A+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.text().then(function(x){return path+' '+r.status+' '+x;});}).catch(function(e){return path+' ERR '+e;});}
+p('/room/new',{}).then(function(a){t+=a+'\n';o.textContent=t;return p('/room/new',{tok:'AAAAAAAAAAAAAAAAAAAA'});}).then(function(a){t+=a+'\n';o.textContent=t;return p('/room/sync',{code:'AAAABBBBCCCC',items:{}});}).then(function(a){t+=a+'\nDONE';o.textContent=t;});
+</script>
