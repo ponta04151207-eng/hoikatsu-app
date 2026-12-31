@@ -378,6 +378,18 @@
         var nb=document.querySelector('nav [data-go="candidates"]'); if(nb) nb.click();
     setTimeout(function(){ var x=document.getElementById('hkD5'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },400);
   });
+  /* 下の「スケジュール」(とホームのスケジュールのボタン)を押したら、スケジュールを画面の一番上に出す */
+  function schedTop(n){
+    var v=document.getElementById('viewSched'), pn=v&&v.querySelector('.panel'), fb=document.getElementById('spFamB');
+    var t=pn; if(fb&&v&&v.contains(fb)&&pn&&(fb.compareDocumentPosition(pn)&Node.DOCUMENT_POSITION_FOLLOWING)) t=fb;
+    if(!t||!t.offsetParent){ if(n<6) setTimeout(function(){ schedTop(n+1); },150); return; }
+    window.scrollTo(0,Math.max(0,window.scrollY+t.getBoundingClientRect().top-10));
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('nav button,nav a,#uxHome .rm-sched'); if(!b) return;
+    if(!b.classList.contains('rm-sched')&&!/スケジュール/.test(b.textContent)) return;
+    setTimeout(function(){ famBanner(); schedTop(0); },250);
+  });
   /* ===== 画面を指さす案内(はじめての人) ===== */
   var HT_KEY='hoikatsu-improved-hints-v1';
   function navBtns(){ return [].slice.call(document.querySelectorAll('nav button,nav a')); }
