@@ -389,6 +389,8 @@
     var b=e.target.closest&&e.target.closest('nav button,nav a,#uxHome .rm-sched'); if(!b) return;
     if(!b.classList.contains('rm-sched')&&!/スケジュール/.test(b.textContent)) return;
     setTimeout(function(){ famBanner(); schedTop(0); },250);
+    /* 画面の描き直しで一番上に戻ったときだけ、もう一度合わせる(自分で動かしたときは、そのまま) */
+    [700,1300].forEach(function(ms){ setTimeout(function(){ if(window.scrollY<30) schedTop(6); },ms); });
   });
   /* ===== 画面を指さす案内(はじめての人) ===== */
   var HT_KEY='hoikatsu-improved-hints-v1';
