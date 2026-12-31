@@ -361,14 +361,21 @@
 
   /* スケジュールの画面: 夫婦の共有カレンダーとして使えることを、カレンダーの上で目立たせる */
   function famBanner(){
-    var cal=document.getElementById('hkCal'); if(!cal||document.getElementById('spFamB')) return;
-    var d=document.createElement('div'); d.id='spFamB'; d.className='sp-famb';
-    d.innerHTML='<span class="sp-famb-i" aria-hidden="true">👫</span><b>夫婦の共有カレンダーとして使えます</b><p>夫婦の同期をすると、このカレンダーの予定と家族カレンダーが、2人のスマホにそろいます。1人が有料プランなら、相手は招待のコードで、料金なしで使えます。</p><div class="sp-famb-b"><button type="button" class="primary" data-famb="fam">📆 家族カレンダーを開く</button><button type="button" data-famb="sync">夫婦で同期する</button></div>';
-    cal.before(d);
+    var cal=document.getElementById('hkCal'), v=document.getElementById('viewSched'), at=cal, paid=!!cal;
+    if(!at&&v) at=[].filter.call(v.querySelectorAll('.panel'),function(x){ return /この機能は、有料版です/.test(x.textContent)&&/スケジュール/.test(x.textContent); })[0];
+    var d=document.getElementById('spFamB');
+    if(!at){ return; }
+    if(d&&d.nextElementSibling===at&&d.dataset.paid===String(paid)) return;
+    if(!d){ d=document.createElement('div'); d.id='spFamB'; d.className='sp-famb'; }
+    d.dataset.paid=String(paid);
+    d.innerHTML='<span class="sp-famb-i" aria-hidden="true">👫</span><b>夫婦の共有カレンダーとして使えます</b>'
+      +(paid?'<p>夫婦の同期をすると、このカレンダーの予定と家族カレンダーが、2人のスマホにそろいます。1人が有料プランなら、相手は招待のコードで、料金なしで使えます。</p><div class="sp-famb-b"><button type="button" class="primary" data-famb="fam">📆 家族カレンダーを開く</button><button type="button" data-famb="sync">夫婦で同期する</button></div>'
+        :'<p>締切・見学・自分の予定を、夫婦2人のスマホで同じように見られます。👑 有料プランは1人分の料金で、相手は招待のコードで料金なしで使えます。</p>');
+    at.before(d);
   }
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-famb]'); if(!b) return;
-    if(b.getAttribute('data-famb')==='fam'){ var f=document.querySelector('#fcSched button'); if(f) f.click(); return; }
+    if(b.getAttribute('data-famb')==='fam'){ if(window.HKFAM&&HKFAM.open) HKFAM.open(); else { var f=document.querySelector('#fcSched button'); if(f) f.click(); } return; }
     var nb=document.querySelector('nav [data-go="candidates"]'); if(nb) nb.click();
     setTimeout(function(){ var x=document.getElementById('hkD5'); if(x){ x.open=true; x.scrollIntoView({block:'start'}); } },400);
   });
