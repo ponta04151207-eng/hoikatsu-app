@@ -2019,7 +2019,8 @@ function syRender(){
 function syMsgSet(t){ syMsg = t; var m = $('hkSyM'); if(m) m.textContent = t; }
 function ptMsg(t, big){ var m = document.getElementById('hkPtM'); if(m) m.textContent = t; else if(big) alert(t); }
 function syCall(path, body){
-  return fetch(API_URL + path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})
+  var ac = window.AbortController ? new AbortController() : null; if(ac) setTimeout(function(){ ac.abort(); }, 20000); /* 20秒で返事がなければ、あきらめる */
+  return fetch(API_URL + path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), signal: ac ? ac.signal : undefined})
     .then(function(r){ return r.json().then(function(j){ return {st: r.status, j: j}; }); });
 }
 function syRun(manual){
