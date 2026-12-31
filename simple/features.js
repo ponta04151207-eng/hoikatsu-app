@@ -2025,8 +2025,9 @@ function syCall(path, body){
 }
 function syRun(manual){
   if(!API_URL || !sy.code || syBusy) return Promise.resolve();
+  var out;
+  try{ out = PREMIUM ? syOut(syLocal()) : {}; }catch(e){ out = {}; } /* 無料のスマホ(参加の確認だけ)は、まだ何も送らない */
   syBusy = true;
-  var out = syOut(syLocal());
   return syCall('/room/sync', {code: sy.code, items: out}).then(function(a){
     if(a.st === 404){ sy.code = ''; sy.snap = {}; sySave(); syMsg = 'この部屋は、もうありません。新しく作るか、コードで参加してください。'; ptMsg(PREMIUM ? syMsg : 'このコードの部屋が見つかりませんでした。相手から届いたコードを、もう一度確かめてください。', true); syRender(); if(PARTNER){ localStorage.removeItem(PT_KEY); location.reload(); } return; }
     if(a.st !== 200 || !a.j.items) throw new Error('x');
