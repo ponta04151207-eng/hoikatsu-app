@@ -283,7 +283,10 @@
     if(t.hasAttribute('data-fct')){ tab = t.getAttribute('data-fct'); render(); return; }
     if(t.hasAttribute('data-fce')){ var ev = st.ev[t.getAttribute('data-fce')]; if(ev){ sheet = {kind:'ev', isNew:false, e:JSON.parse(JSON.stringify(ev)), on:t.getAttribute('data-fcon')}; render(); view.scrollTop = 0; } return; }
     if(t.hasAttribute('data-fck')){ var r0 = st.sick[t.getAttribute('data-fck')]; if(r0){ sheet = {kind:'sick', isNew:false, r:JSON.parse(JSON.stringify(r0))}; render(); view.scrollTop = 0; } return; }
-    if(t.hasAttribute('data-fcw')){ readEv(); var w = t.getAttribute('data-fcw'); sheet.e.who = w; var k = who(w).k; if(!CATS[k].some(function(c){ return c[0] === sheet.e.cat; })) sheet.e.cat = catDefault(k); render(); return; }
+    if(t.hasAttribute('data-fcw')){ readEv(); var w = t.getAttribute('data-fcw'); sheet.e.who = w; var k = who(w).k; if(!CATS[k].some(function(c){ return c[0] === sheet.e.cat; })) sheet.e.cat = catDefault(k);
+      if(sheet.isNew && k === 'par' && !(sheet.e.no && (sheet.e.no.o || sheet.e.no.m))) sheet.e.no = sheet.e.cat === 'trip' ? {o:true, m:true} : sheet.e.cat === 'work' ? {o:false, m:true} : {o:false, m:false};
+      if(sheet.isNew && k === 'help' && sheet.e.cat === 'care' && !(sheet.e.can && (sheet.e.can.o || sheet.e.can.m))) sheet.e.can = {o:true, m:true};
+      render(); return; }
     if(t.hasAttribute('data-fcc')){ readEv(); var cat = t.getAttribute('data-fcc'); sheet.e.cat = cat;
       if(who(sheet.e.who).k === 'par' && sheet.isNew){ sheet.e.no = cat === 'trip' ? {o:true, m:true} : cat === 'work' ? {o:false, m:true} : {o:false, m:false}; }
       if(who(sheet.e.who).k === 'help' && sheet.isNew && cat === 'care'){ sheet.e.can = {o:true, m:true}; }
