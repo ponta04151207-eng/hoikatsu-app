@@ -205,18 +205,29 @@
     lineRender();
   }
 
+  /* はじめての案内の2枚目: 園どうしを比べた見本(架空の園と数字) */
+  function cmpSample(){
+    var G=['ひまわり','さくら','あおば'];
+    var R=[['総合評価',['<span class="gb a">A</span>','<span class="gb b">B</span>','<span class="gb c">C</span>']],
+           ['全希望の倍率',['1.8倍','3.2倍','2.4倍']],
+           ['先生の雰囲気',['<i class="g">○</i>','<i class="g">○</i>','<i class="w">△</i>']],
+           ['延長保育',['<i class="g">○</i>','<i class="b">✕</i>','<i class="g">○</i>']]];
+    return '<div class="sp-isamp" aria-label="比べた画面の見本"><span class="sp-isamp-tag">見本</span><table><thead><tr><th></th>'+G.map(function(n){ return '<th>'+n+'<small>保育園</small></th>'; }).join('')+'</tr></thead><tbody>'
+      +R.map(function(r){ return '<tr><th scope="row">'+r[0]+'</th>'+r[1].map(function(c){ return '<td>'+c+'</td>'; }).join('')+'</tr>'; }).join('')
+      +'</tbody></table><small class="sp-isamp-n">架空の園と数字です。候補・比較で、このように並べて見られます。</small></div>';
+  }
   /* はじめての人への案内(5画面) */
   var IN_KEY='hoikatsu-improved-intro-v1';
   function intro(force){
     if(!force){ if(g(IN_KEY,null)) return; var vis=(window.HK&&HK.getVisits)?HK.getVisits():[]; if(vis.length||g(SC_KEY,null)){ p(IN_KEY,1); return; } }
     if(document.getElementById('spIntro')) return;
     var S=[['🧮','まずは、点数を確認','家庭の状況を選ぶだけで、区の点数表で、予想点数を計算します。約2〜3分です。'],
-           ['🔍','通える園を探して、比べる','名前や住所で園を探して、前年の倍率や空きを見られます。見学メモで、園どうしを比べられます。'],
+           ['🔍','通える園を探して、比べる','名前や住所で園を探して、前年の倍率や空きを見られます。見学メモで、園どうしを比べられます。',cmpSample()],
            ['🍼','急なときの、預け先も','「預け先を探す」で、病児・病後児保育、一時預かり、認可外の施設を、無料で探せます。近い順にも並べられます。'],
            ['🏠','認可に入れなかったときも','「認証保育所を探す」で、東京都の認証保育所を、家から近い順に探せます。区の補助で、保育料の多くが戻ります。'],
            ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。']];
     var i=0, o=document.createElement('div'); o.id='spIntro'; o.className='sp-intro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
-    function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p><div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
+    function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p>'+(s[3]||'')+'<div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
     o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); if(window.HKBACK) (function(n){ HKBACK.layer(function(){ return o.isConnected&&i>=n; },function(){ i=n-1; draw(); }); })(i); return; } o.remove(); p(IN_KEY,1); setTimeout(function(){ tour(); },250); });
     draw(); document.body.appendChild(o);
   }
