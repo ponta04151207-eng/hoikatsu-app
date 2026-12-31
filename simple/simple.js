@@ -216,7 +216,16 @@
       +R.map(function(r){ return '<tr><th scope="row">'+r[0]+'</th>'+r[1].map(function(c){ return '<td>'+c+'</td>'; }).join('')+'</tr>'; }).join('')
       +'</tbody></table><small class="sp-isamp-n">架空の園と数字です。候補・比較で、このように並べて見られます。</small></div>';
   }
-  /* はじめての人への案内(5画面) */
+  /* はじめての案内の6枚目: スケジュールのカレンダーの見本(架空の予定) */
+  function calSample(){
+    var W=['月','火','水','木','金','土','日'];
+    var D=[[18,[[3,'書類']]],[19,[[4,'見学']]],[20,[]],[21,[[5,'歯医者']]],[22,[[1,'締切'],[3,'依頼'],['m','他2件']]],[23,[[4,'見学']]],[24,[]]];
+    return '<div class="sp-isamp sp-ical" aria-label="スケジュールの見本"><span class="sp-isamp-tag">見本</span><div class="sp-icw">'+W.map(function(w){ return '<i>'+w+'</i>'; }).join('')+'</div><div class="sp-icw">'
+      +D.map(function(d){ return '<div class="sp-icd"><u>'+d[0]+'</u>'+d[1].map(function(x){ return '<b class="'+(x[0]==='m'?'more':'k'+x[0])+'">'+x[1]+'</b>'; }).join('')+'</div>'; }).join('')+'</div>'
+      +'<div class="sp-icl"><span class="k1">締切</span><span class="k4">見学</span><span class="k3">やること</span><span class="k5">自分の予定</span></div>'
+      +'<small class="sp-isamp-n">架空の予定です。👑 有料プランで使えます。家族カレンダーは、1人分の料金で夫婦2人で使えます。</small></div>';
+  }
+  /* はじめての人への案内(6画面) */
   var IN_KEY='hoikatsu-improved-intro-v1';
   function intro(force){
     if(!force){ if(g(IN_KEY,null)) return; var vis=(window.HK&&HK.getVisits)?HK.getVisits():[]; if(vis.length||g(SC_KEY,null)){ p(IN_KEY,1); return; } }
@@ -225,7 +234,8 @@
            ['🔍','通える園を探して、比べる','名前や住所で園を探して、前年の倍率や空きを見られます。見学メモで、園どうしを比べられます。',cmpSample()],
            ['🍼','急なときの、預け先も','「預け先を探す」で、病児・病後児保育、一時預かり、認可外の施設を、無料で探せます。近い順にも並べられます。'],
            ['🏠','認可に入れなかったときも','「認証保育所を探す」で、東京都の認証保育所を、家から近い順に探せます。区の補助で、保育料の多くが戻ります。'],
-           ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。']];
+           ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。'],
+           ['📅','締切と予定を、カレンダーで','「スケジュール」で、区の締切までの日数と、やることがわかります。日付を押すと、見学などの自分の予定も入れられます。家族カレンダーで、夫婦で同じ予定を見られます。',calSample()]];
     var i=0, o=document.createElement('div'); o.id='spIntro'; o.className='sp-intro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
     function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p>'+(s[3]||'')+'<div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
     o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); if(window.HKBACK) (function(n){ HKBACK.layer(function(){ return o.isConnected&&i>=n; },function(){ i=n-1; draw(); }); })(i); return; } o.remove(); p(IN_KEY,1); setTimeout(function(){ tour(); },250); });
@@ -360,6 +370,7 @@
       {q:'#uxHome .ux-roadmap',t:'進める順番',d:'点数 → 園を探す → 見学して比べる → 希望順 → 書類、の順に進めます。どこからでも押せます。'},
       {q:'#uxHome .rm-azuke:not(.rm-sched):not(.rm-niji):not(.rm-ninsho)',t:'🍼 預け先を探す',d:'子どもが病気のときの病児保育や、用事があるときの一時預かりを、ここから探せます。無料です。'},
       {q:'#nsRm',t:'🏠 認証保育所を探す',d:'認可に入れなかったときの預け先として、東京都の認証保育所を、家から近い順に探せます。園の名前や場所は無料、保育料の目安は有料です。'},
+      {q:'#uxHome .rm-sched',t:'📅 スケジュール',d:'区の締切までの日数と、やることがわかります。日付を押すと自分の予定も入れられて、家族カレンダーで夫婦で共有できます。有料です。'},
       {q:'nav',t:'下のメニュー',d:'いつでも、ここから行きたい画面に移れます。「設定」には、通知と使い方があります。'}
     ];
     var i=0, w=document.createElement('div'); w.id='spTour'; w.className='sp-tour';
