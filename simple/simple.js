@@ -216,7 +216,16 @@
       +R.map(function(r){ return '<tr><th scope="row">'+r[0]+'</th>'+r[1].map(function(c){ return '<td>'+c+'</td>'; }).join('')+'</tr>'; }).join('')
       +'</tbody></table><small class="sp-isamp-n">架空の園と数字です。候補・比較で、このように並べて見られます。</small></div>';
   }
-  /* はじめての人への案内(5画面) */
+  /* はじめての案内の6枚目: スケジュールのカレンダーの見本(架空の予定) */
+  function calSample(){
+    var W=['月','火','水','木','金','土','日'];
+    var D=[[18,[[3,'書類']]],[19,[[4,'見学']]],[20,[]],[21,[[5,'歯医者']]],[22,[[1,'締切'],[3,'依頼'],['m','他2件']]],[23,[[4,'見学']]],[24,[]]];
+    return '<div class="sp-isamp sp-ical" aria-label="スケジュールの見本"><span class="sp-isamp-tag">見本</span><div class="sp-icw">'+W.map(function(w){ return '<i>'+w+'</i>'; }).join('')+'</div><div class="sp-icw">'
+      +D.map(function(d){ return '<div class="sp-icd"><u>'+d[0]+'</u>'+d[1].map(function(x){ return '<b class="'+(x[0]==='m'?'more':'k'+x[0])+'">'+x[1]+'</b>'; }).join('')+'</div>'; }).join('')+'</div>'
+      +'<div class="sp-icl"><span class="k1">締切</span><span class="k4">見学</span><span class="k3">やること</span><span class="k5">自分の予定</span></div>'
+      +'<small class="sp-isamp-n">架空の予定です。👑 有料プランで使えます。家族カレンダーは、1人分の料金で夫婦2人で使えます。</small></div>';
+  }
+  /* はじめての人への案内(6画面) */
   var IN_KEY='hoikatsu-improved-intro-v1';
   function intro(force){
     if(!force){ if(g(IN_KEY,null)) return; var vis=(window.HK&&HK.getVisits)?HK.getVisits():[]; if(vis.length||g(SC_KEY,null)){ p(IN_KEY,1); return; } }
@@ -225,7 +234,8 @@
            ['🔍','通える園を探して、比べる','名前や住所で園を探して、前年の倍率や空きを見られます。見学メモで、園どうしを比べられます。',cmpSample()],
            ['🍼','急なときの、預け先も','「預け先を探す」で、病児・病後児保育、一時預かり、認可外の施設を、無料で探せます。近い順にも並べられます。'],
            ['🏠','認可に入れなかったときも','「認証保育所を探す」で、東京都の認証保育所を、家から近い順に探せます。区の補助で、保育料の多くが戻ります。'],
-           ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。']];
+           ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。'],
+           ['📅','締切と予定を、カレンダーで','「スケジュール」で、区の締切までの日数と、やることがわかります。日付を押すと、見学などの自分の予定も入れられます。家族カレンダーで、夫婦で同じ予定を見られます。',calSample()]];
     var i=0, o=document.createElement('div'); o.id='spIntro'; o.className='sp-intro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
     function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p>'+(s[3]||'')+'<div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
     o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); if(window.HKBACK) (function(n){ HKBACK.layer(function(){ return o.isConnected&&i>=n; },function(){ i=n-1; draw(); }); })(i); return; } o.remove(); p(IN_KEY,1); setTimeout(function(){ tour(); },250); });
@@ -349,6 +359,41 @@
     else { document.getElementById('back2').click(); document.getElementById('back1').click(); window.scrollTo(0,0); }
   });
 
+  /* スケジュールの画面: 夫婦の共有カレンダーとして使えることを、カレンダーの上で目立たせる */
+  function famBanner(){
+    var cal=document.getElementById('hkCal'), v=document.getElementById('viewSched'), paid=!!cal, at=cal&&(document.getElementById('fcSched')||cal);
+    if(!at&&v) at=[].filter.call(v.querySelectorAll('.panel'),function(x){ return /この機能は、有料版です/.test(x.textContent)&&/スケジュール/.test(x.textContent); })[0];
+    var d=document.getElementById('spFamB');
+    if(!at){ return; }
+    if(d&&d.nextElementSibling===at&&d.dataset.paid===String(paid)) return;
+    if(!d){ d=document.createElement('div'); d.id='spFamB'; d.className='sp-famb'; }
+    d.dataset.paid=String(paid);
+    d.innerHTML='<span class="sp-famb-i" aria-hidden="true">👫</span><b>夫婦の共有カレンダーとして使えます</b>'
+      +(paid?'<p>夫婦の同期をすると、このカレンダーの予定と家族カレンダーが、2人のスマホにそろいます。1人が有料プランなら、相手は招待のコードで、料金なしで使えます。</p><div class="sp-famb-b"><button type="button" class="primary" data-famb="sync">👫 夫婦で同期する(相手を招待)</button></div>'
+        :'<p>締切・見学・自分の予定を、夫婦2人のスマホで同じように見られます。👑 有料プランは1人分の料金で、相手は招待のコードで料金なしで使えます。</p>');
+    at.before(d);
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-famb]'); if(!b) return;
+        var nb=document.querySelector('nav [data-go="candidates"]'); if(nb) nb.click();
+    function toSync(){ var x=document.getElementById('hkD5'); if(x){ x.open=true; window.scrollTo(0,Math.max(0,window.scrollY+x.getBoundingClientRect().top-10)); } }
+    setTimeout(toSync,400);
+    [900,1500].forEach(function(ms){ setTimeout(function(){ if(window.scrollY<30) toSync(); },ms); });
+  });
+  /* 下の「スケジュール」(とホームのスケジュールのボタン)を押したら、スケジュールを画面の一番上に出す */
+  function schedTop(n){
+    var v=document.getElementById('viewSched'), pn=v&&v.querySelector('.panel'), fb=document.getElementById('spFamB');
+    var t=pn; if(fb&&v&&v.contains(fb)&&pn&&(fb.compareDocumentPosition(pn)&Node.DOCUMENT_POSITION_FOLLOWING)) t=fb;
+    if(!t||!t.offsetParent){ if(n<6) setTimeout(function(){ schedTop(n+1); },150); return; }
+    window.scrollTo(0,Math.max(0,window.scrollY+t.getBoundingClientRect().top-10));
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('nav button,nav a,#uxHome .rm-sched'); if(!b) return;
+    if(!b.classList.contains('rm-sched')&&!/スケジュール/.test(b.textContent)) return;
+    setTimeout(function(){ famBanner(); schedTop(0); },250);
+    /* 画面の描き直しで一番上に戻ったときだけ、もう一度合わせる(自分で動かしたときは、そのまま) */
+    [700,1300].forEach(function(ms){ setTimeout(function(){ famBanner(); if(window.scrollY<30) schedTop(6); },ms); });
+  });
   /* ===== 画面を指さす案内(はじめての人) ===== */
   var HT_KEY='hoikatsu-improved-hints-v1';
   function navBtns(){ return [].slice.call(document.querySelectorAll('nav button,nav a')); }
@@ -360,6 +405,7 @@
       {q:'#uxHome .ux-roadmap',t:'進める順番',d:'点数 → 園を探す → 見学して比べる → 希望順 → 書類、の順に進めます。どこからでも押せます。'},
       {q:'#uxHome .rm-azuke:not(.rm-sched):not(.rm-niji):not(.rm-ninsho)',t:'🍼 預け先を探す',d:'子どもが病気のときの病児保育や、用事があるときの一時預かりを、ここから探せます。無料です。'},
       {q:'#nsRm',t:'🏠 認証保育所を探す',d:'認可に入れなかったときの預け先として、東京都の認証保育所を、家から近い順に探せます。園の名前や場所は無料、保育料の目安は有料です。'},
+      {q:'#uxHome .rm-sched',t:'📅 スケジュール',d:'区の締切までの日数と、やることがわかります。日付を押すと自分の予定も入れられます。夫婦の共有カレンダーとしても使えて、1人分の料金で2人で使えます。有料です。'},
       {q:'nav',t:'下のメニュー',d:'いつでも、ここから行きたい画面に移れます。「設定」には、通知と使い方があります。'}
     ];
     var i=0, w=document.createElement('div'); w.id='spTour'; w.className='sp-tour';
@@ -392,7 +438,7 @@
     [/園を探す/,'🔍 園を探す','上の欄に園の名前を入れると、すぐ探せます。カードの「くわしく」で、空き・点数・見学予約が開きます。'],
     [/候補/,'💗 候補・比較','気になる園を入れると、見学メモを書いて、園どうしを比べられます。1園までは無料です。'],
     [/申込み準備/,'✅ 申込み準備','家庭の状況を選ぶと、予想の点数が出ます。入れた内容は残るので、途中でやめても続きからできます。'],
-    [/スケジュール/,'📅 スケジュール','締切までの日数と、やることがわかります。日付を押すと、自分の予定も入れられます。'],
+    [/スケジュール/,'📅 スケジュール','締切までの日数と、やることがわかります。日付を押すと、自分の予定も入れられます。','<div class="sp-hfam"><b>👫 夫婦の共有カレンダーとして使えます</b><small>1人が有料プランなら、相手は招待のコードで、料金なしで同じ予定を見られます。</small></div>'],
     [/設定/,'⚙️ 設定','メールの通知、通園の時間、バックアップは、ここにあります。使い方も、もう一度見られます。']
   ];
   function hint(label){
@@ -402,7 +448,7 @@
       if(h['t'+k]) return; h['t'+k]=1; p(HT_KEY,h);
       var old=document.getElementById('spHint'); if(old) old.remove();
       var d=document.createElement('div'); d.id='spHint'; d.className='sp-hint'; d.setAttribute('role','status');
-      d.innerHTML='<b>'+HINTS[k][1]+'</b><p>'+HINTS[k][2]+'</p><button type="button" class="primary">わかった</button>';
+      d.innerHTML='<b>'+HINTS[k][1]+'</b><p>'+HINTS[k][2]+'</p>'+(HINTS[k][3]||'')+'<button type="button" class="primary">わかった</button>';
       d.querySelector('button').addEventListener('click',function(){ d.remove(); });
       document.body.appendChild(d); return; } }
   }
@@ -416,7 +462,7 @@
     if(g(IN_KEY,null)||vis.length||g(SC_KEY,null)){ var o={_tour:1}; HINTS.forEach(function(_,k){ o['t'+k]=1; }); p(HT_KEY,o); } })();
 
   var busy=false;
-  function run(){ if(busy) return; busy=true; try{ noOld(); today(); score(); paidOwned(); settings(); polish(); better(); }catch(e){} busy=false; }
+  function run(){ if(busy) return; busy=true; try{ famBanner(); }catch(e){} try{ noOld(); today(); score(); paidOwned(); settings(); polish(); better(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true});
   run(); setTimeout(function(){ run(); if(window.HK&&HK.renderFind) HK.renderFind(); lineSync(); mailCheck(); intro(false); },700);
 })();
