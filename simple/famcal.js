@@ -190,8 +190,8 @@
     var m0 = today().slice(0, 7) + '-01', d3 = ymd(new Date(pd(m0).getFullYear(), pd(m0).getMonth() - 2, 1));
     var c1 = cnt(m0), c3 = cnt(d3);
     var h = '<section class="fc-card"><h3>🤒 子どもが熱を出した日の記録</h3><p class="fc-hint" style="margin:0 0 6px">誰が休んだか(誰が見たか)を残すと、回数がわかります。分担を話し合うときの材料になります。</p>'
-      + '<p style="margin:6px 0 0;font-weight:800;font-size:13.5px">今月</p><div class="fc-cnt">' + opts.map(function(o){ return '<div>' + esc(o[1]) + '<b>' + (c1[o[0]] || 0) + '回</b></div>'; }).join('') + '</div>'
-      + '<p style="margin:6px 0 0;font-weight:800;font-size:13.5px">この3か月</p><div class="fc-cnt">' + opts.map(function(o){ return '<div>' + esc(o[1]) + '<b>' + (c3[o[0]] || 0) + '回</b></div>'; }).join('') + '</div>'
+      + '<p style="margin:6px 0 0;font-weight:800;font-size:13.5px">今月</p><div class="fc-cnt">' + opts.map(function(o){ return '<div>' + esc(o[1]) + '<b>' + (c1[o[0]] || 0) + '<small style="font-size:12px">回</small></b></div>'; }).join('') + '</div>'
+      + '<p style="margin:6px 0 0;font-weight:800;font-size:13.5px">この3か月</p><div class="fc-cnt">' + opts.map(function(o){ return '<div>' + esc(o[1]) + '<b>' + (c3[o[0]] || 0) + '<small style="font-size:12px">回</small></b></div>'; }).join('') + '</div>'
       + '<button type="button" class="primary fc-btn" data-fc="sicknew">＋ 熱を出した日を記録する</button>'
       + '<button type="button" class="fc-btn" data-fc="azuke">🍼 病児保育・一時預かりを探す</button></section>';
     h += '<section class="fc-card"><h3>これまでの記録</h3>' + (A.length ? A.slice(0, 40).map(function(r){ return '<div class="fc-ev" data-fck="' + esc(r.id) + '" role="button" tabindex="0"><span class="bar" style="background:' + colOf(r.kid) + '"></span><div><b>' + md(r.d) + ' ' + esc(who(r.kid).name) + '</b><small>休んだ・見た人: ' + esc(nm[r.who] || '—') + (r.note ? ' ・ ' + esc(r.note) : '') + '</small></div></div>'; }).join('') : '<p class="fc-hint" style="margin:0">まだ記録はありません。</p>') + '</section>';
