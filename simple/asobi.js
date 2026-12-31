@@ -203,7 +203,7 @@
     + '.ab-open{display:block;margin:6px 0 0;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.5}'
     + '.ab-open.y{background:#e3f6e8;color:#1d6b35}.ab-open.n{background:#f1f1f1;color:#6a6a6a}.ab-open.q{background:#fff6df;color:#6a4a00}'
     + '.ab-baby{display:block;margin:6px 0 0;font-size:13px;line-height:1.55}'
-    + '.ab-act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ab-act a{flex:1;min-width:30%;text-align:center;margin:0;padding:7px 8px;border-radius:12px;font-size:13px}'
+    + '.ab-act{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ab-act a{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;margin:0;padding:7px 4px;border-radius:12px;font-size:12.5px}'
     + '.ab-more{width:100%;margin-top:8px}'
     + '.ab-src{font-size:12px;color:var(--muted,#5a7080);line-height:1.6;margin:10px 0 0}.ab-src a{color:inherit}';
   document.head.appendChild(css);
