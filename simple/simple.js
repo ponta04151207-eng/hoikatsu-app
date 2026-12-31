@@ -368,9 +368,10 @@
     if(d&&d.nextElementSibling===at&&d.dataset.paid===String(paid)) return;
     if(!d){ d=document.createElement('div'); d.id='spFamB'; d.className='sp-famb'; }
     d.dataset.paid=String(paid);
-    d.innerHTML='<span class="sp-famb-i" aria-hidden="true">👫</span><b>夫婦の共有カレンダーとして使えます</b>'
-      +(paid?'<p>夫婦の同期をすると、このカレンダーの予定と家族カレンダーが、2人のスマホにそろいます。1人が有料プランなら、相手は招待のコードで、料金なしで使えます。</p><div class="sp-famb-b"><button type="button" class="primary" data-famb="sync">👫 夫婦で同期する(相手を招待)</button></div>'
-        :'<p>締切・見学・自分の予定を、夫婦2人のスマホで同じように見られます。👑 有料プランは1人分の料金で、相手は招待のコードで料金なしで使えます。</p>');
+    var pr=esc(window.PRICE||'6ヶ月 2,450円 / 毎月 490円(税込)');
+    d.innerHTML='<span class="sp-famb-i" aria-hidden="true">👫</span><span class="sp-pill sp-famb-p">👑 有料プラン</span><b>夫婦の共有カレンダーとして使えます</b>'
+      +(paid?'<p>有料プランの機能です。夫婦の同期をすると、このカレンダーの予定と家族カレンダーが、2人のスマホにそろいます。</p><p class="sp-famb-pr">料金は1人分(<span>'+pr+'</span>)で、夫婦2人で使えます。相手は招待のコードで、料金なしで参加できます。</p><div class="sp-famb-b"><button type="button" class="primary" data-famb="sync">👫 夫婦で同期する(相手を招待)</button></div>'
+        :'<p>有料プランの機能です。締切・見学・自分の予定を、夫婦2人のスマホで同じように見られます。</p><p class="sp-famb-pr">料金は1人分(<span>'+pr+'</span>)で、夫婦2人で使えます。相手は招待のコードで、料金なしで参加できます。</p>');
     at.before(d);
   }
   document.addEventListener('click',function(e){
