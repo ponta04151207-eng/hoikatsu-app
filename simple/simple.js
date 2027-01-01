@@ -476,7 +476,7 @@
     if(g(IN_KEY,null)||vis.length||g(SC_KEY,null)){ var o={_tour:1}; HINTS.forEach(function(_,k){ o['t'+k]=1; }); p(HT_KEY,o); } })();
 
   /* 空き更新アラートを目立たせる: 候補・比較のいちばん上とホームに、入口のカード。下の欄も一番上に出す */
-  function alertNext(){ var t=new Date(), d=t.getDate(), m=t.getMonth(), y=t.getFullYear(); if(d===1||d===15) return 'きょう(午前10時ごろ)'; var n=d<15?new Date(y,m,15):new Date(y,m+1,1); return (n.getMonth()+1)+'月'+n.getDate()+'日('+'日月火水木金土'[n.getDay()]+')'; }
+  function alertNext(){ var t=new Date(), d=t.getDate(), m=t.getMonth(), y=t.getFullYear(); if((d===1||d===15)&&t.getHours()<11) return 'きょう(午前10時ごろ)'; var n=d<15?new Date(y,m,15):new Date(y,m+1,1); return (n.getMonth()+1)+'月'+n.getDate()+'日('+'日月火水木金土'[n.getDay()]+')'; }
   function alertCnt(){ try{ var w=JSON.parse(localStorage.getItem('hoikatsu-improved-watchlist-v1')||'null'); if(Array.isArray(w)) return w.length; }catch(e){} return (window.HK&&HK.getVisits?HK.getVisits():[]).filter(function(v){return !v.ex&&v.fac;}).length; }
   function alertOpen(){ var here=document.body.dataset.ux==='candidates', cb=document.querySelector('.ux-nav [data-go="candidates"]'), tv=document.getElementById('tabVisit'); if(!here){ if(cb) cb.click(); else if(tv) tv.click(); } setTimeout(function(){ var d=document.getElementById('hkD7'); if(d){ d.open=true; d.scrollIntoView({block:'start',behavior:'smooth'}); } },here?30:750); }
   function alertPop(){
