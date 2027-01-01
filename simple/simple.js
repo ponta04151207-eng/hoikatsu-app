@@ -144,10 +144,12 @@
   function sendItems(){
     var X=window.HKX; if(!X) return [];
     var out=[];
-    X.events().forEach(function(e){ if(e.kind==='締切'&&days(e.date)>=0) out.push({d:e.date,t:e.title,k:'deadline'}); });
-    X.custom().forEach(function(c){ if(c.date&&days(c.date)>=0) out.push({d:c.date,t:c.title,k:'deadline'}); });
+    var ln=g(LN_KEY,{})||{}, v2=!!(ln.eve||ln.morn);
+    X.events().forEach(function(e){ if(days(e.date)<0) return; if(e.kind==='締切') out.push({d:e.date,t:e.title,k:'deadline'}); else if(v2&&e.kind==='区') out.push({d:e.date,t:e.title,k:'ward'}); });
+    X.custom().forEach(function(c){ if(c.date&&days(c.date)>=0) out.push({d:c.date,t:c.title,k:v2?'own':'deadline'}); });
     if(window.HK&&HK.getVisits) HK.getVisits().forEach(function(v){ if(!v.ex&&v.date&&days(v.date)>=0) out.push({d:v.date,t:v.name,k:'visit'}); });
-    return out.slice(0,80);
+    if(v2&&ln.fam&&window.HKFAM&&HKFAM.mailItems) out=out.concat(HKFAM.mailItems(60));
+    return out.slice(0,150);
   }
   function api(path,body){ var X=window.HKX; return fetch(X.api+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
   var LN_KEY='hoikatsu-improved-mail-v1';
@@ -157,6 +159,7 @@
     if(ln.sig===sig&&Date.now()-(ln.t||0)<86400000) return;
     api('/mail/sync',{token:tok,items:items}).then(function(j){ if(j.on){ ln.sig=sig; ln.t=Date.now(); p(LN_KEY,ln); } else localStorage.removeItem(LN_KEY); }).catch(function(){});
   }
+  window.HKmail={sync:function(){ var o=g(LN_KEY,null); if(o){ o.sig=''; o.t=0; p(LN_KEY,o); } lineSync(); lineRender(); }, api:api, key:LN_KEY};
   var MS_KEY='hoikatsu-improved-mailstep-v1';
   var mStep=0, mAddr='';
   (function(){ var o=g(MS_KEY,null); if(o&&o.t&&Date.now()-o.t<1800000){ mStep=o.s||0; mAddr=o.a||''; } })();
@@ -168,7 +171,7 @@
     var what='<ul class="sp-lw"><li>締切の7日前・前日・当日</li><li>見学の前日</li><li>区の空き数を更新した日(毎月1日・15日)</li></ul><p class="sp-ln">お昼ごろに、お知らせがある日だけ届きます。</p>';
     if(!tok){ b.innerHTML=what+'<p class="sp-ln">👑 有料プランを購入すると、使えます。</p>'; return; }
     var ln=g(LN_KEY,null);
-    if(ln){ b.innerHTML='<p class="sp-ok">✅ メールで通知を受け取っています</p><p class="sp-ln">送り先: '+esc(ln.email||'')+'</p>'+what+'<button type="button" data-ln="off">通知をやめる</button><button type="button" data-ln="re">送り先を変える</button>'+m; return; }
+    if(ln){ b.innerHTML='<p class="sp-ok">✅ メールで通知を受け取っています</p><p class="sp-ln">送り先: '+esc(ln.email||'')+(ln.email2?'、'+esc(ln.email2):'')+'</p>'+(ln.eve||ln.morn?'<p class="sp-ln">📆 家族カレンダーのお知らせ: '+[ln.eve?'前の日の夜8時':'',ln.morn?'当日の朝7時':''].filter(Boolean).join('と')+'</p>':'')+what+'<button type="button" data-ln="off">通知をやめる</button><button type="button" data-ln="re">送り先を変える</button>'+m; return; }
     if(mStep===1){ b.innerHTML='<div class="sp-step"><span>2 / 3</span> <b>'+esc(mAddr)+'</b> に、確認のメールを送りました。メールの件名は「【保活アプリ】確認の番号: ○○○○○○」です。その<b>6けたの番号</b>を、下に入れてください。</div><p class="sp-ln">このあとアプリを閉じても、30分以内なら、ここから続けられます。</p><label class="field" for="spMc">確認の番号</label><input id="spMc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="例: 123456"><button type="button" class="primary" data-ln="verify">登録する</button><button type="button" data-ln="back">アドレスを入れ直す</button><p class="sp-ln">届かないときは、迷惑メールのフォルダも見てください。</p>'+m; return; }
     b.innerHTML=what+'<p class="sp-fh">登録のしかた(約1分)</p>'+FLOW+'<label class="field" for="spMa">メールアドレス</label><input id="spMa" type="email" inputmode="email" autocomplete="email" placeholder="例: hoikatsu@example.com" value="'+esc(mAddr)+'"><button type="button" class="primary" data-ln="start">確認の番号を送る</button><p class="sp-ln">アドレスは、通知を送るためだけに使います。いつでも止められます。</p>'+m;
   }
@@ -190,7 +193,7 @@
   });
   /* ほかの端末やメールのリンクで止めたときに、表示を合わせる */
   function mailCheck(){ var X=window.HKX, tok=X&&X.tok(); if(!tok||!g(LN_KEY,null)) return;
-    api('/mail/status',{token:tok}).then(function(j){ if(j.on===false){ localStorage.removeItem(LN_KEY); lineRender(); } else if(j.email){ var o=g(LN_KEY,{}); if(o.email!==j.email){ o.email=j.email; p(LN_KEY,o); lineRender(); } } }).catch(function(){}); }
+    api('/mail/status',{token:tok}).then(function(j){ if(j.on===false){ localStorage.removeItem(LN_KEY); lineRender(); } else if(j.email){ var o=g(LN_KEY,{}); if(o.email!==j.email||(o.email2||'')!==(j.email2||'')||!!o.eve!==!!j.eve||!!o.morn!==!!j.morn||!!o.fam!==!!j.fam){ o.email=j.email; o.email2=j.email2||''; o.eve=!!j.eve; o.morn=!!j.morn; o.fam=!!j.fam; p(LN_KEY,o); lineRender(); } } }).catch(function(){}); }
   function settings(){
     var v=document.getElementById('viewSet'); if(!v||document.getElementById('spSet')) return;
     var w=document.createElement('div'); w.id='spSet';

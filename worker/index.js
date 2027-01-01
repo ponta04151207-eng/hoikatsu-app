@@ -227,28 +227,39 @@ async function onMail(req, url, env) {
     if (!st.active) return json(env, { error: 'inactive' }, 403);
     const email = String(body.email || '').trim();
     if (!MAIL_RE.test(email)) return json(env, { error: 'address' }, 400);
-    if (await env.SUBS.get('mw:' + token)) return json(env, { error: 'wait' }, 429);
+    const sl = body.slot === 2 ? '2' : ''; /* 2 = 夫婦のもう1人のアドレス(有料の人のスマホから足す) */
+    if (sl && !(await env.SUBS.get('mu:' + token))) return json(env, { error: 'first' }, 400);
+    if (await env.SUBS.get('mw' + sl + ':' + token)) return json(env, { error: 'wait' }, 429);
     const a = new Uint32Array(1); crypto.getRandomValues(a);
     const code = String(100000 + (a[0] % 900000));
-    await env.SUBS.put('mv:' + token, JSON.stringify({ email, code, n: 0 }), { expirationTtl: 1800 });
-    await env.SUBS.put('mw:' + token, '1', { expirationTtl: 60 });
+    await env.SUBS.put('mv' + sl + ':' + token, JSON.stringify({ email, code, n: 0 }), { expirationTtl: 1800 });
+    await env.SUBS.put('mw' + sl + ':' + token, '1', { expirationTtl: 60 });
     const ok = await mailSend(env, email, '【保活アプリ】確認の番号: ' + code,
       '保活アプリのメール通知の登録で、確認の番号をお送りします。\n\n確認の番号: ' + code + '\n\nアプリの画面に、この番号を入れてください(30分有効)。\n心当たりがないときは、このメールを捨ててください。登録はされません。\n\n---\n保活アプリ(運営: ハリケア)');
     if (!ok) return json(env, { error: 'send', detail: String(mailSend.last || '') }, 502);
     return json(env, { ok: true });
   }
   if (url.pathname === '/mail/verify') {
-    const raw = await env.SUBS.get('mv:' + token);
+    const sl = body.slot === 2 ? '2' : '';
+    const raw = await env.SUBS.get('mv' + sl + ':' + token);
     if (!raw) return json(env, { error: 'expired' }, 400);
     const v = JSON.parse(raw);
-    if (v.n >= 5) { await env.SUBS.delete('mv:' + token); return json(env, { error: 'expired' }, 400); }
+    if (v.n >= 5) { await env.SUBS.delete('mv' + sl + ':' + token); return json(env, { error: 'expired' }, 400); }
     if (String(body.code || '').normalize('NFKC').replace(/\D/g, '') !== v.code) {
-      v.n++; await env.SUBS.put('mv:' + token, JSON.stringify(v), { expirationTtl: 1800 });
+      v.n++; await env.SUBS.put('mv' + sl + ':' + token, JSON.stringify(v), { expirationTtl: 1800 });
       return json(env, { error: 'code' }, 400);
     }
-    await env.SUBS.delete('mv:' + token);
+    await env.SUBS.delete('mv' + sl + ':' + token);
+    if (sl) {
+      const cur = await env.SUBS.get('mu:' + token); if (!cur) return json(env, { error: 'first' }, 400);
+      const u2 = JSON.parse(cur); u2.email2 = v.email; await env.SUBS.put('mu:' + token, JSON.stringify(u2));
+      await mailSend(env, v.email, '【保活アプリ】メール通知を登録しました',
+        '家族カレンダーのお知らせを、このアドレスにもお送りします。\n前の日の夜8時と当日の朝7時に、予定がある日だけ届きます。' + footer(await offLink(env, token)));
+      return json(env, { ok: true, email2: v.email });
+    }
     const prev = await env.SUBS.get('mu:' + token);
-    await env.SUBS.put('mu:' + token, JSON.stringify({ email: v.email, items: prev ? JSON.parse(prev).items || [] : [] }));
+    const pv = prev ? JSON.parse(prev) : {};
+    await env.SUBS.put('mu:' + token, JSON.stringify(Object.assign(pv, { email: v.email, items: pv.items || [] })));
     const list = await mailList(env); if (list.indexOf(token) < 0) { list.push(token); await mailListSet(env, list); }
     await mailSend(env, v.email, '【保活アプリ】メール通知を登録しました',
       'メール通知の登録が終わりました。\n締切の7日前・前日・当日、見学の前日、区の空き数を更新した日(毎月1日・15日)に、お知らせします。\n迷惑メールに入らないよう、このアドレスを連絡先に入れておくと安心です。' + footer(await offLink(env, token)));
@@ -256,25 +267,45 @@ async function onMail(req, url, env) {
   }
   if (url.pathname === '/mail/status') {
     const raw = await env.SUBS.get('mu:' + token);
-    return json(env, raw ? { on: true, email: JSON.parse(raw).email } : { on: false });
+    if (!raw) return json(env, { on: false });
+    const u0 = JSON.parse(raw);
+    return json(env, { on: true, email: u0.email, email2: u0.email2 || '', eve: !!u0.eve, morn: !!u0.morn, fam: !!u0.fam });
+  }
+  /* 家族カレンダーのお知らせ: 前の日の夜8時(eve)・当日の朝7時(morn)・家族の予定も(fam) */
+  if (url.pathname === '/mail/opt') {
+    const raw = await env.SUBS.get('mu:' + token); if (!raw) return json(env, { on: false });
+    const u = JSON.parse(raw);
+    u.eve = !!body.eve; u.morn = !!body.morn; u.fam = !!body.fam;
+    await env.SUBS.put('mu:' + token, JSON.stringify(u));
+    return json(env, { on: true, eve: u.eve, morn: u.morn, fam: u.fam });
+  }
+  if (url.pathname === '/mail/stop2') {
+    const raw = await env.SUBS.get('mu:' + token); if (!raw) return json(env, { on: false });
+    const u = JSON.parse(raw); delete u.email2; await env.SUBS.put('mu:' + token, JSON.stringify(u));
+    return json(env, { on: true });
   }
   if (url.pathname === '/mail/stop') { await mailStop(env, token); return json(env, { ok: true }); }
   if (url.pathname === '/mail/sync') {
     const raw = await env.SUBS.get('mu:' + token); if (!raw) return json(env, { on: false });
     const u = JSON.parse(raw);
-    u.items = (Array.isArray(body.items) ? body.items : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && typeof x.t === 'string').slice(0, 80)
-      .map(x => ({ d: x.d, t: x.t.slice(0, 60), k: x.k === 'visit' ? 'visit' : 'deadline' }));
+    const KS = { visit: 1, deadline: 1, ward: 1, fam: 1, own: 1 };
+    u.items = (Array.isArray(body.items) ? body.items : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.d) && typeof x.t === 'string').slice(0, 150)
+      .map(x => { const o = { d: x.d, t: x.t.slice(0, 60), k: KS[x.k] ? x.k : 'deadline' };
+        if (typeof x.tm === 'string' && /^\d{2}:\d{2}$/.test(x.tm)) o.tm = x.tm;
+        if (typeof x.it === 'string' && x.it) o.it = x.it.slice(0, 60);
+        return o; });
     await env.SUBS.put('mu:' + token, JSON.stringify(u));
     return json(env, { on: true });
   }
   return null;
 }
 function jstDay(offset) { return new Date(Date.now() + 9 * 3600000 + (offset || 0) * 86400000).toISOString().slice(0, 10); }
-export function notice(items, today, in1, in7, vacDay) {
+export function notice(items, today, in1, in7, vacDay, v2) {
   const out = [];
   items.forEach(x => {
+    if (v2 && x.d !== in7) return;
     if (x.k === 'visit' && x.d === in1) out.push('👀 明日は「' + x.t + '」の見学です。');
-    if (x.k === 'deadline') {
+    if (x.k === 'deadline' || x.k === 'own') {
       if (x.d === today) out.push('⏰ 今日が締切です: ' + x.t);
       else if (x.d === in1) out.push('📣 明日が締切です: ' + x.t);
       else if (x.d === in7) out.push('📅 締切まで、あと7日です: ' + x.t);
@@ -284,6 +315,29 @@ export function notice(items, today, in1, in7, vacDay) {
   if (!out.length) return null;
   const subj = out.some(t => /今日が締切|明日が締切/.test(t)) ? '【保活アプリ】締切が近づいています' : out.some(t => /見学/.test(t)) ? '【保活アプリ】明日は見学です' : out.some(t => /7日/.test(t)) ? '【保活アプリ】締切まで、あと7日です' : '【保活アプリ】空き数を更新しました';
   return { subject: subj, text: out.join('\n') };
+}
+/* 家族カレンダーのお知らせ(その日の予定をまとめて1通)。when: 'eve' = 前の日の夜、'morn' = 当日の朝 */
+const WDJ = '日月火水木金土';
+function mdj(s) { const d = new Date(s + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日(' + WDJ[d.getUTCDay()] + ')'; }
+export function notice2(items, day, when, fam) {
+  const L = items.filter(x => x.d === day && (fam || x.k !== 'fam')).sort((a, b) => (a.tm || '') < (b.tm || '') ? -1 : 1);
+  if (!L.length) return null;
+  const line = x => x.k === 'deadline' ? '⏰ 締切: ' + x.t : x.k === 'ward' ? '🏛 区の予定: ' + x.t : x.k === 'visit' ? '👀 見学: ' + x.t : x.k === 'own' ? '📝 ' + x.t : '・' + (x.tm ? x.tm.replace(/^0/, '') + ' ' : '') + x.t + (x.it ? '(持ち物: ' + x.it + ')' : '');
+  const head = (when === 'eve' ? '明日、' : '今日、') + mdj(day) + 'の予定です。';
+  const dl = L.some(x => x.k === 'deadline');
+  const subj = '【保活アプリ】' + (when === 'eve' ? (dl ? '明日が締切です' : '明日の予定(' + L.length + '件)') : (dl ? '今日が締切です' : '今日の予定(' + L.length + '件)'));
+  return { subject: subj, text: head + '\n\n' + L.map(line).join('\n') };
+}
+async function famCron(env, when) {
+  const day = when === 'eve' ? jstDay(1) : jstDay(0);
+  for (const token of await mailList(env)) {
+    const raw = await env.SUBS.get('mu:' + token); if (!raw) continue;
+    const u = JSON.parse(raw); if (!(when === 'eve' ? u.eve : u.morn)) continue;
+    const st = await status(env, token); if (!st || !st.active) continue;
+    const n = notice2(u.items || [], day, when, u.fam); if (!n) continue;
+    const off = await offLink(env, token);
+    for (const to of [u.email, u.email2].filter(Boolean)) await mailSend(env, to, n.subject, n.text + footer(off));
+  }
 }
 async function onCron(env) {
   if (!env.MAIL_API_KEY) return;
@@ -295,8 +349,10 @@ async function onCron(env) {
     const raw = await env.SUBS.get('mu:' + token); if (!raw) continue;
     const u = JSON.parse(raw);
     const st = await status(env, token); if (!st || !st.active) continue; /* 有料期間が終わった人には送らない */
-    const n = notice(u.items || [], today, in1, in7, vacDay);
-    if (n) await mailSend(env, u.email, n.subject, n.text + footer(await offLink(env, token)));
+    /* 夜・朝のお知らせを使う人には、お昼は「締切まであと7日」と空き数の日だけ送る(同じ知らせが重ならないように) */
+    const v2 = u.eve || u.morn;
+    const n = notice(u.items || [], today, v2 ? '' : in1, in7, vacDay, v2);
+    if (n) for (const to of [u.email, v2 ? u.email2 : ''].filter(Boolean)) await mailSend(env, to, n.subject, n.text + footer(await offLink(env, token)));
   }
 }
 
@@ -314,5 +370,10 @@ export default {
       return json(env, { ok: true, name: 'hoikatsu-api' });
     } catch (e) { return json(env, { error: 'server' }, 500); }
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(onCron(env)); }
+  /* Cronトリガー: 「0 3 * * *」(お昼12時)・「0 11 * * *」(夜8時)・「0 22 * * *」(朝7時) */
+  async scheduled(event, env, ctx) {
+    if (event.cron === '0 11 * * *') ctx.waitUntil(famCron(env, 'eve'));
+    else if (event.cron === '0 22 * * *') ctx.waitUntil(famCron(env, 'morn'));
+    else ctx.waitUntil(onCron(env));
+  }
 };

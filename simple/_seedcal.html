@@ -1,6 +1,11 @@
 <!doctype html><meta charset="utf-8"><title>seed</title><script>
 var free=location.search.indexOf('free')>=0;
-if(free) localStorage.removeItem('hoikatsu-improved-unlock-v1'); else localStorage.setItem('hoikatsu-improved-unlock-v1',JSON.stringify({until:'2027-12-31'}));
+if(free){ localStorage.removeItem('hoikatsu-improved-unlock-v1'); localStorage.removeItem('hoikatsu-improved-mail-v1'); }
+else { localStorage.setItem('hoikatsu-improved-unlock-v1',JSON.stringify({until:'2027-12-31',tok:'DEMQDEMQDEMQDEMQDEMQ'}));
+  localStorage.setItem('hoikatsu-improved-mail-v1',JSON.stringify({email:'mama@example.jp',email2:'papa@example.jp',eve:true,morn:true,fam:true,t:Date.now(),sig:'x'}));
+  var V=[];try{V=JSON.parse(localStorage.getItem('hoikatsu-improved-visits-v1'))||[];}catch(e){}
+  if(!V.some(function(v){return v.id==='vseed';}))V.push({id:'vseed',name:'さくら保育園(見本)',area:'世田谷',fac:'',date:'2027-01-22',st:{},memo:'見学予定 10:00〜',ex:false,cmp:false});
+  localStorage.setItem('hoikatsu-improved-visits-v1',JSON.stringify(V)); }
 var S={set:{par:[{id:'m',name:'ママ'},{id:'p',name:'パパ'}],kids:[{id:'k1',name:'上の子'},{id:'k2',name:'下の子'}],help:[{id:'h1',name:'祖父母'}]},ev:{
  a:{id:'a',d:'2027-01-14',who:'m',cat:'work',title:'決算の残業',t:'',no:{o:false,m:true}},
  b:{id:'b',d:'2027-01-13',who:'p',cat:'trip',title:'大阪に出張',t:'',until:'',no:{o:true,m:true}},

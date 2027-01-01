@@ -70,15 +70,18 @@
   function gapText(gp){ return gp.o && gp.m ? '送りも迎えもできる人がいません' : gp.o ? '送りができる人がいません' : gp.m ? 'お迎えができる人がいません' : ''; }
   function gapsAhead(n){ var out = [], d = today(); for(var i = 0; i <= n; i++){ var x = add(d, i), gp = gap(x); if(gp.o || gp.m) out.push({d:x, gp:gp}); } return out; }
   /* アプリのほかの予定(区の締切・見学・スケジュールで入れた自分の予定)も、カレンダーに灰色で出す(ここでは変えられない) */
+  /* 保活の予定(区の締切・区の予定・見学・スケジュールで入れた自分の予定)は、自動で入る(ここでは変えられない)。
+     区の日程は features.js の EVENTS(区のページと「令和9年4月入園を申し込まれる方へ」で確かめた日)。入園日は区の資料に書いていないので入れない */
   function extra(d){
     var out = [], X = window.HKX;
     try{
-      if(X){ X.events().forEach(function(e){ if(e.date === d) out.push({t:e.title, k:e.kind === '締切' ? '区の締切' : '区の予定'}); });
-        X.custom().forEach(function(c){ if(c.date === d) out.push({t:c.title, k:'自分の予定'}); }); }
-      if(window.HK && HK.getVisits) HK.getVisits().forEach(function(v){ if(!v.ex && v.date === d) out.push({t:v.name + 'の見学', k:'見学'}); });
+      if(X){ X.events().forEach(function(e){ if(e.date === d && e.kind !== '入園') out.push({t:e.title, k:e.kind === '締切' ? '区の締切' : '区の予定', c:e.kind === '締切' ? 'dl' : 'wd', n:e.note || ''}); });
+        X.custom().forEach(function(c){ if(c.date === d) out.push({t:c.title, k:'自分の予定', c:'own', n:''}); }); }
+      if(window.HK && HK.getVisits) HK.getVisits().forEach(function(v){ if(!v.ex && v.date === d) out.push({t:v.name + 'の見学', k:'見学', c:'vs', n:v.time ? v.time : ''}); });
     }catch(e){}
     return out;
   }
+  function showX(){ return !only || only === 'hk'; }
   function itemsOn(d){ return onDay(d).filter(function(e){ return e.items && e.items.trim(); }); }
 
   /* ===== 同期(features.js から呼ばれる) ===== */
@@ -99,7 +102,8 @@
       dirtySync = true;
     },
     syncDone: function(){ if(!dirtySync) return; dirtySync = false; save(); if(!view.hidden && !sheet) render(); home(); },
-    open: function(){ open(); }
+    open: function(){ open(); },
+    mailItems: function(n){ var out = []; for(var i = 0; i < (n || 60); i++){ var d = add(today(), i); onDay(d).forEach(function(e){ out.push({d:d, t:'【' + who(e.who).name + '】' + (e.title || '予定'), k:'fam', tm:e.t || '', it:e.items || ''}); }); } return out.slice(0, 100); }
   };
   function syncOn(){ var s = g('hoikatsu-improved-sync-v1', null); return !!(s && s.code); }
 
@@ -156,6 +160,8 @@
     + '.fc-list{padding:0}.fc-list>:first-child{border-radius:16px 16px 0 0}.fc-lh{padding:8px 14px;font-weight:800;font-size:14px;background:#f3f7f9;border-bottom:1px solid #e3ebef;position:sticky;top:60px;z-index:1}.fc-lh em{font-style:normal;font-size:11.5px;background:var(--accent,#0f8a7a);color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px}.fc-lh .hn{font-size:12px;color:#d23b2f;margin-left:4px}.fc-lh.su{color:#b8322a}.fc-lh.sa{color:#2d5f99}.fc-day .fc-lh{position:static}'
     + '.fc-lr{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid #eef3f5;cursor:pointer}.fc-lr:last-child{border-bottom:0}.fc-lr.fc-xr{cursor:default}.fc-lr .tm{flex:none;width:42px;font-size:13px;font-weight:800;text-align:right;line-height:1.25;color:var(--fg,#1f3340)}.fc-lr .tm small{font-weight:600;color:var(--muted,#5a7080)}.fc-lr .bar{flex:none;width:4px;align-self:stretch;border-radius:4px}.fc-lr .tx{flex:1;min-width:0}.fc-lr b{display:block;font-size:15px;line-height:1.4}.fc-lr small{display:block;font-size:12.5px;color:var(--muted,#5a7080)}.fc-lr .ar{flex:none;color:#9aa7b1;font-size:20px}'
     + '.fc-fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:5;width:60px;height:60px;border-radius:99px;border:0;background:var(--accent,#0f8a7a);color:#fff;font-size:32px;font-weight:400;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}'
+    + '.fc-cal .fc-p.hk{background:#fff;box-shadow:inset 3px 0 0 currentColor;padding-left:4px;font-weight:800}.fc-p.hk.dl{color:#c62f24}.fc-p.hk.wd{color:#2a6fb0}.fc-p.hk.vs{color:#a86f00}.fc-p.hk.own{color:#6a4fb8}.fc-tag.hka{background:#eef2f6;color:#4a5a66}'
+    + '.fc-mail{margin:12px 0 0;border:1.5px dashed var(--line,#d6e6ee);border-radius:12px;padding:10px 12px;background:#fafcfd;font-size:13.5px;line-height:1.6}.fc-mail small{display:block;color:var(--muted,#5a7080);font-size:12px}.fc-mail b{display:block;margin:2px 0 4px}.fc-mail p{margin:4px 0}.fc-mini{min-height:30px!important;padding:0 10px;font-size:12.5px;border-radius:8px}'
     + '#fcView .fc-in{padding-bottom:100px}body:not(#_):not(#_) #fcView .fc-cal .fc-d{min-height:84px!important}'
     + '.fc-top .primary{flex:none;width:auto!important;min-height:40px;padding:6px 20px}.fc-big{font-size:19px!important;font-weight:700;min-height:52px!important;border:0!important;border-bottom:2px solid var(--line,#d6e6ee)!important;border-radius:0!important;padding:6px 2px!important;background:none!important}.fc-big:focus{border-bottom-color:var(--accent,#0f8a7a)!important;outline:0}'
     + '.fc-more{margin:12px 0 0;border:1.5px solid var(--line,#d6e6ee);border-radius:12px;padding:0 12px}.fc-more summary{display:block!important;cursor:pointer;padding:10px 0;list-style:none;min-height:0!important}.fc-more summary::-webkit-details-marker{display:none}.fc-more summary b{display:block;font-size:14px}.fc-more summary b:after{content:" ▾";color:var(--muted,#5a7080)}.fc-more[open] summary b:after{content:" ▴"}.fc-more summary small{display:block;font-size:12.5px;color:var(--muted,#5a7080);margin-top:2px}.fc-more[open]{padding-bottom:10px}';
@@ -170,11 +176,11 @@
     '2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'休日','2027-04-29':'昭和の日','2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日','2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日','2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日'};
   window.HK_HOL = HOL;
   var mode = 'm', only = ''; /* mode: m=月 / l=リスト、only: この人だけ表示 */
-  function vis(e){ return !only || e.who === only; }
+  function vis(e){ return !only || e.who === only; } /* only === 'hk' のときは家族の予定を出さない(e.who と一致しないので) */
   function tm2(e){ return e.t ? e.t.replace(/^0/, '') : ''; }
   function filterBar(){
     var ps = people().concat([{id:'fam', name:'家族みんな'}]);
-    return '<div class="fc-flt" role="group" aria-label="表示する人"><button type="button" data-fcf="" aria-pressed="' + (!only) + '">全員</button>' + ps.map(function(x){ return '<button type="button" data-fcf="' + esc(x.id) + '" aria-pressed="' + (only === x.id) + '"><i style="background:' + colOf(x.id) + '"></i>' + esc(x.name) + '</button>'; }).join('') + '</div>';
+    return '<div class="fc-flt" role="group" aria-label="表示する人"><button type="button" data-fcf="" aria-pressed="' + (!only) + '">全員</button><button type="button" data-fcf="hk" aria-pressed="' + (only === 'hk') + '">🏛 保活の予定</button>' + ps.map(function(x){ return '<button type="button" data-fcf="' + esc(x.id) + '" aria-pressed="' + (only === x.id) + '"><i style="background:' + colOf(x.id) + '"></i>' + esc(x.name) + '</button>'; }).join('') + '</div>';
   }
   function monthGrid(){
     var y = +ym.slice(0, 4), m = +ym.slice(5, 7), first = new Date(y, m - 1, 1), start = new Date(y, m - 1, 1 - first.getDay());
@@ -184,7 +190,7 @@
       var dt = new Date(start); dt.setDate(start.getDate() + i); var d = ymd(dt);
       if(i === 35 && dt.getMonth() !== m - 1) break;
       var L = onDay(d).filter(vis), gp = gap(d);
-      var pl = L.map(function(e){ return '<b class="fc-p" style="background:' + colOf(e.who) + '">' + esc(e.title || '予定') + '</b>'; }).concat(only ? [] : extra(d).map(function(x){ return '<b class="fc-p gr">' + esc(x.t) + '</b>'; }));
+      var pl = L.map(function(e){ return '<b class="fc-p" style="background:' + colOf(e.who) + '">' + esc(e.title || '予定') + '</b>'; }).concat(showX() ? extra(d).map(function(x){ return '<b class="fc-p hk ' + x.c + '">' + esc(x.t) + '</b>'; }) : []);
       var pn = pl.length > 4 ? 3 : 4, dots = pl.slice(0, pn).join('') + (pl.length > pn ? '<b class="fc-p more">他' + (pl.length - pn) + '件</b>' : '');
       var cls = 'fc-d c' + dt.getDay() + (dt.getMonth() !== m - 1 ? ' out' : '') + (d === today() ? ' td' : '') + (HOL[d] ? ' hol' : '') + ((gp.o || gp.m) ? ' gap' : '') + (d === sel ? ' sel' : '');
       var lab = md(d) + (HOL[d] ? '、' + HOL[d] : '') + (L.length ? '、予定' + L.length + '件' : '') + ((gp.o || gp.m) ? '、' + gapText(gp) : '');
@@ -201,12 +207,13 @@
     if(e.items && e.items.trim()) tags += '<span class="fc-tag it">🎒 ' + esc(e.items.trim().slice(0, 30)) + '</span>';
     return '<div class="fc-lr" data-fce="' + esc(e.id) + '" data-fcon="' + d + '" role="button" tabindex="0"><span class="tm">' + (e.t ? esc(tm2(e)) + (e.t2 ? '<br><small>' + esc(e.t2.replace(/^0/, '')) + '</small>' : '') : '終日') + '</span><span class="bar" style="background:' + colOf(e.who) + '"></span><div class="tx"><b>' + (ICON[e.cat] || '📝') + ' ' + esc(e.title || '(題名なし)') + '</b><small>' + esc(w.name) + '</small>' + tags + '</div><span class="ar" aria-hidden="true">›</span></div>';
   }
-  function exRow(x){ return '<div class="fc-lr fc-xr"><span class="tm">終日</span><span class="bar" style="background:#b8c4cc"></span><div class="tx"><b>' + esc(x.t) + '</b><small>' + esc(x.k) + '(スケジュールの画面から)</small></div></div>'; }
+  var HKC = {dl:'#c62f24', wd:'#2a6fb0', vs:'#a86f00', own:'#6a4fb8'};
+  function exRow(x){ return '<div class="fc-lr fc-xr"><span class="tm">終日</span><span class="bar" style="background:' + (HKC[x.c] || '#b8c4cc') + '"></span><div class="tx"><b>' + ({dl:'⏰ ', wd:'🏛 ', vs:'👀 ', own:'📝 '}[x.c] || '') + esc(x.t) + '</b><small>' + esc(x.k) + (x.n ? ' ・ ' + esc(x.n) : '') + '</small><span class="fc-tag hka">保活の予定・自動で入りました</span></div></div>'; }
   function dayHead(d){ var k = left(d); return md(d) + (k === 0 ? ' <em>今日</em>' : k === 1 ? ' <em>明日</em>' : '') + (HOL[d] ? ' <span class="hn">' + esc(HOL[d]) + '</span>' : ''); }
   function renderList(){
     var h = '', n = 0, d0 = today();
     for(var i = 0; i < 60; i++){
-      var d = add(d0, i), L = onDay(d).filter(vis), X = only ? [] : extra(d), gp = gap(d);
+      var d = add(d0, i), L = onDay(d).filter(vis), X = showX() ? extra(d) : [], gp = gap(d);
       if(!L.length && !X.length) continue;
       n++;
       h += '<div class="fc-lh' + (pd(d).getDay() === 0 || HOL[d] ? ' su' : pd(d).getDay() === 6 ? ' sa' : '') + '">' + dayHead(d) + ((gp.o || gp.m) ? ' <span class="fc-tag">' + gapText(gp) + '</span>' : '') + '</div>' + L.map(function(e){ return evRow(e, d); }).join('') + X.map(exRow).join('');
@@ -220,12 +227,12 @@
     }
     var tm = add(today(), 1), it = itemsOn(tm);
     if(it.length) h += '<div class="fc-bring">🎒 <b>明日(' + md(tm) + ')の持ち物</b><br>' + it.map(function(e){ return esc(e.title) + ': ' + esc(e.items); }).join('<br>') + '</div>';
-    h += '<div class="fc-bar"><div class="fc-seg" role="tablist"><button type="button" role="tab" data-fcv="m" aria-selected="' + (mode === 'm') + '">月</button><button type="button" role="tab" data-fcv="l" aria-selected="' + (mode === 'l') + '">リスト</button></div><button type="button" class="fc-today" data-fc="today">今日</button></div>';
+    h += '<div class="fc-bar"><div class="fc-seg" role="tablist"><button type="button" role="tab" data-fcv="m" aria-selected="' + (mode === 'm') + '">月</button><button type="button" role="tab" data-fcv="l" aria-selected="' + (mode === 'l') + '">リスト</button></div><button type="button" class="fc-today" data-fc="today">今日</button><button type="button" class="fc-today" data-fc="bell" aria-label="メールのお知らせの設定">🔔</button></div>';
     h += filterBar();
     if(mode === 'l'){ h += renderList(); }
     else {
       h += '<section class="fc-card fc-cal">' + monthGrid() + '</section>';
-      var L = onDay(sel).filter(vis), X = only ? [] : extra(sel), gp = gap(sel);
+      var L = onDay(sel).filter(vis), X = showX() ? extra(sel) : [], gp = gap(sel);
       h += '<section class="fc-card fc-list fc-day"><div class="fc-lh">' + dayHead(sel) + ((gp.o || gp.m) ? ' <span class="fc-tag">' + gapText(gp) + '</span>' : '') + '</div>'
         + L.map(function(e){ return evRow(e, sel); }).join('') + X.map(exRow).join('')
         + (L.length || X.length ? '' : '<p class="fc-hint" style="margin:0;padding:10px 14px">予定はありません。日付をもう一度タップすると、この日に予定を入れられます。</p>')
@@ -251,6 +258,76 @@
     return h;
   }
 
+  /* ===== 前の日の夜・当日の朝のメール(有料の人のスマホで登録。2人分のアドレスまで) ===== */
+  var LNK = 'hoikatsu-improved-mail-v1', nt = {step:0, slot:1, addr:'', msg:''};
+  function mtok(){ try{ return window.HKX && HKX.tok ? HKX.tok() : ''; }catch(e){ return ''; } }
+  function mapi(path, body){ return fetch(window.HKX.api + path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
+  /* メールの見本: 次に予定がある日の、前の日の夜に届く1通 */
+  function preview(ln){
+    var fam = !ln || ln.fam !== false;
+    for(var i = 1; i <= 45; i++){
+      var d = add(today(), i), L = [];
+      extra(d).forEach(function(x){ L.push({tm:'', s:x.c === 'dl' ? '⏰ 締切: ' + x.t : x.c === 'wd' ? '🏛 区の予定: ' + x.t : x.c === 'vs' ? '👀 見学: ' + x.t : '📝 ' + x.t}); });
+      if(fam) onDay(d).forEach(function(e){ L.push({tm:e.t || '', s:'・' + (e.t ? e.t.replace(/^0/, '') + ' ' : '') + '【' + who(e.who).name + '】' + (e.title || '予定') + (e.items ? '(持ち物: ' + e.items + ')' : '')}); });
+      if(!L.length) continue;
+      L.sort(function(a, b){ return a.tm < b.tm ? -1 : 1; });
+      var dl = extra(d).some(function(x){ return x.c === 'dl'; });
+      return '<div class="fc-mail"><small>見本: ' + md(add(d, -1)) + 'の夜8時に届くメール</small><b>【保活アプリ】' + (dl ? '明日が締切です' : '明日の予定(' + L.length + '件)') + '</b><p>明日、' + md(d) + 'の予定です。</p><p>' + L.map(function(x){ return esc(x.s); }).join('<br>') + '</p></div>';
+    }
+    return '';
+  }
+  function noticeCard(){
+    var tok = mtok(), ln = g(LNK, null), h = '<section class="fc-card fc-f" id="fcNt"><h3>🔔 前の日の夜と当日の朝に、メールで知らせる</h3>'
+      + '<p class="fc-hint" style="margin:0 0 6px;color:var(--fg,#1f3340)">区の締切・結果の日・見学の日と、家族カレンダーの予定を、<b>前の日の夜8時</b>と<b>当日の朝7時</b>にまとめて送ります。予定がない日は届きません。夫婦2人のアドレスに送れます。</p>';
+    if(!tok){
+      h += '<p class="fc-hint">このスマホでは登録できません。有料プランを買った人のスマホの、この画面から、2人分のアドレスを登録できます。</p>' + preview(null) + '</section>';
+      return h;
+    }
+    var m = '<p class="fc-hint" role="status" id="fcNtM" style="color:var(--fg,#1f3340);font-weight:700">' + esc(nt.msg) + '</p>';
+    if(nt.step === 1){
+      return h + '<p class="fc-hint" style="color:var(--fg,#1f3340)"><b>' + esc(nt.addr) + '</b> に「【保活アプリ】確認の番号」のメールを送りました。6けたの番号を入れてください。' + (nt.slot === 2 ? '相手のスマホに届いたメールの番号を、教えてもらってください。' : '') + '</p>'
+        + '<label class="l" for="fcNc">確認の番号</label><input type="text" id="fcNc" inputmode="numeric" maxlength="6" placeholder="例: 123456" autocomplete="one-time-code">'
+        + '<button type="button" class="primary fc-btn" data-fc="ntverify">登録する</button><button type="button" class="fc-btn" data-fc="ntback">アドレスを入れ直す</button>' + m + '</section>';
+    }
+    if(!ln || nt.step === 2){
+      var two = ln && nt.step === 2;
+      return h + '<label class="l" for="fcNa">' + (two ? '相手のメールアドレス' : 'メールアドレス') + '</label><input type="text" id="fcNa" inputmode="email" autocomplete="email" placeholder="例: hoikatsu@example.com" value="' + esc(nt.addr) + '">'
+        + '<button type="button" class="primary fc-btn" data-fc="ntstart">確認の番号を送る</button>' + (two ? '<button type="button" class="fc-btn" data-fc="ntback">やめる</button>' : '')
+        + '<p class="fc-hint">アドレスは、お知らせを送るためだけに使います。メールの「通知を止める」から、いつでも止められます。</p>' + m + preview(ln) + '</section>';
+    }
+    var on = function(k){ return ln[k] === undefined ? true : !!ln[k]; };
+    h += '<p style="margin:6px 0;font-weight:800">✅ 送り先</p><p class="fc-hint" style="margin:0;color:var(--fg,#1f3340)">1. ' + esc(ln.email || '') + (ln.email2 ? '<br>2. ' + esc(ln.email2) + ' <button type="button" class="fc-mini" data-fc="ntdel2">消す</button>' : '') + '</p>'
+      + (ln.email2 ? '' : '<button type="button" class="fc-btn" data-fc="ntadd2">＋ 相手のアドレスも足す</button>')
+      + '<label class="l">届く時間と内容</label>'
+      + '<label class="fc-ck"><input type="checkbox" id="fcNe"' + (on('eve') ? ' checked' : '') + '>前の日の夜8時</label>'
+      + '<label class="fc-ck"><input type="checkbox" id="fcNm2"' + (on('morn') ? ' checked' : '') + '>当日の朝7時</label>'
+      + '<label class="fc-ck"><input type="checkbox" id="fcNf"' + (on('fam') ? ' checked' : '') + '>家族カレンダーの予定も入れる</label>'
+      + '<button type="button" class="primary fc-btn" data-fc="ntsave">この内容で送ってもらう</button>' + m + preview(ln) + '</section>';
+    return h;
+  }
+  function ntSay(t){ nt.msg = t; var x = document.getElementById('fcNtM'); if(x) x.textContent = t; }
+  var NTERR = {address:'メールアドレスの形が、正しくないようです。', wait:'1分ほど待ってから、もう一度押してください。', inactive:'有料期間が終わっているため、登録できません。', send:'メールを送れませんでした。アドレスを確かめてください。', code:'番号が違います。メールの番号を、もう一度確かめてください。', expired:'番号の期限が切れました。もう一度、番号を送ってください。', first:'先に、1人目のアドレスを登録してください。'};
+  function ntAct(a){
+    var tok = mtok(); if(!tok) return;
+    var ln = g(LNK, null);
+    if(a === 'ntstart'){ nt.addr = (document.getElementById('fcNa').value || '').trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nt.addr)){ ntSay(NTERR.address); return; }
+      nt.slot = ln ? 2 : 1; ntSay('送っています…');
+      mapi('/mail/start', {token:tok, email:nt.addr, slot:nt.slot}).then(function(j){ if(!j.ok) throw new Error(j.error); nt.step = 1; nt.msg = ''; render(); var c = document.getElementById('fcNc'); if(c) c.focus(); })
+        .catch(function(e){ ntSay(NTERR[e.message] || '送れませんでした。通信を確かめて、もう一度試してください。'); }); return; }
+    if(a === 'ntverify'){ var c = (document.getElementById('fcNc').value || '').trim(); ntSay('確かめています…');
+      mapi('/mail/verify', {token:tok, code:c, slot:nt.slot}).then(function(j){ if(!j.ok) throw new Error(j.error);
+        if(nt.slot === 2){ var o = g(LNK, {}); o.email2 = j.email2; p(LNK, o); nt = {step:0, slot:1, addr:'', msg:'✅ 相手のアドレスも登録しました。'}; render(); return; }
+        p(LNK, {email:j.email, t:0, eve:true, morn:true, fam:true}); nt = {step:0, slot:1, addr:'', msg:'✅ 登録できました。前の日の夜8時と当日の朝7時に届きます。'};
+        return mapi('/mail/opt', {token:tok, eve:true, morn:true, fam:true}).then(function(){ if(window.HKmail) HKmail.sync(); render(); });
+      }).catch(function(e){ ntSay(NTERR[e.message] || '確かめられませんでした。'); if(e.message === 'expired'){ nt.step = ln ? 2 : 0; setTimeout(render, 1500); } }); return; }
+    if(a === 'ntback'){ nt = {step:0, slot:1, addr:'', msg:''}; render(); return; }
+    if(a === 'ntadd2'){ nt = {step:2, slot:2, addr:'', msg:''}; render(); return; }
+    if(a === 'ntdel2'){ if(!confirm('相手のアドレスへの送信をやめますか?')) return; mapi('/mail/stop2', {token:tok}).then(function(){ var o = g(LNK, {}); delete o.email2; p(LNK, o); nt.msg = '相手のアドレスへの送信をやめました。'; render(); }).catch(function(){ ntSay('できませんでした。あとで、もう一度試してください。'); }); return; }
+    if(a === 'ntsave'){ var ck = function(id){ var x = document.getElementById(id); return !!(x && x.checked); }, o = {token:tok, eve:ck('fcNe'), morn:ck('fcNm2'), fam:ck('fcNf')};
+      ntSay('保存しています…');
+      mapi('/mail/opt', o).then(function(j){ if(!j.on) throw new Error('off'); var l = g(LNK, {}); l.eve = o.eve; l.morn = o.morn; l.fam = o.fam; p(LNK, l); if(window.HKmail) HKmail.sync(); nt.msg = '✅ 保存しました。' + (o.eve || o.morn ? '' : '夜と朝のお知らせは止まっています。'); render(); })
+        .catch(function(){ ntSay('保存できませんでした。通信を確かめて、もう一度試してください。'); }); }
+  }
   function renderSet(){
     var s = st.set;
     function rows(list, kind, canDel){ return list.map(function(x){ return '<div class="fc-ppl"><i style="background:' + colOf(x.id) + '"></i><input type="text" value="' + esc(x.name) + '" data-fcn="' + kind + ':' + esc(x.id) + '" aria-label="名前" maxlength="12">' + (canDel ? '<button type="button" data-fcdel="' + kind + ':' + esc(x.id) + '">消す</button>' : '') + '</div>'; }).join(''); }
@@ -263,6 +340,7 @@
         : '<p class="fc-hint" style="margin:0;color:var(--fg,#1f3340)">「夫婦で同期する」を始めると、このカレンダーが2人のスマホで自動でそろいます。</p>')
       + '<p class="fc-hint">祖父母のスマホでも、同じ部屋のコードで参加すると、カレンダーを見たり予定を入れたりできます。ただし、見学メモや希望園なども同じように見えます。</p>'
       + '<button type="button" class="fc-btn" data-fc="sync">' + (syncOn() ? '同期の設定・コードを見る' : '夫婦の同期を始める') + '</button></section>';
+    h += noticeCard();
     h += '<section class="fc-card"><h3>🗓 スマホのカレンダーに入れる</h3><p class="fc-hint" style="margin:0">家族カレンダーの予定を、まとめて.icsファイルにします。開くと、スマホのカレンダーアプリに入ります。繰り返しの予定も入ります。持ち物がある予定は、前の日の夜7時にお知らせが鳴ります。</p><button type="button" class="fc-btn" data-fc="ics"' + (evs().length ? '' : ' disabled') + '>📥 カレンダーに入れる(.icsファイル)</button><p class="fc-hint">入れたあとに変えた予定は、もう一度入れ直してください。</p></section>';
     return h;
   }
@@ -364,7 +442,7 @@
     if(a === 'close'){ close(); return; }
     if(a === 'today'){ sel = today(); ym = sel.slice(0, 7); render(); return; }
     if(a === 'prev' || a === 'next'){ var d = pd(ym + '-01'); d.setMonth(d.getMonth() + (a === 'prev' ? -1 : 1)); ym = ymd(d).slice(0, 7); render(); return; }
-    if(a === 'new'){ var pp = st.set.par[0], w0 = only || (pp ? pp.id : 'fam'), k0 = who(w0).k; sheet = {kind:'ev', isNew:true, e:{id:uid(), d:sel, who:w0, cat:(k0 === 'par' || k0 === 'kid' || k0 === 'help') ? 'other' : 'event'}}; render(); view.scrollTop = 0; setTimeout(function(){ var x = document.getElementById('fcT'); if(x) x.focus(); }, 50); return; }
+    if(a === 'new'){ var pp = st.set.par[0], w0 = (only && only !== 'hk') ? only : (pp ? pp.id : 'fam'), k0 = who(w0).k; sheet = {kind:'ev', isNew:true, e:{id:uid(), d:sel, who:w0, cat:(k0 === 'par' || k0 === 'kid' || k0 === 'help') ? 'other' : 'event'}}; render(); view.scrollTop = 0; setTimeout(function(){ var x = document.getElementById('fcT'); if(x) x.focus(); }, 50); return; }
     if(a === 'cancel'){ sheet = null; render(); return; }
     if(a === 'save'){ readEv(); var E = sheet.e; if(!E.title){ E.title = (CATS[who(E.who).k] || CATS.fam).filter(function(c){ return c[0] === E.cat; }).map(function(c){ return c[1]; })[0] || '予定'; }
       if(E.until && E.until < E.d) E.until = ''; st.ev[E.id] = E; save(); sel = E.d; ym = E.d.slice(0, 7); sheet = null; tab = 'cal'; render(); home(); return; }
@@ -376,6 +454,8 @@
     if(a === 'addkid'){ st.set.kids.push({id:'k' + uid(), name:'子ども' + (st.set.kids.length + 1)}); st.setTouched = 1; save(); render(); return; }
     if(a === 'addhelp'){ st.set.help.push({id:'h' + uid(), name:'手伝ってくれる人' + (st.set.help.length + 1)}); st.setTouched = 1; save(); render(); return; }
     if(a === 'ics'){ ics(); return; }
+    if(a === 'bell'){ tab = 'set'; render(); var nc = document.getElementById('fcNt'); if(nc) nc.scrollIntoView({block:'start'}); return; }
+    if(/^nt/.test(a)){ ntAct(a); return; }
     if(a === 'azuke'){ close(); var az = document.querySelector('#uxHome .rm-azuke:not(.rm-sched):not(.rm-niji):not(.rm-ninsho):not(.rm-fam):not(.rm-after)'); if(az) az.click(); return; }
     if(a === 'sync'){ close(); var tp = document.getElementById('tabPlus'); if(tp) tp.click(); setTimeout(function(){ var d5 = document.getElementById('hkD5'); if(d5){ d5.open = true; d5.scrollIntoView({block:'start'}); } }, 250); return; }
     if(a === 'ptjoin'){ close(); var tp2 = document.getElementById('tabPlus'); if(tp2) tp2.click(); setTimeout(function(){ var bx = document.getElementById('hkPtBox'); if(bx){ bx.scrollIntoView({block:'center'}); var ip = document.getElementById('hkPtIn'); if(ip) ip.focus(); } }, 250); return; }
