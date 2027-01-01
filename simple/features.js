@@ -704,7 +704,7 @@ function allTasks(){
 }
 
 /* ===== 保活カレンダー(月のカレンダーで、この日は何があるかを見る) ===== */
-var KIND = {1: ['申込の締切', '🚩'], 2: ['区の予定', '🏛️'], 3: ['やること', '✅'], 4: ['見学', '👀'], 5: ['自分の予定', '⭐'], 6: ['空き数の更新', '🔄']};
+var KIND = {1: ['申込の締切', '🚩'], 2: ['区の予定', '🏛️'], 3: ['やること', '✅'], 4: ['見学', '👀'], 5: ['自分の予定', '⭐'], 6: ['空き数の更新', '🔄'], 7: ['家族の予定', '👪']};
 /* 空き数は、このアプリが、毎月1日と15日の午前10時ごろに、区のページから取り込みます(自動) */
 var NOTES = {'2027-01': '区が、令和9年4月(一次)の申込者数を公表する予定です。区は「今後公開予定」としか発表していません。1月ごろは、このアプリの目安で、区が決めた日ではありません。公表されたら、倍率を差し替えます。'};
 var calY = (new Date()).getFullYear(), calM = (new Date()).getMonth(), calSel = fmt(new Date());
@@ -714,13 +714,16 @@ function dayItems(d){
   allTasks().forEach(function(t){ if(t.due === d) a.push({k: t.own ? 5 : 3, t: t.title, n: t.own ? '自分で足した予定' : '目安の日付', done: !!sched.done[t.id], id: t.own ? t.id : ''}); });
   var dd2 = ymd(d); if((dd2.getDate() === 1 || dd2.getDate() === 15) && d >= '2026-11-01' && d <= '2027-04-30') a.push({k: 6, t: 'このアプリが、区の空き数を取り込む日', n: '午前10時ごろに自動で更新します。区のページの更新が遅いと、古い数字のままのことがあります。'});
   HK.getVisits().forEach(function(v){ if(!v.ex && v.date === d) a.push({k: 4, t: v.name + ' の見学', n: v.area || ''}); });
+  /* 家族カレンダーの予定も、このカレンダーに出す(家族カレンダーは有料なので、有料のときだけ) */
+  if(window.HKFAM && HKFAM.dayEvents) HKFAM.dayEvents(d).forEach(function(f){ a.push({k: 7, t: f.title, n: f.name + (f.t ? ' ・ ' + f.t.replace(/^0/, '') : '') + (f.items ? ' ・ 🎒 ' + f.items : ''), col: f.col, fid: f.id, icon: f.icon, tm: f.t}); });
   return a;
 }
 /* 日付のマスに、予定の文を1行ずつ上から出す(4つまで。5つ以上の日は3つと「他2件」) */
 function calPills(it){
-  var a = it.slice().sort(function(x, y){ return (x.k === 1 ? 0 : x.k === 5 ? 1 : x.k) - (y.k === 1 ? 0 : y.k === 5 ? 1 : y.k); });
+  var RK = {1: 0, 7: 1, 5: 2, 4: 3, 2: 4, 3: 5, 6: 6};
+  var a = it.slice().sort(function(x, y){ return (RK[x.k] - RK[y.k]) || ((x.tm || '') < (y.tm || '') ? -1 : 1); });
   var lab = function(x){ return x.k === 1 ? '締切' : x.k === 6 ? '空き更新' : x.k === 4 ? x.t.replace(/ の見学$/, '') : x.t; };
-  var n = a.length > 4 ? 3 : 4, h = a.slice(0, n).map(function(x){ return '<b class="cp k' + x.k + (x.done ? ' dn' : '') + '">' + esc(lab(x)) + '</b>'; }).join('');
+  var n = a.length > 4 ? 3 : 4, h = a.slice(0, n).map(function(x){ return '<b class="cp k' + x.k + (x.done ? ' dn' : '') + '"' + (x.col ? ' style="background:' + x.col + '"' : '') + '>' + esc(lab(x)) + '</b>'; }).join('');
   if(a.length > n) h += '<b class="cp more">他' + (a.length - n) + '件</b>';
   return h;
 }
@@ -747,6 +750,7 @@ function calCss(){
     + '#hkCal .cal7 .cday .cn{font-size:12.5px;font-weight:700;line-height:20px;height:20px;min-width:20px;align-self:center;text-align:center;border-radius:99px;padding:0 4px;color:var(--fg,#1f3340)}#hkCal .cal7 .cday.c0 .cn,#hkCal .cal7 .cday.hol .cn{color:#d23b2f}#hkCal .cal7 .cday.c6 .cn{color:#2d6fb5}'
     + '#hkCal .cal7 .cday.today .cn{background:var(--accent,#0f8a7a);color:#fff!important}#hkCal .cal7 .cday.sel.sel{background:var(--accent-soft,#dff4ee)!important;box-shadow:inset 0 0 0 2px var(--accent,#0f8a7a)!important}'
     + '#hkCal .cal7 .cp{font-size:10.5px!important;line-height:15px;max-height:15px;padding:0 2px;margin:0 1px}'
+    + '#hkCal .cgap{font-size:10px;font-weight:900;color:#c0392b;line-height:1.1;text-align:center}#hkCal .cgapl{margin:4px 0;padding:6px 10px;border-radius:10px;background:#fdeceb;color:#8a2a20;font-weight:800;font-size:13.5px}'
     + 'body:not(#_):not(#_) #hkCal .cal7 .cday{min-height:78px!important}#hkCal h3 .hn{font-size:12px;color:#d23b2f;margin-left:4px;font-weight:700}';
   document.head.appendChild(c);
 }
@@ -762,20 +766,28 @@ function renderCal(){
     var ds = calY + '-' + pad(calM + 1) + '-' + pad(d), it = dayItems(ds), kinds = {};
     it.forEach(function(x){ kinds[x.k] = 1; });
     var ks = Object.keys(kinds).map(Number).sort();
-    h += '<button type="button" class="cday c' + ((start + d - 1) % 7) + (HOLS[ds] ? ' hol' : '') + (ds === today ? ' today' : '') + (kinds[1] ? ' dl' : '') + (kinds[6] && !kinds[1] ? ' up' : '') + (ds === calSel ? ' sel' : '') + '" data-cd="' + ds + '" aria-label="' + (calM + 1) + '月' + d + '日 ' + it.length + '件' + (kinds[1] ? '(申込の締切)' : '') + '"><span class="cn">' + d + '</span><span class="dots">' + calPills(it) + '</span></button>';
+    h += '<button type="button" class="cday c' + ((start + d - 1) % 7) + (HOLS[ds] ? ' hol' : '') + (ds === today ? ' today' : '') + (kinds[1] ? ' dl' : '') + (kinds[6] && !kinds[1] ? ' up' : '') + (ds === calSel ? ' sel' : '') + '" data-cd="' + ds + '" aria-label="' + (calM + 1) + '月' + d + '日 ' + it.length + '件' + (kinds[1] ? '(申込の締切)' : '') + '"><span class="cn">' + d + '</span><span class="dots">' + calPills(it) + '</span>' + (window.HKFAM && HKFAM.gapMark && HKFAM.gapMark(ds) ? '<span class="cgap">' + HKFAM.gapMark(ds) + '</span>' : '') + '</button>';
   }
-  h += '</div><div class="cleg">' + [5, 1, 6, 2, 3, 4].map(function(k){ return '<span><b class="cp k' + k + '">' + (k === 1 ? '締切' : k === 6 ? '空き更新' : KIND[k][0]) + '</b>' + (k === 1 ? ' 申込の締切日' : k === 6 ? ' 空き数を取り込む日' : '') + '</span>'; }).join('') + '</div>';
+  h += '</div><div class="cleg">' + [5, 1, 6, 2, 3, 4].map(function(k){ return '<span><b class="cp k' + k + '">' + (k === 1 ? '締切' : k === 6 ? '空き更新' : KIND[k][0]) + '</b>' + (k === 1 ? ' 申込の締切日' : k === 6 ? ' 空き数を取り込む日' : '') + '</span>'; }).join('')
+    + (window.HKFAM && HKFAM.people ? HKFAM.people().map(function(x){ return '<span><b class="cp" style="background:' + x.col + '">' + esc(x.name) + '</b></span>'; }).join('') : '') + '</div>';
   var nt = NOTES[calY + '-' + pad(calM + 1)];
   if(nt) h += '<p class="hint" style="margin:0 0 8px">📢 ' + esc(nt) + '</p>';
   var items = dayItems(calSel);
   h += '<h3 style="font-size:16px; margin:8px 0 4px">' + md(calSel) + (HOLS[calSel] ? '<span class="hn">' + esc(HOLS[calSel]) + '</span>' : '') + (daysLeft(calSel) >= 0 ? ' <span class="sc">' + (daysLeft(calSel) === 0 ? '今日' : 'あと' + daysLeft(calSel) + '日') + '</span>' : '') + '</h3>';
   if(!items.length) h += '<p class="hint" style="margin:0">この日の予定は、ありません。</p>';
   var COLK = {1: '#d93a2f', 2: '#2a7fc0', 3: '#2f9a5e', 4: '#c98a00', 5: '#7a5cc8', 6: '#128a8a'};
-  items.forEach(function(x){ h += '<div class="dd cdx"><span class="cbar" style="background:' + COLK[x.k] + '"></span><div class="cdt"><div class="t">' + KIND[x.k][1] + ' ' + esc(x.t) + (x.done ? ' ✔' : '') + '</div><small>' + KIND[x.k][0] + (x.n && x.k !== 5 ? ' / ' + esc(x.n) : '') + '</small></div>' + (x.id ? '<button type="button" class="cdel" data-cdel="' + esc(x.id) + '">消す</button>' : '') + '</div>'; });
+  var gt = window.HKFAM && HKFAM.gap ? HKFAM.gap(calSel) : '';
+  if(gt) h += '<p class="cgapl">⚠️ ' + esc(gt) + '</p>';
+  items.sort(function(x, y){ return x.k === 7 && y.k === 7 ? ((x.tm || '') < (y.tm || '') ? -1 : 1) : 0; });
+  items.forEach(function(x){
+    if(x.k === 7){ h += '<div class="dd cdx"><span class="cbar" style="background:' + x.col + '"></span><div class="cdt"><div class="t">' + (x.icon || '👪') + ' ' + esc(x.t) + '</div><small>' + esc(x.n) + '</small></div><button type="button" class="cdel" data-fedit="' + esc(x.fid) + '">変える</button></div>'; return; }
+    h += '<div class="dd cdx"><span class="cbar" style="background:' + COLK[x.k] + '"></span><div class="cdt"><div class="t">' + KIND[x.k][1] + ' ' + esc(x.t) + (x.done ? ' ✔' : '') + '</div><small>' + KIND[x.k][0] + (x.n && x.k !== 5 ? ' / ' + esc(x.n) : '') + '</small></div>' + (x.id ? '<button type="button" class="cdel" data-cdel="' + esc(x.id) + '">消す</button>' : '') + '</div>'; });
+  if(window.HKFAM && HKFAM.people && HKFAM.people().length) h += '<button type="button" class="primary" data-fadd="1" style="width:100%; margin:10px 0 0">👪 この日に家族の予定を入れる</button>';
   h += '<div class="calform"><div style="font-weight:700; font-size:16px">✏️ 予定を入れる</div><div class="calsteps" style="list-style:none; padding-left:0">① 上で<b>日付をタップ</b> → ② 予定を書く → ③ ボタンを押す</div><div class="calpick">選んでいる日: <b>' + md(calSel) + '</b></div><label class="field" for="hkCalT" style="margin:10px 0 4px">予定の内容</label><input id="hkCalT" type="text" placeholder="例: ○○保育園の見学(10時)"><button type="button" class="primary" id="hkCalA" style="width:100%; margin-top:8px">' + md(calSel) + 'に入れる</button></div>';
   box.innerHTML = h;
 }
 
+window.HKrenderCal = function(){ if($('hkCal')) renderCal(); };
 /* スケジュールの月のカレンダーも、左右のスワイプで月を変える */
 (function(){ var sx = null, sy = 0;
   document.addEventListener('touchstart', function(e){ var g = e.target.closest && e.target.closest('#hkCal .cal7'); if(!g){ sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
@@ -837,7 +849,9 @@ function renderSched(){
   });
 }
 view.addEventListener('click', function(e){
-  var t = e.target, b = t.closest ? t.closest('[data-cm],[data-cd],[data-cdel],#hkCalA') : null; if(!b) return;
+  var t = e.target, b = t.closest ? t.closest('[data-cm],[data-cd],[data-cdel],[data-fedit],[data-fadd],#hkCalA') : null; if(!b) return;
+  if(b.getAttribute('data-fedit')){ if(window.HKFAM) HKFAM.edit(b.getAttribute('data-fedit'), calSel); return; }
+  if(b.getAttribute('data-fadd')){ if(window.HKFAM) HKFAM.add(calSel); return; }
   if(b.getAttribute('data-cdel')){ var did = b.getAttribute('data-cdel'); sched.custom = sched.custom.filter(function(c){ return c.id !== did; }); delete sched.done[did]; sSave(); var y0 = window.scrollY; renderSched(); window.scrollTo(0, y0); return; }
   if(b.getAttribute('data-cm')){ calM += +b.getAttribute('data-cm'); if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } calSel = ''; var f = calY + '-' + pad(calM + 1) + '-01'; calSel = f; renderCal(); }
   else if(b.getAttribute('data-cd') && b.getAttribute('data-cd') === calSel){ var ci = $('hkCalT'); if(ci){ ci.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(function(){ ci.focus(); }, 300); } }
