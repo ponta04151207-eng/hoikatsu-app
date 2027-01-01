@@ -379,7 +379,7 @@
     var r = x.r, d = addD(today(), dayOff), dl = dayOff === 0 ? 'きょう' : dayOff === 1 ? 'あした' : md(d);
     var h = '<div class="ab-g"><span class="nm">' + esc(r[1]) + '</span>';
     h += '<span class="sub">' + (x.out ? '' : esc(r[0]) + '地域 ・ ') + esc(r[2]) + '</span>';
-    if(org) h += '<span class="dist">📏 ' + (x.d === null ? '位置を調べられませんでした' : esc(dFmt(x.d))) + '</span>';
+    if(org) h += '<span class="dist">📏 ' + (x.d === null ? '位置を調べられませんでした' : (x.out ? '直線で約' + x.d.toFixed(1) + 'km' : esc(dFmt(x.d)))) + '</span>';
     if(x.k === 'j'){
       h += '<span class="sub">🚉 ' + esc(r[4]) + '</span>';
       h += '<span class="ab-tag">🏠 児童館</span><span class="ab-tag">' + (r[7] === 'o' ? '未就学児' : '0歳〜18歳') + '</span><span class="ab-tag">無料</span>';
@@ -398,7 +398,7 @@
     } else {
       h += '<span class="ab-tag o">' + esc(r[3]) + '</span><span class="ab-tag o">区外</span>';
       if(r[4]) h += '<span class="sub">🚉 ' + esc(r[4]) + '</span>';
-      h += '<span class="ab-open q">💴 ' + esc(r[5]) + '</span>';
+      h += '<span class="ab-open q">ℹ️ ' + esc(r[5]) + '</span>';
     }
     var pg = x.k === 'j' ? U + r[6] : x.k === 'h' ? U + r[4] : x.k === 'p' ? U + '02247/8946.html' : x.k === 'k' ? (/^https:/.test(r[4]) ? r[4] : U + r[4]) : r[6];
     h += '<div class="ab-act"><a class="btnlike" href="' + esc(pg) + '" target="_blank" rel="noopener">📄 ' + (x.k === 'o' || r[5] === 't' ? '公式ページ' : '区のページ') + '</a>'
