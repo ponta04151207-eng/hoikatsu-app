@@ -13,7 +13,7 @@ Stripeで払う → Stripeがこのサーバーに知らせる → サーバー�
 4. 左の「KV」→「作成」→ 名前 `hoikatsu-subs`。Workerの「設定」→「バインディング」→「KV名前空間」→ 変数名 `SUBS` で、さっきのKVを選ぶ。
 5. Workerの「設定」→「変数とシークレット」に、次を入れる。
    - `ALLOW_ORIGIN` = `https://ponta04151207-eng.github.io`(テキスト)
-   - `APP_URL` = `https://ponta04151207-eng.github.io/hoikatsu-app/hoikatsu.html`(テキスト)
+   - `APP_URL` = `https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html`(テキスト)
    - `STRIPE_SECRET_KEY` = Stripeの「制限付きのAPIキー」(**シークレット**。チャットには書かない)
    - `STRIPE_WEBHOOK_SECRET` = 次の手順で出る `whsec_…`(**シークレット**)
 6. **Stripe**の「開発者」→「Webhook」→「エンドポイントを追加」。
@@ -22,7 +22,7 @@ Stripeで払う → Stripeがこのサーバーに知らせる → サーバー�
    - 出てきた「署名シークレット(whsec_…)」を、手順5の `STRIPE_WEBHOOK_SECRET` に入れる。
 7. Stripeの「設定」→「請求」→「カスタマーポータル」を、有効にする(解約・支払い方法の変更に使います)。
 8. Stripeの「支払いリンク」(毎月490円)を作る。「支払い後の動作」を「自分のサイトにリダイレクト」にして、URLは
-   `https://ponta04151207-eng.github.io/hoikatsu-app/hoikatsu.html?paid={CHECKOUT_SESSION_ID}`
+   `https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html?paid={CHECKOUT_SESSION_ID}`
 9. `features.js` の `API_URL` に、Workerのアドレス(`/webhook`なし)を、`PAYLINK_M` に、手順8のリンクを入れる。`TRIAL` を `false` にする。(ここはClaudeがやります)
 
 ## 確かめ方

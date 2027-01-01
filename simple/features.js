@@ -1110,7 +1110,7 @@ function decodeShare(str){
   return Promise.reject(new Error('x'));
 }
 function shareData(){ return {v: realVisits().filter(function(v){ return !v.ex; }), q: qd}; }
-var SHARE_BASE = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
+var SHARE_BASE = 'https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html';
 $('hkS2').addEventListener('click', function(){
   encodeShare(shareData()).then(function(code){
     var ta = $('hkCode'); ta.hidden = false; ta.value = code; ta.focus(); ta.select();
@@ -1594,7 +1594,7 @@ document.addEventListener('visibilitychange', function(){
 showLock();
 
 /* ===== 設定 ===== */
-var CONTACT = 'info@harikea.com', APP_URL = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/';
+var CONTACT = 'info@harikea.com', APP_URL = 'https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html';
 var tbS = document.createElement('button');
 tbS.type = 'button'; tbS.id = 'tabSet'; tbS.setAttribute('role', 'tab'); tbS.setAttribute('aria-selected', 'false');
 tbS.innerHTML = '<span class="ti">⚙️</span><span>設定</span>';

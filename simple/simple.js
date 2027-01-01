@@ -74,7 +74,7 @@
 (function(){
   'use strict';
   var MAIL = 'info@harikea.com';
-  var APP = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
+  var APP = 'https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html';
   function g(k,d){ try{ var s=localStorage.getItem(k); return s===null?d:JSON.parse(s); }catch(e){ return d; } }
   function p(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }

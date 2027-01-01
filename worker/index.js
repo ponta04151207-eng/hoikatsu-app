@@ -108,7 +108,7 @@ async function onStatus(url, env) {
 async function onPortal(url, env) {
   const s = await status(env, (url.searchParams.get('token') || '').toUpperCase().replace(/[\s-]/g, ''));
   if (!s) return json(env, { error: 'unknown' }, 404);
-  const r = await stripePost(env, 'billing_portal/sessions', { customer: s.customer, return_url: env.APP_URL || 'https://ponta04151207-eng.github.io/hoikatsu-app/' });
+  const r = await stripePost(env, 'billing_portal/sessions', { customer: s.customer, return_url: env.APP_URL || 'https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html' });
   if (!r.url) return json(env, { error: 'portal' }, 502);
   return json(env, { url: r.url });
 }
@@ -181,7 +181,7 @@ async function onRoom(req, url, env) {
    - 締切の7日前・前日・当日、見学の前日、空き数を取り込んだ日(毎月1日・15日)
    送信はBrevo(無料で1日300通まで)。設定: シークレット MAIL_API_KEY、変数 MAIL_FROM(送り主のアドレス)、
    Cronトリガー「0 3 * * *」(日本時間12時)。 */
-const APP_LINK = 'https://ponta04151207-eng.github.io/hoikatsu-app/improved/hoikatsu.html';
+const APP_LINK = 'https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html';
 const MAIL_RE = /^[^\s@<>"',;]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
 async function mailSend(env, to, subject, text) {
   if (!env.MAIL_API_KEY || !env.MAIL_FROM) { mailSend.last = 'no-config'; return false; }
