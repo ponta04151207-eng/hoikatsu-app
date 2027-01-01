@@ -1602,7 +1602,7 @@ function againHtml(own){
   if(own) li.push('申し込んだ日から新しい期間が始まり、その日に請求されます。今の残りの期間(' + esc(unlockUntil()) + 'まで)の返金はありません。');
   li.push('解約は、これまでと同じく「解約・支払い方法の変更」からできます。');
   var bt = function(lk, t){ return lk ? '<a class="buy" href="' + esc(lk) + '" target="_blank" rel="noopener" style="display:block; margin:8px 0 0">' + t + '</a>' : ''; };
-  return '<div class="again" style="margin:12px 0 14px; padding:12px 12px; border:2px solid #2a9d8f; border-radius:16px; background:#f1faf8; text-align:left"><p style="margin:0 0 4px; font-weight:900; font-size:17px; color:#1f6f61; text-align:center">🔁 もう一度契約する</p><p class="hint" style="margin:0 0 2px; text-align:center">プランを選んで、ここから申し込めます。</p>' + noSure() + bt(PAYLINK_M, '毎月プラン ¥490 で始める') + bt(PAYLINK_H, '6ヶ月プラン ¥2,450 で始める(1ヶ月分お得)') + '<ul class="hint" style="margin:10px 0 0; padding-left:1.2em; display:grid; gap:4px">' + li.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul></div>';
+  return '<div class="again" style="margin:12px 0 14px; padding:12px 12px; border:2px solid #2a9d8f; border-radius:16px; background:#f1faf8; text-align:left"><p style="margin:0 0 4px; font-weight:900; font-size:17px; color:#1f6f61; text-align:center">🔁 もう一度契約する</p><p class="hint" style="margin:0 0 2px; text-align:center">プランを選んで、ここから申し込めます。</p>' + noSure() + bt(PAYLINK_M, '毎月プラン ¥490 で始める') + bt(PAYLINK_H, '6ヶ月プラン ¥2,450 で始める') + '<ul class="hint" style="margin:10px 0 0; padding-left:1.2em; display:grid; gap:4px">' + li.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul></div>';
 }
 function renderPaid(){
   var own = unlockActive(), st = TRIAL ? 'お試し中' : (own ? '使えます' : '有料');
