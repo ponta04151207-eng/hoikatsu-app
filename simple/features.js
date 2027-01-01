@@ -737,7 +737,16 @@ function calCss(){
     + '#hkCal .cday.today .cn{background:var(--accent,#0f8a7a);color:#fff;border-radius:99px;align-self:center;padding:0 6px}'
     + '#hkCal .cleg .cp{display:inline-block!important;width:auto;vertical-align:1px;font-size:10.5px!important;padding:0 5px}'
     + '#hkCal .cdx{display:flex;gap:8px;align-items:flex-start}#hkCal .cdx .cdt{flex:1;min-width:0}#hkCal .cdx .cbar{flex:none;width:5px;align-self:stretch;border-radius:4px}'
-    + '#hkCal .cdel{flex:none;min-height:34px;padding:0 10px;font-size:12.5px;border-radius:10px}';
+    + '#hkCal .cdel{flex:none;min-height:34px;padding:0 10px;font-size:12.5px;border-radius:10px}'
+    /* 共有カレンダーアプリのような月表示: 線で区切る・土日の色・祝日・今日の丸 */
+    + '#hkCal .calh{display:flex;align-items:center;justify-content:space-between}#hkCal .calh b{font-size:18px}#hkCal .calh button{border:0!important;background:none!important;font-size:22px;min-width:44px;box-shadow:none!important}'
+    + '#hkCal .cal7.cal7{gap:0!important;border-top:1px solid #e3ebef;margin:0 -14px;touch-action:pan-y}#hkCal .cal7 .wd{padding:5px 0;border-bottom:1px solid #e3ebef;font-size:11px}'
+    + '#hkCal .cal7 .cday.cday,#hkCal .cal7 .cemp{min-height:78px!important;border:0!important;border-radius:0!important;border-right:1px solid #eef3f5!important;border-bottom:1px solid #eef3f5!important;background:var(--surface,#fff)!important;padding:3px 1px 2px!important;box-shadow:none!important}'
+    + '#hkCal .cal7 .cday.c6,#hkCal .cal7 .cemp.c6{border-right:0!important}#hkCal .cal7 .cday.c0{background:#fffafa!important}#hkCal .cal7 .cday.c6{background:#f8fbff!important}'
+    + '#hkCal .cal7 .cday .cn{font-size:12.5px;font-weight:700;line-height:20px;height:20px;min-width:20px;align-self:center;text-align:center;border-radius:99px;padding:0 4px;color:var(--fg,#1f3340)}#hkCal .cal7 .cday.c0 .cn,#hkCal .cal7 .cday.hol .cn{color:#d23b2f}#hkCal .cal7 .cday.c6 .cn{color:#2d6fb5}'
+    + '#hkCal .cal7 .cday.today .cn{background:var(--accent,#0f8a7a);color:#fff!important}#hkCal .cal7 .cday.sel.sel{background:var(--accent-soft,#dff4ee)!important;box-shadow:inset 0 0 0 2px var(--accent,#0f8a7a)!important}'
+    + '#hkCal .cal7 .cp{font-size:10.5px!important;line-height:15px;max-height:15px;padding:0 2px;margin:0 1px}'
+    + '#hkCal h3 .hn{font-size:12px;color:#d23b2f;margin-left:4px;font-weight:700}';
   document.head.appendChild(c);
 }
 function renderCal(){
@@ -746,18 +755,19 @@ function renderCal(){
   var first = new Date(calY, calM, 1), start = first.getDay(), dim = new Date(calY, calM + 1, 0).getDate(), today = fmt(new Date());
   var h = '<div class="calh"><button type="button" data-cm="-1" aria-label="前の月">◀</button><b>' + calY + '年' + (calM + 1) + '月</b><button type="button" data-cm="1" aria-label="次の月">▶</button></div><div class="cal7">';
   '日月火水木金土'.split('').forEach(function(w, i){ h += '<div class="wd' + (i === 0 ? ' su' : i === 6 ? ' sa' : '') + '">' + w + '</div>'; });
-  for(var i = 0; i < start; i++) h += '<div></div>';
+  var HOLS = window.HK_HOL || {};
+  for(var i = 0; i < start; i++) h += '<div class="cemp c' + i + '"></div>';
   for(var d = 1; d <= dim; d++){
     var ds = calY + '-' + pad(calM + 1) + '-' + pad(d), it = dayItems(ds), kinds = {};
     it.forEach(function(x){ kinds[x.k] = 1; });
     var ks = Object.keys(kinds).map(Number).sort();
-    h += '<button type="button" class="cday' + (ds === today ? ' today' : '') + (kinds[1] ? ' dl' : '') + (kinds[6] && !kinds[1] ? ' up' : '') + (ds === calSel ? ' sel' : '') + '" data-cd="' + ds + '" aria-label="' + (calM + 1) + '月' + d + '日 ' + it.length + '件' + (kinds[1] ? '(申込の締切)' : '') + '"><span class="cn">' + d + '</span><span class="dots">' + calPills(it) + '</span></button>';
+    h += '<button type="button" class="cday c' + ((start + d - 1) % 7) + (HOLS[ds] ? ' hol' : '') + (ds === today ? ' today' : '') + (kinds[1] ? ' dl' : '') + (kinds[6] && !kinds[1] ? ' up' : '') + (ds === calSel ? ' sel' : '') + '" data-cd="' + ds + '" aria-label="' + (calM + 1) + '月' + d + '日 ' + it.length + '件' + (kinds[1] ? '(申込の締切)' : '') + '"><span class="cn">' + d + '</span><span class="dots">' + calPills(it) + '</span></button>';
   }
   h += '</div><div class="cleg">' + [5, 1, 6, 2, 3, 4].map(function(k){ return '<span><b class="cp k' + k + '">' + (k === 1 ? '締切' : k === 6 ? '空き更新' : KIND[k][0]) + '</b>' + (k === 1 ? ' 申込の締切日' : k === 6 ? ' 空き数を取り込む日' : '') + '</span>'; }).join('') + '</div>';
   var nt = NOTES[calY + '-' + pad(calM + 1)];
   if(nt) h += '<p class="hint" style="margin:0 0 8px">📢 ' + esc(nt) + '</p>';
   var items = dayItems(calSel);
-  h += '<h3 style="font-size:16px; margin:8px 0 4px">' + md(calSel) + (daysLeft(calSel) >= 0 ? ' <span class="sc">' + (daysLeft(calSel) === 0 ? '今日' : 'あと' + daysLeft(calSel) + '日') + '</span>' : '') + '</h3>';
+  h += '<h3 style="font-size:16px; margin:8px 0 4px">' + md(calSel) + (HOLS[calSel] ? '<span class="hn">' + esc(HOLS[calSel]) + '</span>' : '') + (daysLeft(calSel) >= 0 ? ' <span class="sc">' + (daysLeft(calSel) === 0 ? '今日' : 'あと' + daysLeft(calSel) + '日') + '</span>' : '') + '</h3>';
   if(!items.length) h += '<p class="hint" style="margin:0">この日の予定は、ありません。</p>';
   var COLK = {1: '#d93a2f', 2: '#2a7fc0', 3: '#2f9a5e', 4: '#c98a00', 5: '#7a5cc8', 6: '#128a8a'};
   items.forEach(function(x){ h += '<div class="dd cdx"><span class="cbar" style="background:' + COLK[x.k] + '"></span><div class="cdt"><div class="t">' + KIND[x.k][1] + ' ' + esc(x.t) + (x.done ? ' ✔' : '') + '</div><small>' + KIND[x.k][0] + (x.n && x.k !== 5 ? ' / ' + esc(x.n) : '') + '</small></div>' + (x.id ? '<button type="button" class="cdel" data-cdel="' + esc(x.id) + '">消す</button>' : '') + '</div>'; });
@@ -765,6 +775,11 @@ function renderCal(){
   box.innerHTML = h;
 }
 
+/* スケジュールの月のカレンダーも、左右のスワイプで月を変える */
+(function(){ var sx = null, sy = 0;
+  document.addEventListener('touchstart', function(e){ var g = e.target.closest && e.target.closest('#hkCal .cal7'); if(!g){ sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+  document.addEventListener('touchend', function(e){ if(sx === null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if(Math.abs(dx) > 55 && Math.abs(dy) < 45){ calM += dx < 0 ? 1 : -1; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } calSel = calY + '-' + pad(calM + 1) + '-01'; renderCal(); } }, {passive: true});
+})();
 function renderSched(){
   var nx = nextDeadline(), h = '';
   h += '<section class="panel"><h2>' + CR + ' スケジュール</h2><p class="hint" style="margin:0">令和9年4月入園(認可保育園)の、区の日程です。出典: <a href="' + SRC.url + '" target="_blank" rel="noopener">' + esc(SRC.name) + '</a>(確認日 ' + esc(SRC.checked) + ')。日程は変わることがあるので、区のページも確認してください。</p>';
@@ -824,6 +839,7 @@ view.addEventListener('click', function(e){
   var t = e.target, b = t.closest ? t.closest('[data-cm],[data-cd],[data-cdel],#hkCalA') : null; if(!b) return;
   if(b.getAttribute('data-cdel')){ var did = b.getAttribute('data-cdel'); sched.custom = sched.custom.filter(function(c){ return c.id !== did; }); delete sched.done[did]; sSave(); var y0 = window.scrollY; renderSched(); window.scrollTo(0, y0); return; }
   if(b.getAttribute('data-cm')){ calM += +b.getAttribute('data-cm'); if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } calSel = ''; var f = calY + '-' + pad(calM + 1) + '-01'; calSel = f; renderCal(); }
+  else if(b.getAttribute('data-cd') && b.getAttribute('data-cd') === calSel){ var ci = $('hkCalT'); if(ci){ ci.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(function(){ ci.focus(); }, 300); } }
   else if(b.getAttribute('data-cd')){ calSel = b.getAttribute('data-cd'); renderCal(); var hd = document.querySelector('#hkCal h3'); if(hd && hd.getBoundingClientRect().top > window.innerHeight - 120) hd.scrollIntoView({behavior: 'smooth', block: 'center'}); }
   else if(b.id === 'hkCalA'){
     var tx2 = $('hkCalT').value.trim(); if(!tx2) return;
