@@ -189,12 +189,12 @@
     for(var i = 0; i < 42; i++){
       var dt = new Date(start); dt.setDate(start.getDate() + i); var d = ymd(dt);
       if(i === 35 && dt.getMonth() !== m - 1) break;
-      var L = onDay(d).filter(vis), gp = gap(d);
+      var L = onDay(d).filter(vis), gp = only === 'hk' ? {o:false, m:false} : gap(d);
       var pl = L.map(function(e){ return '<b class="fc-p" style="background:' + colOf(e.who) + '">' + esc(e.title || '予定') + '</b>'; }).concat(showX() ? extra(d).map(function(x){ return '<b class="fc-p hk ' + x.c + '">' + esc(x.t) + '</b>'; }) : []);
       var pn = pl.length > 4 ? 3 : 4, dots = pl.slice(0, pn).join('') + (pl.length > pn ? '<b class="fc-p more">他' + (pl.length - pn) + '件</b>' : '');
       var cls = 'fc-d c' + dt.getDay() + (dt.getMonth() !== m - 1 ? ' out' : '') + (d === today() ? ' td' : '') + (HOL[d] ? ' hol' : '') + ((gp.o || gp.m) ? ' gap' : '') + (d === sel ? ' sel' : '');
       var lab = md(d) + (HOL[d] ? '、' + HOL[d] : '') + (L.length ? '、予定' + L.length + '件' : '') + ((gp.o || gp.m) ? '、' + gapText(gp) : '');
-      h += '<button type="button" class="' + cls + '" data-fcd="' + d + '" aria-label="' + esc(lab) + '"><span class="n">' + dt.getDate() + '</span><span class="fc-dots">' + dots + '</span>' + ((gp.o || gp.m) ? '<span class="g">' + (gp.o && gp.m ? '送迎' : gp.o ? '送り' : '迎え') + '✕</span>' : '') + (itemsOn(d).length ? '<span class="bg" aria-hidden="true">🎒</span>' : '') + '</button>';
+      h += '<button type="button" class="' + cls + '" data-fcd="' + d + '" aria-label="' + esc(lab) + '"><span class="n">' + dt.getDate() + '</span><span class="fc-dots">' + dots + '</span>' + ((gp.o || gp.m) ? '<span class="g">' + (gp.o && gp.m ? '送迎' : gp.o ? '送り' : '迎え') + '✕</span>' : '') + (itemsOn(d).length && only !== 'hk' ? '<span class="bg" aria-hidden="true">🎒</span>' : '') + '</button>';
     }
     h += '</div>';
     return h;
