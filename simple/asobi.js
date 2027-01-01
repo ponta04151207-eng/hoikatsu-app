@@ -515,13 +515,14 @@
     if(rg.indexOf('c:') === 0) return x.out && x.city === rg.slice(2);
     return !x.out && x.r[0] === rg;
   }
+  var hid = 0;
   function list(){
-    var d = addD(today(), dayOff), out = [];
+    var d = addD(today(), dayOff), out = []; hid = 0;
     all().forEach(function(x){
       if(!inKind(x, st.kind) || !inSub(x) || !inReg(x, st.reg)) return;
       if(x.k === 'j') x.op = jOpen(x.r, d);
       if(x.k === 'p') x.op = pOpen(x.r, d);
-      if(st.openOnly && (x.k === 'j' || x.k === 'p') && !x.op.o) return;
+      if(st.openOnly && (x.k === 'j' || x.k === 'p') && !x.op.o){ hid++; return; }
       x.d = dist(x); out.push(x);
     });
     if(org) out.sort(function(a, b){ return (a.d === null ? 1e9 : a.d) - (b.d === null ? 1e9 : b.d); });
@@ -615,7 +616,7 @@
       + '<p class="ab-src" style="margin:0 0 6px">' + (org ? '' : '住所を入れると、近い順に並びます。いまは地域ごとの順です。') + '</p>';
     if(!L.length) h += '<p>この条件の遊び場は、ありませんでした。 <button type="button" data-ab="reset">条件をもどす</button></p>';
     else {
-      h += '<p style="margin:0 0 4px;font-size:13.5px"><b>' + L.length + 'か所</b>あります' + (org ? '(近い順)' : '') + '</p>' + L.slice(0, shown).map(row).join('');
+      h += '<p style="margin:0 0 4px;font-size:13.5px"><b>' + L.length + 'か所</b>あります' + (org ? '(近い順)' : '') + (hid ? '<br><small style="color:var(--muted,#5a7080)">この日はお休みの目安の児童館・プレーパーク ' + hid + 'か所を出していません(上の「開いている日」で切りかえ)</small>' : '') + '</p>' + L.slice(0, shown).map(row).join('');
       if(L.length > shown) h += '<button type="button" class="ab-more" data-ab="more">もっと見る(のこり' + (L.length - shown) + 'か所)</button>';
     }
     h += '</section>';
