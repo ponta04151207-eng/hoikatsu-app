@@ -567,12 +567,7 @@
     KINDS.forEach(function(a){ if(a[0] === st.kind) kd = a; });
     var h = '<div class="ab-top"><button type="button" data-ab="close">‹ もどる</button><b>子どもの遊び場さがし</b></div><div class="ab-in">';
     h += '<section class="ab-card ab-hero"><b>親子で行ける遊び場を、近い順に</b><small>世田谷区の児童館 ' + JIDO.length + '館・おでかけひろば ' + HIRO.length + 'か所・公園 ' + PARK.length + 'か所・プレーパーク ' + PLAY.length + 'か所、区外のおでかけ施設・水遊び場 ' + OUT.length + 'か所(うち水遊びできる場所 ' + all().filter(function(x){ return x.w; }).length + 'か所)</small>'
-      + '<div class="ab-key"><ul>'
-      + '<li><b style="display:inline">児童館</b>: 0歳から18歳まで。乳幼児は保護者と一緒に。曜日ごとに赤ちゃん向けの「ひろば」があります。</li>'
-      + '<li><b style="display:inline">おでかけひろば</b>: 主に0〜3歳の親子が、ゆっくり過ごせる場所。授乳やおむつ替えもでき、子育ての相談もできます。</li>'
-      + '<li><b style="display:inline">公園・プレーパーク</b>: 区が紹介している公園と、都立の大きな公園。プレーパークは木登りや泥んこ遊びができる冒険遊び場です。</li>'
-      + '<li><b style="display:inline">区外のおでかけ</b>: よみうりランドや動物園、水族館、大きな公園など、週末に行ける施設です。料金や休みは公式ページで確かめてください。</li><li><b style="display:inline">💦 水遊び</b>: じゃぶじゃぶ池・流れ・噴水など。ほとんどは夏だけ動きます。期間は区や公園のページで確かめてください。</li>'
-      + '</ul></div></section>'
+      + '<p class="ab-desc" style="background:#fff">下の「さがす条件」で種類と場所を選ぶと、説明と件数が出ます。住所を入れると近い順に並びます。</p></section>'
 
     h += '<section class="ab-card ab-near"><h3>📍 家から近い順に並べる</h3>'
       + '<div style="display:flex;gap:6px"><input id="abAddr" type="search" placeholder="住所(例: 桜新町1-1-1)" value="' + esc(addrText) + '" autocomplete="street-address"><button type="button" class="primary" data-ab="go">近い順</button></div>'
