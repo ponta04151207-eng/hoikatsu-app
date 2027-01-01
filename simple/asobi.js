@@ -506,7 +506,7 @@
     } else {
       h += '<span class="ab-tag o">' + esc(r[3]) + '</span><span class="ab-tag o">区外</span>';
       if(r[4]) h += '<span class="sub">🚉 ' + esc(r[4]) + '</span>';
-      h += '<span class="ab-open q">ℹ️ ' + esc(r[5]) + '</span>';
+      if(r[5]) h += '<span class="ab-open q">ℹ️ ' + esc(r[5]) + '</span>';
     }
     if(x.w) h += '<span class="ab-open w">💦 ' + esc(x.w) + '</span>';
     var pg = x.k === 'j' ? U + r[6] : x.k === 'h' ? U + r[4] : x.k === 'p' ? U + '02247/8946.html' : x.k === 'k' ? (/^https:/.test(r[4]) ? r[4] : U + r[4]) : r[6];
