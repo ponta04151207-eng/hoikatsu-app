@@ -746,7 +746,7 @@ function calCss(){
     + '#hkCal .cal7 .cday .cn{font-size:12.5px;font-weight:700;line-height:20px;height:20px;min-width:20px;align-self:center;text-align:center;border-radius:99px;padding:0 4px;color:var(--fg,#1f3340)}#hkCal .cal7 .cday.c0 .cn,#hkCal .cal7 .cday.hol .cn{color:#d23b2f}#hkCal .cal7 .cday.c6 .cn{color:#2d6fb5}'
     + '#hkCal .cal7 .cday.today .cn{background:var(--accent,#0f8a7a);color:#fff!important}#hkCal .cal7 .cday.sel.sel{background:var(--accent-soft,#dff4ee)!important;box-shadow:inset 0 0 0 2px var(--accent,#0f8a7a)!important}'
     + '#hkCal .cal7 .cp{font-size:10.5px!important;line-height:15px;max-height:15px;padding:0 2px;margin:0 1px}'
-    + '#hkCal h3 .hn{font-size:12px;color:#d23b2f;margin-left:4px;font-weight:700}';
+    + 'body:not(#_):not(#_) #hkCal .cal7 .cday{min-height:78px!important}#hkCal h3 .hn{font-size:12px;color:#d23b2f;margin-left:4px;font-weight:700}';
   document.head.appendChild(c);
 }
 function renderCal(){
