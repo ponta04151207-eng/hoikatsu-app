@@ -778,7 +778,7 @@ function calList(){
     var wd = dt.getDay(), gm = window.HKFAM && HKFAM.gapMark ? HKFAM.gapMark(ds) : '';
     out += '<div class="clh' + (wd === 0 || HOLS[ds] ? ' su' : wd === 6 ? ' sa' : '') + '"><b>' + (dt.getMonth() + 1) + '/' + dt.getDate() + '</b> ' + '日月火水木金土'[wd] + (i === 0 ? ' <em>今日</em>' : i === 1 ? ' <em>明日</em>' : '') + (HOLS[ds] ? ' <small>' + esc(HOLS[ds]) + '</small>' : '') + (gm ? ' <span class="cgapb">' + gm + '</span>' : '') + '</div>';
     it.forEach(function(x){
-      var col = x.k === 7 ? x.col : COLK[x.k], sub = x.k === 7 ? esc(x.n) : KIND[x.k][0];
+      var col = x.k === 7 ? x.col : COLK[x.k], sub = x.k === 7 ? esc(x.n.replace(/ ・ \d{1,2}:\d{2}/, '')) : KIND[x.k][0];
       out += '<div class="clr' + (x.done ? ' dn' : '') + '"><span class="clt">' + (x.tm ? esc(x.tm.replace(/^0/, '')) : '') + '</span><span class="cbar" style="background:' + col + '"></span><div class="cdt"><div class="t">' + esc(x.t) + '</div><small>' + sub + '</small></div>' + (x.k === 7 ? '<button type="button" class="cdel" data-fedit="' + esc(x.fid) + '" data-fday="' + ds + '">変える</button>' : '') + '</div>';
     });
   }
