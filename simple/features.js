@@ -725,7 +725,7 @@ function calLab(x){ var t = x.k === 1 ? '締切' : x.k === 6 ? '空き更新' : 
 function calPills(it){
   var RK = {1: 0, 7: 1, 5: 2, 4: 3, 2: 4, 3: 5, 6: 6};
   var a = it.slice().sort(function(x, y){ return (RK[x.k] - RK[y.k]) || ((x.tm || '') < (y.tm || '') ? -1 : 1); });
-  var n = a.length > 4 ? 3 : 4, h = a.slice(0, n).map(function(x){ var tm = x.k === 7 && x.tm ? '<i>' + esc(x.tm.replace(/^0/, '')) + '</i>' : ''; return '<b class="cp k' + x.k + (x.done ? ' dn' : '') + '"' + (x.col ? ' style="background:' + x.col + '"' : '') + '>' + tm + esc(calLab(x)) + '</b>'; }).join('');
+  var n = a.length > 4 ? 3 : 4, h = a.slice(0, n).map(function(x){ var tm = ''; return '<b class="cp k' + x.k + (a.length <= 2 && x.k !== 1 && x.k !== 6 ? ' w2' : '') + (x.done ? ' dn' : '') + '"' + (x.col ? ' style="background:' + x.col + '"' : '') + '>' + tm + esc(calLab(x)) + '</b>'; }).join('');
   if(a.length > n) h += '<b class="cp more">他' + (a.length - n) + '件</b>';
   return h;
 }
@@ -761,7 +761,7 @@ function calCss(){
     + '#hkCal .cal7 .cday.today .cn{background:var(--accent,#0f8a7a);color:#fff!important}#hkCal .cal7 .cday.sel.sel{background:var(--accent-soft,#dff4ee)!important;box-shadow:inset 0 0 0 2px var(--accent,#0f8a7a)!important}'
     + '#hkCal .cal7 .cp{font-size:10.5px!important;line-height:15px;max-height:15px;padding:0 2px;margin:0 1px}'
     + '#hkCal .cgap{font-size:10px;font-weight:900;color:#c0392b;line-height:1.1;text-align:center}#hkCal .cgapl{margin:4px 0;padding:6px 10px;border-radius:10px;background:#fdeceb;color:#8a2a20;font-weight:800;font-size:13.5px}'
-    + '#hkCal .cal7 .cp.cp{font-size:11px!important;line-height:16px;max-height:16px;padding:0 3px;margin:0 2px 1px;border-radius:4px;text-overflow:ellipsis;font-weight:700}#hkCal .cal7 .cp i{font-style:normal;font-weight:800;opacity:.85;margin-right:2px;font-size:10px}'
+    + '#hkCal .cal7 .cp.cp{font-size:11px!important;line-height:16px;max-height:16px;padding:0 3px;margin:0 2px 1px;border-radius:4px;text-overflow:clip;font-weight:700;letter-spacing:-.02em}#hkCal .cal7 .cp.w2{white-space:normal;word-break:break-all;max-height:30px;line-height:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#hkCal .cal7 .cp i{font-style:normal;font-weight:800;opacity:.85;margin-right:2px;font-size:10px}'
     + '#hkCal .cp.k2,#hkCal .cp.k3,#hkCal .cp.k4,#hkCal .cp.k5{background:#fff!important;border-left:3px solid;padding-left:3px}#hkCal .cp.k2{color:#2a7fc0;border-color:#2a7fc0}#hkCal .cp.k3{color:#2f9a5e;border-color:#2f9a5e}#hkCal .cp.k4{color:#a87400;border-color:#c98a00}#hkCal .cp.k5{color:#6a4cb8;border-color:#7a5cc8}#hkCal .cal7 .cday.sel .cp.k2,#hkCal .cal7 .cday.sel .cp.k3,#hkCal .cal7 .cday.sel .cp.k4,#hkCal .cal7 .cday.sel .cp.k5{background:rgba(255,255,255,.7)!important}'
     + '#hkCal .cal7 .cp.more{color:var(--muted,#5a7080)!important;font-size:10.5px!important;text-align:left;padding-left:4px}'
     + 'body:not(#_):not(#_) #hkCal .cal7 .cday{min-height:78px!important}#hkCal h3 .hn{font-size:12px;color:#d23b2f;margin-left:4px;font-weight:700}';
