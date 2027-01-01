@@ -734,6 +734,7 @@ function calCss(){
   var c = document.createElement('style'); c.id = 'hkCalTxt';
   c.textContent = '#hkCal .cal7{gap:2px!important;max-width:none!important}'
     + '#hkCal .cwhos{display:flex;flex-wrap:wrap;gap:6px}body:not(#_):not(#_) #hkCal .cwho{min-height:36px!important;width:auto!important;padding:4px 12px!important;border-radius:999px!important;border:1.5px solid var(--line,#d7e3e8)!important;background:#fff!important;color:inherit!important;font-size:14px!important;font-weight:700!important;display:inline-flex!important;align-items:center;gap:6px;box-shadow:none!important}body:not(#_):not(#_) #hkCal .cwho.on{border-color:var(--accent,#0f8a7a)!important;background:var(--accent-soft,#dff4ee)!important}#hkCal .cwho i{width:9px;height:9px;border-radius:50%;display:inline-block}'
+    + 'body:not(#_):not(#_) #hkCal .cmail{display:flex!important;align-items:center;gap:10px;width:100%!important;min-height:58px!important;margin:0 0 10px!important;padding:10px 12px!important;border-radius:14px!important;border:2px solid #f0a23a!important;background:linear-gradient(135deg,#fff6e3,#ffecd0)!important;color:#6b3d00!important;text-align:left!important;box-shadow:0 2px 0 #e8b566!important}body:not(#_):not(#_) #hkCal .cmail.on{border-color:#2f9a7e!important;background:#e9f7f1!important;color:#15584a!important;box-shadow:none!important}#hkCal .cmail i{font-style:normal;font-size:24px;flex:none}#hkCal .cmail span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#hkCal .cmail b{font-size:15px;font-weight:900;white-space:nowrap;display:flex;align-items:center;gap:6px}#hkCal .cmail b u{text-decoration:none;font-size:11px;font-weight:800;line-height:1;padding:4px 7px;border-radius:999px;background:#f0a23a;color:#fff;flex:none}#hkCal .cmail.on b u{background:#2f9a7e}#hkCal .cmail small{font-size:12px;line-height:1.45;font-weight:600;opacity:.9}#hkCal .cmail em{font-style:normal;flex:none;font-weight:900;font-size:13px;background:#fff;border-radius:999px;padding:4px 10px}'
     + '#hkCal .cfil{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none}#hkCal .cfil::-webkit-scrollbar{display:none}'
     + 'body:not(#_):not(#_) #hkCal .cf{flex:none;min-height:34px!important;width:auto!important;padding:3px 12px!important;border-radius:999px!important;border:1.5px solid var(--line,#d7e3e8)!important;background:#fff!important;color:inherit!important;font-size:13.5px!important;font-weight:700!important;display:inline-flex!important;align-items:center;gap:5px;box-shadow:none!important;white-space:nowrap}body:not(#_):not(#_) #hkCal .cf.on{border-color:var(--accent,#0f8a7a)!important;background:var(--accent,#0f8a7a)!important;color:#fff!important}#hkCal .cf i{width:9px;height:9px;border-radius:50%;display:inline-block}#hkCal .cf.on i{box-shadow:0 0 0 1.5px #fff}'
     + '#hkCal .cvw{display:flex;gap:4px;margin:0 0 4px;background:#eef4f6;border-radius:12px;padding:3px}body:not(#_):not(#_) #hkCal .cvw button{flex:1;min-height:34px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;font-size:13.5px!important;font-weight:700!important;color:var(--muted,#5a7080)!important;padding:0!important}body:not(#_):not(#_) #hkCal .cvw button.on{background:#fff!important;color:var(--fg,#1f3340)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}body:not(#_):not(#_) #hkCal .cvw button[data-cv=t]{flex:.6}'
@@ -792,6 +793,13 @@ function renderCal(){
   var fp0 = window.HKFAM && HKFAM.people ? HKFAM.people() : [];
   if(calF && calF !== 'hk' && !fp0.some(function(x){ return x.id === calF; })) calF = '';
   var h = '';
+  if(fp0.length && HKFAM.mailState){
+    /* 予定のお知らせメールの入口(家族カレンダーの奥まで行かなくても、ここから登録できる) */
+    var ms = HKFAM.mailState(), when = [ms.eve ? '前日の夜8時' : '', ms.morn ? '当日の朝7時' : ''].filter(Boolean).join('・') || '時間が選ばれていません';
+    h += ms.on ? '<button type="button" class="cmail on" data-cmail="1"><i>🔔</i><span><b>予定のメール<u>お知らせ中</u></b><small>' + when + '<br>' + ms.n + '人に届きます</small></span><em>変える ›</em></button>'
+      : ms.tok ? '<button type="button" class="cmail" data-cmail="1"><i>🔔</i><span><b>予定のメール<u>まだです</u></b><small>前日の夜8時と当日の朝7時に、夫婦2人へ届きます</small></span><em>登録 ›</em></button>'
+      : '<button type="button" class="cmail" data-cmail="1"><i>🔔</i><span><b>予定のメール</b><small>有料プランを買った人のスマホから、2人分のアドレスを登録します</small></span><em>見る ›</em></button>';
+  }
   if(fp0.length){
     h += '<div class="cfil" role="tablist" aria-label="誰の予定を見る">' + [{id:'', name:'全員'}, {id:'hk', name:'🏛 保活'}].concat(fp0).map(function(x){ return '<button type="button" role="tab" class="cf' + (x.id === calF ? ' on' : '') + '" data-cf="' + esc(x.id) + '" aria-selected="' + (x.id === calF) + '">' + (x.col ? '<i style="background:' + x.col + '"></i>' : '') + esc(x.name) + '</button>'; }).join('') + '</div>';
   }
@@ -896,8 +904,9 @@ function renderSched(){
   });
 }
 view.addEventListener('click', function(e){
-  var t = e.target, b = t.closest ? t.closest('[data-cm],[data-cd],[data-cdel],[data-fedit],[data-fadd],[data-cf],[data-cv],#hkCalA') : null; if(!b) return;
+  var t = e.target, b = t.closest ? t.closest('[data-cm],[data-cd],[data-cdel],[data-fedit],[data-fadd],[data-cf],[data-cv],[data-cmail],#hkCalA') : null; if(!b) return;
   if(b.getAttribute('data-fedit')){ if(window.HKFAM) HKFAM.edit(b.getAttribute('data-fedit'), b.getAttribute('data-fday') || calSel); return; }
+  if(b.getAttribute('data-cmail')){ if(window.HKFAM && HKFAM.mail) HKFAM.mail(); return; }
   if(b.hasAttribute('data-cf')){ calF = b.getAttribute('data-cf'); var kp = $('hkCalT') ? $('hkCalT').value : ''; var y4 = window.scrollY; renderCal(); window.scrollTo(0, y4); if($('hkCalT')) $('hkCalT').value = kp; return; }
   if(b.getAttribute('data-cv')){ var v = b.getAttribute('data-cv'); if(v === 't'){ var td = new Date(); calY = td.getFullYear(); calM = td.getMonth(); calSel = fmt(td); calV = 'm'; } else calV = v; var y5 = window.scrollY; renderCal(); window.scrollTo(0, y5); return; }
   if($('hkCalW')) calWho = $('hkCalW').value;

@@ -112,6 +112,9 @@
     add: function(d, title, w){ open(); back = true; sel = d; ym = d.slice(0, 7); newSheet(); if(sheet && sheet.e){ if(title) sheet.e.title = title; if(w){ sheet.e.who = w; var k = who(w).k; sheet.e.cat = (k === 'par' || k === 'kid' || k === 'help') ? 'other' : 'event'; } render(); view.scrollTop = 0; } },
     edit: function(id, d){ var ev = st.ev[id]; if(!ev) return; open(); back = true; sheet = {kind:'ev', isNew:false, e:JSON.parse(JSON.stringify(ev)), on:d}; render(); view.scrollTop = 0; },
     open: function(){ open(); },
+    /* スケジュールの「🔔 予定をメールでお知らせ」から、メールの登録だけの画面を開く。終わったらスケジュールに戻る */
+    mail: function(){ open(); back = true; tab = 'mail'; render(); view.scrollTop = 0; },
+    mailState: function(){ var ln = g(LNK, null), on = function(k){ return !ln || ln[k] === undefined ? true : !!ln[k]; }; return {tok: !!mtok(), on: !!(ln && ln.email), n: ln ? (ln.email ? 1 : 0) + (ln.email2 ? 1 : 0) : 0, eve: on('eve'), morn: on('morn')}; },
     mailItems: function(n){ var out = []; for(var i = 0; i < (n || 60); i++){ var d = add(today(), i); onDay(d).forEach(function(e){ out.push({d:d, t:'【' + who(e.who).name + '】' + (e.title || '予定'), k:'fam', tm:e.t || '', it:e.items || ''}); }); } return out.slice(0, 100); }
   };
   function syncOn(){ var s = g('hoikatsu-improved-sync-v1', null); return !!(s && s.code); }
@@ -408,6 +411,7 @@
 
   function render(){
     if(sheet){ view.innerHTML = sheet.kind === 'ev' ? sheetEv() : sheetSick(); return; }
+    if(tab === 'mail' && prem()){ view.innerHTML = '<div class="fc-top"><button type="button" data-fc="close">‹ もどる</button><b>🔔 予定をメールでお知らせ</b></div><div class="fc-in">' + noticeCard() + '</div>'; return; }
     var h = '<div class="fc-top"><button type="button" data-fc="close">‹ もどる</button><b>' + CR + ' 家族カレンダー</b></div><div class="fc-in">';
     if(!prem()){ view.innerHTML = h + lockView() + '</div>'; return; }
     h += '<div class="fc-tabs" role="tablist">' + [['cal', '📆 カレンダー'], ['sick', '🤒 熱の日'], ['set', '⚙️ 家族・共有']].map(function(t){ return '<button type="button" role="tab" data-fct="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
