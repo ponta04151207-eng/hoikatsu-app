@@ -106,8 +106,10 @@
     dayEvents: function(d){ if(!prem()) return []; return onDay(d).map(function(e){ return {id:e.id, title:e.title || '予定', name:who(e.who).name, col:colOf(e.who), t:e.t || '', items:e.items || '', icon:ICON[e.cat] || '📝'}; }); },
     gap: function(d){ if(!prem()) return ''; var gp = gap(d); return (gp.o || gp.m) ? gapText(gp) : ''; },
     gapMark: function(d){ if(!prem()) return ''; var gp = gap(d); return gp.o && gp.m ? '送迎✕' : gp.o ? '送り✕' : gp.m ? '迎え✕' : ''; },
-    people: function(){ return prem() ? people().map(function(x){ return {name:x.name, col:colOf(x.id)}; }) : []; },
-    add: function(d){ open(); back = true; sel = d; ym = d.slice(0, 7); newSheet(); },
+    people: function(){ return prem() ? people().map(function(x){ return {id:x.id, name:x.name, col:colOf(x.id)}; }) : []; },
+    /* スケジュールの「✏️ 予定を入れる」から、家族の予定をすぐ入れる(有料のときだけ) */
+    quickAdd: function(d, title, w){ if(!prem() || !title) return false; var ww = w || (st.set.par[0] ? st.set.par[0].id : 'fam'), k = who(ww).k; var E = {id:uid(), d:d, who:ww, title:title, cat:(k === 'par' || k === 'kid' || k === 'help') ? 'other' : 'event'}; st.ev[E.id] = E; save(); home(); return true; },
+    add: function(d, title, w){ open(); back = true; sel = d; ym = d.slice(0, 7); newSheet(); if(sheet && sheet.e){ if(title) sheet.e.title = title; if(w){ sheet.e.who = w; var k = who(w).k; sheet.e.cat = (k === 'par' || k === 'kid' || k === 'help') ? 'other' : 'event'; } render(); view.scrollTop = 0; } },
     edit: function(id, d){ var ev = st.ev[id]; if(!ev) return; open(); back = true; sheet = {kind:'ev', isNew:false, e:JSON.parse(JSON.stringify(ev)), on:d}; render(); view.scrollTop = 0; },
     open: function(){ open(); },
     mailItems: function(n){ var out = []; for(var i = 0; i < (n || 60); i++){ var d = add(today(), i); onDay(d).forEach(function(e){ out.push({d:d, t:'【' + who(e.who).name + '】' + (e.title || '予定'), k:'fam', tm:e.t || '', it:e.items || ''}); }); } return out.slice(0, 100); }

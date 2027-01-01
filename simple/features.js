@@ -707,7 +707,7 @@ function allTasks(){
 var KIND = {1: ['申込の締切', '🚩'], 2: ['区の予定', '🏛️'], 3: ['やること', '✅'], 4: ['見学', '👀'], 5: ['自分の予定', '⭐'], 6: ['空き数の更新', '🔄'], 7: ['家族の予定', '👪']};
 /* 空き数は、このアプリが、毎月1日と15日の午前10時ごろに、区のページから取り込みます(自動) */
 var NOTES = {'2027-01': '区が、令和9年4月(一次)の申込者数を公表する予定です。区は「今後公開予定」としか発表していません。1月ごろは、このアプリの目安で、区が決めた日ではありません。公表されたら、倍率を差し替えます。'};
-var calY = (new Date()).getFullYear(), calM = (new Date()).getMonth(), calSel = fmt(new Date());
+var calY = (new Date()).getFullYear(), calM = (new Date()).getMonth(), calSel = fmt(new Date()), calWho = "";
 function dayItems(d){
   var a = [];
   EVENTS.forEach(function(e){ if(e.date === d) a.push({k: e.kind === '締切' ? 1 : 2, t: e.title, n: e.note}); });
@@ -731,6 +731,8 @@ function calCss(){
   if(document.getElementById('hkCalTxt')) return;
   var c = document.createElement('style'); c.id = 'hkCalTxt';
   c.textContent = '#hkCal .cal7{gap:2px!important;max-width:none!important}'
+    + '#hkCal .cwhos{display:flex;flex-wrap:wrap;gap:6px}body:not(#_):not(#_) #hkCal .cwho{min-height:36px!important;width:auto!important;padding:4px 12px!important;border-radius:999px!important;border:1.5px solid var(--line,#d7e3e8)!important;background:#fff!important;color:inherit!important;font-size:14px!important;font-weight:700!important;display:inline-flex!important;align-items:center;gap:6px;box-shadow:none!important}body:not(#_):not(#_) #hkCal .cwho.on{border-color:var(--accent,#0f8a7a)!important;background:var(--accent-soft,#dff4ee)!important}#hkCal .cwho i{width:9px;height:9px;border-radius:50%;display:inline-block}'
+    + 'body:not(#_):not(#_) #hkCal .cmore{min-height:40px!important;width:100%!important;margin-top:8px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--accent,#0f8a7a)!important;font-weight:700!important;font-size:14px!important}'
     + '#hkCal .cday{min-height:64px!important;padding:3px 1px 2px!important;align-items:stretch!important;justify-content:flex-start!important;gap:1px!important;border-radius:9px!important;border-width:1.5px!important;overflow:hidden;min-width:0}'
     + '#hkCal .cday .cn{font-size:13px;line-height:1.2;text-align:center}'
     + '#hkCal .cday .dots{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:1px!important;min-height:0!important;white-space:normal!important;font-size:9.5px!important}'
@@ -782,7 +784,14 @@ function renderCal(){
   items.forEach(function(x){
     if(x.k === 7){ h += '<div class="dd cdx"><span class="cbar" style="background:' + x.col + '"></span><div class="cdt"><div class="t">' + (x.icon || '👪') + ' ' + esc(x.t) + '</div><small>' + esc(x.n) + '</small></div><button type="button" class="cdel" data-fedit="' + esc(x.fid) + '">変える</button></div>'; return; }
     h += '<div class="dd cdx"><span class="cbar" style="background:' + COLK[x.k] + '"></span><div class="cdt"><div class="t">' + KIND[x.k][1] + ' ' + esc(x.t) + (x.done ? ' ✔' : '') + '</div><small>' + KIND[x.k][0] + (x.n && x.k !== 5 ? ' / ' + esc(x.n) : '') + '</small></div>' + (x.id ? '<button type="button" class="cdel" data-cdel="' + esc(x.id) + '">消す</button>' : '') + '</div>'; });
-  if(window.HKFAM && HKFAM.people && HKFAM.people().length) h += '<button type="button" class="primary" data-fadd="1" style="width:100%; margin:10px 0 0">👪 この日に家族の予定を入れる</button>';
+  var fp = window.HKFAM && HKFAM.people ? HKFAM.people() : [];
+  if(fp.length){
+    /* 有料: 入れる場所は1つ。入れた予定は家族カレンダーの予定になり、夫婦で同期・メールにも出る */
+    if(!fp.some(function(x){ return x.id === calWho; })) calWho = fp[0].id;
+    var chips = fp.concat([{id:'fam', name:'家族みんな', col:'#5b6670'}]).map(function(x){ return '<button type="button" class="cwho' + (x.id === calWho ? ' on' : '') + '" data-cwho="' + esc(x.id) + '" aria-pressed="' + (x.id === calWho) + '"><i style="background:' + x.col + '"></i>' + esc(x.name) + '</button>'; }).join('');
+    h += '<div class="calform"><div style="font-weight:700; font-size:16px">✏️ 予定を入れる</div><div class="calpick">選んでいる日: <b>' + md(calSel) + '</b></div><label class="field" for="hkCalT" style="margin:10px 0 4px">予定の内容</label><input id="hkCalT" type="text" placeholder="例: 大阪に出張、○○保育園の見学(10時)"><div class="field" style="margin:10px 0 4px">誰の予定?</div><div class="cwhos">' + chips + '</div><button type="button" class="primary" id="hkCalA" style="width:100%; margin-top:10px">' + md(calSel) + 'に入れる</button><button type="button" class="cmore" data-fadd="1">🚗 送り迎え・持ち物・繰り返しも決める ›</button><p class="hint" style="margin:6px 0 0">入れた予定は家族カレンダーの予定になり、夫婦で同期すると2人のスマホに出ます。</p></div>';
+    box.innerHTML = h; return;
+  }
   h += '<div class="calform"><div style="font-weight:700; font-size:16px">✏️ 予定を入れる</div><div class="calsteps" style="list-style:none; padding-left:0">① 上で<b>日付をタップ</b> → ② 予定を書く → ③ ボタンを押す</div><div class="calpick">選んでいる日: <b>' + md(calSel) + '</b></div><label class="field" for="hkCalT" style="margin:10px 0 4px">予定の内容</label><input id="hkCalT" type="text" placeholder="例: ○○保育園の見学(10時)"><button type="button" class="primary" id="hkCalA" style="width:100%; margin-top:8px">' + md(calSel) + 'に入れる</button></div>';
   box.innerHTML = h;
 }
@@ -849,15 +858,17 @@ function renderSched(){
   });
 }
 view.addEventListener('click', function(e){
-  var t = e.target, b = t.closest ? t.closest('[data-cm],[data-cd],[data-cdel],[data-fedit],[data-fadd],#hkCalA') : null; if(!b) return;
+  var t = e.target, b = t.closest ? t.closest('[data-cm],[data-cd],[data-cdel],[data-fedit],[data-fadd],[data-cwho],#hkCalA') : null; if(!b) return;
   if(b.getAttribute('data-fedit')){ if(window.HKFAM) HKFAM.edit(b.getAttribute('data-fedit'), calSel); return; }
-  if(b.getAttribute('data-fadd')){ if(window.HKFAM) HKFAM.add(calSel); return; }
+  if(b.getAttribute('data-fadd')){ var ft = $('hkCalT'); if(window.HKFAM) HKFAM.add(calSel, ft ? ft.value.trim() : '', calWho); return; }
+  if(b.getAttribute('data-cwho')){ calWho = b.getAttribute('data-cwho'); var keep = $('hkCalT') ? $('hkCalT').value : ''; var y1 = window.scrollY; renderCal(); window.scrollTo(0, y1); if($('hkCalT')) $('hkCalT').value = keep; return; }
   if(b.getAttribute('data-cdel')){ var did = b.getAttribute('data-cdel'); sched.custom = sched.custom.filter(function(c){ return c.id !== did; }); delete sched.done[did]; sSave(); var y0 = window.scrollY; renderSched(); window.scrollTo(0, y0); return; }
   if(b.getAttribute('data-cm')){ calM += +b.getAttribute('data-cm'); if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } calSel = ''; var f = calY + '-' + pad(calM + 1) + '-01'; calSel = f; renderCal(); }
   else if(b.getAttribute('data-cd') && b.getAttribute('data-cd') === calSel){ var ci = $('hkCalT'); if(ci){ ci.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(function(){ ci.focus(); }, 300); } }
   else if(b.getAttribute('data-cd')){ calSel = b.getAttribute('data-cd'); renderCal(); var hd = document.querySelector('#hkCal h3'); if(hd && hd.getBoundingClientRect().top > window.innerHeight - 120) hd.scrollIntoView({behavior: 'smooth', block: 'center'}); }
   else if(b.id === 'hkCalA'){
-    var tx2 = $('hkCalT').value.trim(); if(!tx2) return;
+    var tx2 = $('hkCalT').value.trim(); if(!tx2){ $('hkCalT').focus(); return; }
+    if(window.HKFAM && HKFAM.people && HKFAM.people().length && HKFAM.quickAdd(calSel, tx2, calWho)){ var y3 = window.scrollY; renderCal(); window.scrollTo(0, y3); return; }
     sched.custom.push({id: 'c' + Date.now(), title: tx2, date: calSel}); sSave();
     var y = window.scrollY; renderSched(); window.scrollTo(0, y);
   }
