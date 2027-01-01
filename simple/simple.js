@@ -135,7 +135,7 @@
     var pl=document.querySelector('#viewPaid .plans'); if(!pl) return;
     var cc=document.querySelector('#viewPaid .codecard');
     var t=pl.previousElementSibling&&pl.previousElementSibling.classList.contains('sp-plt')?pl.previousElementSibling:null;
-    if(!cc){ if(t) t.remove(); pl.classList.remove('sp-hide'); return; }
+    if(!cc||cc.classList.contains('cc-again')){ if(t) t.remove(); pl.classList.remove('sp-hide'); return; } /* 解約ずみ・期間切れの人には、プランを開いたまま見せる */
     if(!t){ t=document.createElement('button'); t.type='button'; t.className='sp-plt'; t.textContent='プランを見る・変える ▾'; pl.before(t); pl.classList.add('sp-hide');
       t.addEventListener('click',function(){ var h=pl.classList.toggle('sp-hide'); t.textContent=h?'プランを見る・変える ▾':'プランをとじる ▴'; }); }
   }
