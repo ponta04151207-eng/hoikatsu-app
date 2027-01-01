@@ -372,8 +372,9 @@ export default {
   },
   /* Cronトリガー: 「0 3 * * *」(お昼12時)・「0 11 * * *」(夜8時)・「0 22 * * *」(朝7時) */
   async scheduled(event, env, ctx) {
+    /* 決めた3つの時刻だけ動かす(ほかのトリガーがあっても、メールを何度も送らないように) */
     if (event.cron === '0 11 * * *') ctx.waitUntil(famCron(env, 'eve'));
     else if (event.cron === '0 22 * * *') ctx.waitUntil(famCron(env, 'morn'));
-    else ctx.waitUntil(onCron(env));
+    else if (event.cron === '0 3 * * *') ctx.waitUntil(onCron(env));
   }
 };
