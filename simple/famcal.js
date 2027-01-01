@@ -101,7 +101,16 @@
       else return;
       dirtySync = true;
     },
-    syncDone: function(){ if(!dirtySync) return; dirtySync = false; save(); if(!view.hidden && !sheet) render(); home(); },
+    syncDone: function(){ if(!dirtySync) return; dirtySync = false; save(); if(!view.hidden && !sheet) render(); home(); if(window.HKrenderCal) try{ HKrenderCal(); }catch(e){} },
+    /* スケジュールのカレンダーに出す家族の予定(有料のときだけ) */
+    dayEvents: function(d){ if(!prem()) return []; return onDay(d).map(function(e){ return {id:e.id, who:e.who, title:e.title || '予定', name:who(e.who).name, col:colOf(e.who), t:e.t || '', items:e.items || '', icon:ICON[e.cat] || '📝'}; }); },
+    gap: function(d){ if(!prem()) return ''; var gp = gap(d); return (gp.o || gp.m) ? gapText(gp) : ''; },
+    gapMark: function(d){ if(!prem()) return ''; var gp = gap(d); return gp.o && gp.m ? '送迎✕' : gp.o ? '送り✕' : gp.m ? '迎え✕' : ''; },
+    people: function(){ return prem() ? people().map(function(x){ return {id:x.id, name:x.name, col:colOf(x.id)}; }) : []; },
+    /* スケジュールの「✏️ 予定を入れる」から、家族の予定をすぐ入れる(有料のときだけ) */
+    quickAdd: function(d, title, w){ if(!prem() || !title) return false; var ww = w || (st.set.par[0] ? st.set.par[0].id : 'fam'), k = who(ww).k; var E = {id:uid(), d:d, who:ww, title:title, cat:(k === 'par' || k === 'kid' || k === 'help') ? 'other' : 'event'}; st.ev[E.id] = E; save(); home(); return true; },
+    add: function(d, title, w){ open(); back = true; sel = d; ym = d.slice(0, 7); newSheet(); if(sheet && sheet.e){ if(title) sheet.e.title = title; if(w){ sheet.e.who = w; var k = who(w).k; sheet.e.cat = (k === 'par' || k === 'kid' || k === 'help') ? 'other' : 'event'; } render(); view.scrollTop = 0; } },
+    edit: function(id, d){ var ev = st.ev[id]; if(!ev) return; open(); back = true; sheet = {kind:'ev', isNew:false, e:JSON.parse(JSON.stringify(ev)), on:d}; render(); view.scrollTop = 0; },
     open: function(){ open(); },
     mailItems: function(n){ var out = []; for(var i = 0; i < (n || 60); i++){ var d = add(today(), i); onDay(d).forEach(function(e){ out.push({d:d, t:'【' + who(e.who).name + '】' + (e.title || '予定'), k:'fam', tm:e.t || '', it:e.items || ''}); }); } return out.slice(0, 100); }
   };
@@ -442,12 +451,12 @@
     if(a === 'close'){ close(); return; }
     if(a === 'today'){ sel = today(); ym = sel.slice(0, 7); render(); return; }
     if(a === 'prev' || a === 'next'){ var d = pd(ym + '-01'); d.setMonth(d.getMonth() + (a === 'prev' ? -1 : 1)); ym = ymd(d).slice(0, 7); render(); return; }
-    if(a === 'new'){ var pp = st.set.par[0], w0 = (only && only !== 'hk') ? only : (pp ? pp.id : 'fam'), k0 = who(w0).k; sheet = {kind:'ev', isNew:true, e:{id:uid(), d:sel, who:w0, cat:(k0 === 'par' || k0 === 'kid' || k0 === 'help') ? 'other' : 'event'}}; render(); view.scrollTop = 0; setTimeout(function(){ var x = document.getElementById('fcT'); if(x) x.focus(); }, 50); return; }
-    if(a === 'cancel'){ sheet = null; render(); return; }
+    if(a === 'new'){ newSheet(); return; }
+    if(a === 'cancel'){ sheet = null; if(back){ close(); return; } render(); return; }
     if(a === 'save'){ readEv(); var E = sheet.e; if(!E.title){ E.title = (CATS[who(E.who).k] || CATS.fam).filter(function(c){ return c[0] === E.cat; }).map(function(c){ return c[1]; })[0] || '予定'; }
-      if(E.until && E.until < E.d) E.until = ''; st.ev[E.id] = E; save(); sel = E.d; ym = E.d.slice(0, 7); sheet = null; tab = 'cal'; render(); home(); return; }
-    if(a === 'delall'){ if(!confirm('この予定を消しますか?')) return; delete st.ev[sheet.e.id]; save(); sheet = null; render(); home(); return; }
-    if(a === 'delone'){ var E2 = st.ev[sheet.e.id]; if(E2){ E2.skip = E2.skip || {}; E2.skip[sheet.on] = 1; save(); } sheet = null; render(); home(); return; }
+      if(E.until && E.until < E.d) E.until = ''; st.ev[E.id] = E; save(); sel = E.d; ym = E.d.slice(0, 7); sheet = null; tab = 'cal'; if(back){ close(); return; } render(); home(); return; }
+    if(a === 'delall'){ if(!confirm('この予定を消しますか?')) return; delete st.ev[sheet.e.id]; save(); sheet = null; if(back){ close(); return; } render(); home(); return; }
+    if(a === 'delone'){ var E2 = st.ev[sheet.e.id]; if(E2){ E2.skip = E2.skip || {}; E2.skip[sheet.on] = 1; save(); } sheet = null; if(back){ close(); return; } render(); home(); return; }
     if(a === 'sicknew'){ var k1 = st.set.kids[0]; sheet = {kind:'sick', isNew:true, r:{id:uid(), d:today(), kid:k1 ? k1.id : '', who:st.set.par[0] ? st.set.par[0].id : 'other'}}; render(); view.scrollTop = 0; return; }
     if(a === 'sicksave'){ readSick(); st.sick[sheet.r.id] = sheet.r; save(); sheet = null; tab = 'sick'; render(); return; }
     if(a === 'sickdel'){ if(!confirm('この記録を消しますか?')) return; delete st.sick[sheet.r.id]; save(); sheet = null; render(); return; }
@@ -496,8 +505,10 @@
     a.href = u; a.download = 'hoikatsu-family.ics'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 1500);
   }
 
-  function open(){ sheet = null; tab = 'cal'; sel = today(); ym = sel.slice(0, 7); render(); view.hidden = false; view.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; }
-  function close(){ sheet = null; view.hidden = true; document.documentElement.style.overflow = ''; home(); }
+  function newSheet(){ var pp = st.set.par[0], w0 = (only && only !== 'hk') ? only : (pp ? pp.id : 'fam'), k0 = who(w0).k; sheet = {kind:'ev', isNew:true, e:{id:uid(), d:sel, who:w0, cat:(k0 === 'par' || k0 === 'kid' || k0 === 'help') ? 'other' : 'event'}}; render(); view.scrollTop = 0; setTimeout(function(){ var x = document.getElementById('fcT'); if(x) x.focus(); }, 50); }
+  var back = false; /* スケジュールの画面から予定を入れた・変えたときは、終わったらスケジュールに戻る */
+  function open(){ back = false; sheet = null; tab = 'cal'; sel = today(); ym = sel.slice(0, 7); render(); view.hidden = false; view.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; }
+  function close(){ sheet = null; back = false; view.hidden = true; document.documentElement.style.overflow = ''; home(); if(window.HKrenderCal) try{ HKrenderCal(); }catch(e){} }
   window.addEventListener('popstate', function(){ if(!view.hidden) close(); });
 
   /* トップ: 7日以内の「送迎できる人がいない日」か、明日の持ち物 */
@@ -516,15 +527,8 @@
     bn.after(c);
   }
   /* スケジュールのタブの上に、入口 */
-  function schedCard(){
-    var v = document.getElementById('viewSched'); if(!v || document.getElementById('fcSched')) return;
-    var first = v.querySelector('.panel'); if(!first) return;
-    var gs = prem() ? gapsAhead(14) : [];
-    var c = document.createElement('section'); c.className = 'panel'; c.id = 'fcSched';
-    c.innerHTML = '<h2>📆 家族カレンダー</h2><p class="hint" style="margin:0 0 8px">夫婦・子ども・祖父母の予定を1つに。2人とも送り・迎えができない日を知らせます。夫婦の同期で、2人のスマホにそろいます。</p>' + (gs.length ? '<p style="margin:0 0 8px;color:#c0392b;font-weight:800">⚠️ この2週間で、送迎できる人がいない日が' + gs.length + '日あります</p>' : '') + '<button type="button" class="primary" style="width:100%">家族カレンダーを開く</button>';
-    c.querySelector('button').addEventListener('click', open);
-    first.after(c);
-  }
+  /* スケジュールのタブにあった「家族カレンダーを開く」の枠は出さない(家族の予定は、スケジュールのカレンダーに直接出す) */
+  function schedCard(){ var c = document.getElementById('fcSched'); if(c) c.remove(); }
   function entry(){
     var r = document.querySelector('#uxHome .ux-roadmap');
     if(r && !document.getElementById('fcRm')){
