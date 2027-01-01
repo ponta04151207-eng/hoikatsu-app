@@ -109,7 +109,7 @@ document.addEventListener('click',function(e){const b=e.target.closest('[data-op
 /* 下のメニュー: 文字が入りきらないときは自動で小さくする */
 /* 下のメニュー: 左右に動かせる。端の矢印と影で分かるように。遊び場さがしはトップの入口と同じ画面を開く */
 (function(){const nv=document.querySelector('.ux-nav');if(!nv)return;nv.classList.add('ux-nav-scroll');
-const L=document.createElement('span'),R=document.createElement('span');L.className='nv-arr nv-l';R.className='nv-arr nv-r';L.setAttribute('aria-hidden','true');R.setAttribute('aria-hidden','true');L.innerHTML='<i>‹</i>';R.innerHTML='<i>›</i>';nv.prepend(L);nv.append(R);
+const L=document.createElement('span'),R=document.createElement('span');L.className='nv-arr nv-l';R.className='nv-arr nv-r';L.setAttribute('aria-hidden','true');R.setAttribute('aria-hidden','true');L.innerHTML='<i><b>‹</b></i>';R.innerHTML='<i><b>›</b></i>';nv.prepend(L);nv.append(R);
 function ends(){const m=nv.scrollWidth-nv.clientWidth;nv.classList.toggle('at-start',nv.scrollLeft<6);nv.classList.toggle('at-end',nv.scrollLeft>m-6||m<4);}
 nv.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);setTimeout(ends,300);ends();
 L.addEventListener('click',()=>nv.scrollBy({left:-nv.clientWidth*0.6,behavior:'smooth'}));R.addEventListener('click',()=>nv.scrollBy({left:nv.clientWidth*0.6,behavior:'smooth'}));

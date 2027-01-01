@@ -619,12 +619,12 @@ body .ux-package>h3 .ux-paidbadge{font-size:3.4vw!important}
 /* 下のメニュー: 左右に動かせる(8つ)。右の1つが半分見えて、端に矢印と影が出る */
 body .ux-nav.ux-nav-scroll{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding-left:0!important;padding-right:0!important}
 body .ux-nav.ux-nav-scroll::-webkit-scrollbar{display:none}
-body .ux-nav.ux-nav-scroll>button{flex:0 0 18.6%!important;scroll-snap-align:start}
+body .ux-nav.ux-nav-scroll>button{flex:0 0 21.5%!important;scroll-snap-align:start}
 @media (min-width:560px){body .ux-nav.ux-nav-scroll>button{flex-basis:15%!important}}
 body .ux-nav .nv-arr{position:sticky;z-index:2;flex:0 0 0;width:0;align-self:stretch;pointer-events:none}
 body .ux-nav .nv-l{left:0}body .ux-nav .nv-r{right:0}
-body .ux-nav .nv-arr i{position:absolute;top:0;bottom:0;width:30px;display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:900;color:#2f8f7e;pointer-events:auto;cursor:pointer;transition:opacity .2s}
-body .ux-nav .nv-l i{left:0;background:linear-gradient(90deg,#fff 45%,rgba(255,255,255,0));border-radius:20px 0 0 0}
-body .ux-nav .nv-r i{right:0;background:linear-gradient(270deg,#fff 45%,rgba(255,255,255,0));border-radius:0 20px 0 0;animation:nvpoke 1.6s ease-in-out 3}
+body .ux-nav .nv-arr i{position:absolute;top:0;bottom:0;width:46px;display:grid;place-items:center;font-style:normal;pointer-events:auto;cursor:pointer;transition:opacity .2s}body .ux-nav .nv-arr i::before{content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:#2f8f7e;box-shadow:0 2px 6px #1f5f5240}body .ux-nav .nv-arr i{font-size:20px;font-weight:900;color:#fff;line-height:1}body .ux-nav .nv-arr i{text-indent:0}body .ux-nav .nv-arr i b{position:relative}
+body .ux-nav .nv-l i{left:0;background:linear-gradient(90deg,#fff 55%,rgba(255,255,255,0));border-radius:20px 0 0 0}
+body .ux-nav .nv-r i{right:0;background:linear-gradient(270deg,#fff 55%,rgba(255,255,255,0));border-radius:0 20px 0 0;animation:nvpoke 1.6s ease-in-out 3}
 body .ux-nav.at-start .nv-l i,body .ux-nav.at-end .nv-r i{opacity:0;pointer-events:none}
 @keyframes nvpoke{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
