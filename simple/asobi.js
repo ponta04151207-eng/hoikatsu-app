@@ -461,7 +461,9 @@
     + '.ab-sel{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px}.ab-sel select{flex:1;min-height:42px}'
     + '.ab-sw{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:13.5px;line-height:1.5}.ab-sw input{flex:none;width:22px;height:22px}'
     + '.ab-g{padding:12px 0;border-top:1px solid var(--line,#d6e6ee)}.ab-g:first-of-type{border-top:0}'
-    + '.ab-g .nm{font-weight:800;font-size:15.5px;line-height:1.45}.ab-g .sub{display:block;font-size:12.5px;color:var(--muted,#5a7080);line-height:1.55}'
+    + '.ab-g .nm{display:block;font-weight:900;font-size:19px;line-height:1.4;color:var(--fg,#1f3340);border-left:5px solid var(--accent,#0f8a7a);padding:1px 0 1px 10px;margin-bottom:4px}'
+    + '.ab-g .ad{display:block;font-size:14.5px;font-weight:700;line-height:1.5;color:var(--fg,#1f3340);margin:2px 0 2px}'
+    + '.ab-g .ad em{font-style:normal;display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;margin-right:6px;border-radius:999px;background:#e3f3ef;color:var(--accent,#0f8a7a);vertical-align:1px}.ab-g .sub{display:block;font-size:12.5px;color:var(--muted,#5a7080);line-height:1.55}'
     + '.ab-g .dist{display:block;font-size:13px;font-weight:700;margin-top:2px}'
     + '.ab-tag{display:inline-block;margin:4px 4px 0 0;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--accent-soft,#dff4ee);color:var(--accent,#0f8a7a)}'
     + '.ab-tag.h{background:#fff0d6;color:#7a4c00}.ab-tag.k{background:#e5f4dc;color:#2f6b1d}.ab-tag.o{background:#ece6fb;color:#4b3a8a}'
@@ -532,7 +534,7 @@
   function row(x){
     var r = x.r, d = addD(today(), dayOff), dl = dayOff === 0 ? 'きょう' : dayOff === 1 ? 'あした' : md(d);
     var h = '<div class="ab-g"><span class="nm">' + esc(r[1]) + '</span>';
-    h += '<span class="sub">' + (x.out ? '' : esc(r[0]) + '地域 ・ ') + esc(r[2]) + '</span>';
+    h += '<span class="ad">' + (x.out ? '<em>' + esc(x.city) + '</em>' : '<em>' + esc(r[0]) + '地域</em>') + '📍 ' + esc(x.out ? r[2].replace(/^(東京都|神奈川県)/, '') : r[2]) + '</span>';
     if(org) h += '<span class="dist">📏 ' + (x.d === null ? '位置を調べられませんでした' : (x.out ? '直線で約' + x.d.toFixed(1) + 'km' : esc(dFmt(x.d)))) + '</span>';
     if(x.k === 'j'){
       h += '<span class="sub">🚉 ' + esc(r[4]) + '</span>';
