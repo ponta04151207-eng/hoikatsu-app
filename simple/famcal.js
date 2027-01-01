@@ -459,3 +459,4 @@
   entry(); setTimeout(entry, 900);
   try{ if(/[?&]fam=1/.test(location.search)) setTimeout(open, 1000); }catch(e){}
 })();
+try{ if(/[?&]dbg=1/.test(location.search)) setInterval(function(){ var c = document.querySelector('.fc-cal .fc-d'); if(c){ var s = getComputedStyle(c); document.title = 'DBG mh=' + s.minHeight + ' h=' + s.height + ' d=' + s.display + ' grid=' + getComputedStyle(c.parentNode).gridAutoRows + '/' + getComputedStyle(c.parentNode).gridTemplateRows; } }, 1500); }catch(e){}
