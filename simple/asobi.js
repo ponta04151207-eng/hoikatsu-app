@@ -413,7 +413,7 @@
   function all(){
     return JIDO.map(function(r){ return {k:'j', r:r, a:r[2]}; }).concat(HIRO.map(function(r){ return {k:'h', r:r, a:r[2]}; }))
       .concat(PLAY.map(function(r){ return {k:'p', r:r, a:r[2]}; })).concat(PARK.map(function(r){ return {k:'k', r:r, a:r[2], w:r[6]}; }))
-      .concat(OUT.map(function(r){ return {k:'o', r:['区外', r[0], r[1], r[2], r[3], r[4], r[5], r[6]], a:r[1], out:true, w:r[6]}; }));
+      .concat(OUT.map(function(r){ return {k:'o', r:['区外', r[0], r[1], r[2], r[3], r[4], r[5], r[6]], a:r[1], out:true, w:r[6], city:city(r[1]), og:oGrp(r[2])}; }));
   }
   function geoAll(done){
     var seen = {}, list = all().map(function(x){ return (x.out ? '!' : '') + gAddr(x.a); }).filter(function(a){ if(seen[a] || geo[a.replace(/^!/, '')] !== undefined) return false; seen[a] = 1; return true; });
@@ -449,11 +449,16 @@
     + '.ab-near input{flex:1;min-width:0;min-height:44px}.ab-near .r{display:flex;gap:6px;margin-top:6px}.ab-near button{min-height:42px;padding:0 12px;font-size:14px;white-space:nowrap;border-radius:14px}'
     + '.ab-hint{font-size:12px;color:var(--muted,#5a7080);line-height:1.6;margin:6px 0 0}'
     + '.ab-st{font-size:13px;line-height:1.6;margin:6px 0 0;font-weight:700;color:var(--accent,#0f8a7a)}'
-    + '.ab-seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.ab-seg button{flex:1;min-height:40px;padding:4px 8px;border-radius:12px;font-size:13.5px;font-weight:700;background:var(--field,#f5fafc);border:1.5px solid var(--line,#d6e6ee);color:var(--fg,#1f3340)}'
+    + '.ab-h4{margin:14px 0 0;font-size:13.5px;font-weight:800;color:var(--fg,#1f3340)}'
+    + '.ab-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 0}.ab-seg button{min-height:52px;padding:4px 4px;border-radius:12px;font-size:13.5px;font-weight:700;line-height:1.25;background:var(--field,#f5fafc);border:1.5px solid var(--line,#d6e6ee);color:var(--fg,#1f3340)}.ab-seg button small{display:block;font-size:11.5px;font-weight:600;opacity:.8;margin-top:2px}'
+    + '.ab-desc{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--field,#f5fafc);font-size:13px;line-height:1.55}'
+    + '.ab-sub{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}.ab-sub button{min-height:36px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;background:#fff;border:1.5px solid var(--line,#d6e6ee);color:var(--fg,#1f3340)}.ab-sub button small{font-weight:600;opacity:.75}'
+    + '.ab-sub button[aria-pressed="true"]{background:var(--accent,#0f8a7a);border-color:var(--accent,#0f8a7a);color:#fff}'
+    + '.ab-now{margin:10px 0 0;font-size:13px;line-height:1.6}.ab-now button,.ab-card p button[data-ab="reset"]{min-height:32px;padding:2px 10px;margin-left:4px;border-radius:10px;font-size:12.5px}'
     + '.ab-seg button[aria-pressed="true"]{background:var(--accent,#0f8a7a);border-color:var(--accent,#0f8a7a);color:#fff}'
     + '.ab-days{display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding-bottom:2px}.ab-days button{flex:none;min-height:40px;padding:4px 10px;border-radius:12px;font-size:13px;font-weight:700;background:var(--field,#f5fafc);border:1.5px solid var(--line,#d6e6ee);color:var(--fg,#1f3340)}'
     + '.ab-days button[aria-pressed="true"]{background:#f3a530;border-color:#f3a530;color:#fff}'
-    + '.ab-sel{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}.ab-sel select{flex:1;min-height:42px}'
+    + '.ab-sel{display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:14px}.ab-sel select{flex:1;min-height:42px}'
     + '.ab-sw{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:13.5px;line-height:1.5}.ab-sw input{flex:none;width:22px;height:22px}'
     + '.ab-g{padding:12px 0;border-top:1px solid var(--line,#d6e6ee)}.ab-g:first-of-type{border-top:0}'
     + '.ab-g .nm{font-weight:800;font-size:15.5px;line-height:1.45}.ab-g .sub{display:block;font-size:12.5px;color:var(--muted,#5a7080);line-height:1.55}'
@@ -468,12 +473,52 @@
     + '.ab-src{font-size:12px;color:var(--muted,#5a7080);line-height:1.6;margin:10px 0 0}.ab-src a{color:inherit}';
   document.head.appendChild(css);
 
+  /* 区外の区・市 と 種類のまとめ */
+  function city(a){ var m = /^(?:東京都|神奈川県|埼玉県|千葉県)?(.+?[区市])/.exec(a); return m ? m[1] : 'そのほか'; }
+  function oGrp(k){
+    if(/水遊びのある公園/.test(k)) return 'wat';
+    if(/水族館/.test(k)) return 'aq';
+    if(/動物|昆虫|ふれあう|乗馬/.test(k)) return 'zoo';
+    if(/科学|ミュージアム|博物館|美術館|プラネタリウム/.test(k)) return 'mus';
+    if(/屋内/.test(k)) return 'in';
+    if(/公園|アスレチック|プレーパーク/.test(k)) return 'big';
+    return 'amu';
+  }
+  var REGS = ['世田谷', '北沢', '玉川', '砧', '烏山'];
+  /* タブ: [値, 名前, 説明] */
+  var KINDS = [
+    ['all', 'すべて', '世田谷区の児童館・ひろば・公園と、区外のおでかけ先をまとめて出します。'],
+    ['j', '🏠 児童館', '世田谷区の児童館。0歳から18歳まで無料で、雨の日も遊べます。乳幼児向けの「ひろば」の曜日つき。'],
+    ['h', '🧸 ひろば', '世田谷区のおでかけひろば。主に0〜3歳の親子向けで無料。授乳・おむつ替え・子育ての相談ができます。'],
+    ['k', '🌳 公園', '世田谷区の公園と都立公園、木登りや泥んこ遊びのプレーパーク。どれも無料です。'],
+    ['w', '💦 水遊び', 'じゃぶじゃぶ池・流れ・噴水・夏のプールがあるところ。ほとんどは夏だけなので、期間を確かめてください。'],
+    ['o', '🚗 区外', '遊園地・動物園・水族館・科学館・大きな公園など、週末のおでかけ先。料金や休みは公式ページで確かめてください。']
+  ];
+  /* くわしい絞り込み: タブごとに [値, 名前, 判定] */
+  var SUBS = {
+    k: [['kk', '🌳 区の公園', function(x){ return x.k === 'k' && x.r[5] !== 't'; }], ['kt', '🏞️ 都立公園', function(x){ return x.k === 'k' && x.r[5] === 't'; }], ['kp', '🛝 プレーパーク', function(x){ return x.k === 'p'; }], ['kw', '💦 水遊びあり', function(x){ return !!x.w; }]],
+    w: [['win', '🏠 世田谷区内', function(x){ return !x.out; }], ['wout', '🚗 区外', function(x){ return !!x.out; }]],
+    o: [['amu', '🎡 遊園地・テーマパーク', function(x){ return x.og === 'amu'; }], ['zoo', '🦁 動物園・ふれあい', function(x){ return x.og === 'zoo'; }], ['aq', '🐟 水族館', function(x){ return x.og === 'aq'; }], ['mus', '🔬 科学館・ミュージアム', function(x){ return x.og === 'mus'; }], ['big', '🌳 大きな公園・アスレチック', function(x){ return x.og === 'big'; }], ['in', '🧸 屋内あそび場', function(x){ return x.og === 'in'; }], ['wat', '💦 水遊びの公園', function(x){ return x.og === 'wat'; }]]
+  };
+  function inKind(x, kd){
+    if(kd === 'w') return !!x.w;
+    return kd === 'all' || kd === x.k || (kd === 'k' && x.k === 'p');
+  }
+  function inSub(x){
+    var L = SUBS[st.kind]; if(!L || !st.sub) return true;
+    for(var i = 0; i < L.length; i++) if(L[i][0] === st.sub) return L[i][2](x);
+    return true;
+  }
+  function inReg(x, rg){
+    if(!rg) return true;
+    if(rg === '区外') return !!x.out;
+    if(rg.indexOf('c:') === 0) return x.out && x.city === rg.slice(2);
+    return !x.out && x.r[0] === rg;
+  }
   function list(){
     var d = addD(today(), dayOff), out = [];
     all().forEach(function(x){
-      if(st.kind === 'w'){ if(!x.w) return; }
-      else if(st.kind !== 'all' && st.kind !== x.k && !(st.kind === 'k' && x.k === 'p')) return;
-      if(st.reg && x.r[0] !== st.reg) return;
+      if(!inKind(x, st.kind) || !inSub(x) || !inReg(x, st.reg)) return;
       if(x.k === 'j') x.op = jOpen(x.r, d);
       if(x.k === 'p') x.op = pOpen(x.r, d);
       if(st.openOnly && (x.k === 'j' || x.k === 'p') && !x.op.o) return;
@@ -518,7 +563,8 @@
   document.body.appendChild(view);
 
   function render(){
-    var L = list(), t0 = today();
+    var L = list(), t0 = today(), AL = all(), kd = KINDS[0];
+    KINDS.forEach(function(a){ if(a[0] === st.kind) kd = a; });
     var h = '<div class="ab-top"><button type="button" data-ab="close">‹ もどる</button><b>子どもの遊び場さがし</b></div><div class="ab-in">';
     h += '<section class="ab-card ab-hero"><b>親子で行ける遊び場を、近い順に</b><small>世田谷区の児童館 ' + JIDO.length + '館・おでかけひろば ' + HIRO.length + 'か所・公園 ' + PARK.length + 'か所・プレーパーク ' + PLAY.length + 'か所、区外のおでかけ施設・水遊び場 ' + OUT.length + 'か所(うち水遊びできる場所 ' + all().filter(function(x){ return x.w; }).length + 'か所)</small>'
       + '<div class="ab-key"><ul>'
@@ -532,12 +578,36 @@
       + '<div style="display:flex;gap:6px"><input id="abAddr" type="search" placeholder="住所(例: 桜新町1-1-1)" value="' + esc(addrText) + '" autocomplete="street-address"><button type="button" class="primary" data-ab="go">近い順</button></div>'
       + '<div class="r"><button type="button" data-ab="gps" style="flex:1">📍 いまいる場所から</button>' + (org ? '<button type="button" data-ab="off">解除</button>' : '') + '</div>'
       + '<p class="ab-st" id="abSt" role="status">' + esc(orgSt) + '</p>'
-      + '<p class="ab-hint">入力した住所は、場所を調べるために、国土地理院の地図検索に送られます。保存はしません。距離は直線の目安です。</p>'
+      + '<p class="ab-hint">入力した住所は、場所を調べるために、国土地理院の地図検索に送られます。保存はしません。距離は直線の目安です。</p></section>';
+    var near = h.slice(h.indexOf('<section class="ab-card ab-near">')); h = h.slice(0, h.indexOf('<section class="ab-card ab-near">'));
+    h += '<section class="ab-card ab-filt"><h3>🔎 さがす条件</h3>'
+      + '<h4 class="ab-h4" style="margin-top:6px">① 何をさがしますか</h4>'
       + '<div class="ab-seg" role="group" aria-label="種類">'
-      + [['all','すべて'],['j','🏠 児童館'],['h','🧸 ひろば'],['k','🌳 公園'],['w','💦 水遊び'],['o','🚗 区外']].map(function(a){ return '<button type="button" data-ab="kind" data-v="' + a[0] + '" aria-pressed="' + (st.kind === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>'
-      + '<div class="ab-sel"><label for="abReg">地域</label><select id="abReg"><option value="">すべての地域</option>'
-      + ['世田谷', '北沢', '玉川', '砧', '烏山', '区外'].map(function(a){ return '<option value="' + a + '"' + (a === st.reg ? ' selected' : '') + '>' + (a === '区外' ? '世田谷区の外' : a) + '</option>'; }).join('') + '</select></div>'
-      + '</section>';
+      + KINDS.map(function(a){ var n = AL.filter(function(x){ return inKind(x, a[0]); }).length; return '<button type="button" data-ab="kind" data-v="' + a[0] + '" aria-pressed="' + (st.kind === a[0]) + '">' + a[1] + '<small>' + n + 'か所</small></button>'; }).join('') + '</div>'
+      + '<p class="ab-desc">' + esc(kd[2]) + '</p>';
+    if(SUBS[st.kind]){
+      var base = AL.filter(function(x){ return inKind(x, st.kind) && inReg(x, st.reg); });
+      h += '<h4 class="ab-h4">② もっとしぼる</h4><div class="ab-sub" role="group" aria-label="くわしい種類">'
+        + '<button type="button" data-ab="sub" data-v="" aria-pressed="' + !st.sub + '">ぜんぶ <small>' + base.length + '</small></button>'
+        + SUBS[st.kind].map(function(a){ var n = base.filter(a[2]).length; if(!n && st.sub !== a[0]) return ''; return '<button type="button" data-ab="sub" data-v="' + a[0] + '" aria-pressed="' + (st.sub === a[0]) + '">' + a[1] + ' <small>' + n + '</small></button>'; }).join('') + '</div>';
+    }
+    var rb = AL.filter(function(x){ return inKind(x, st.kind) && inSub(x); });
+    var inN = {}, cN = {}, outN = 0;
+    rb.forEach(function(x){ if(x.out){ outN++; cN[x.city] = (cN[x.city] || 0) + 1; } else inN[x.r[0]] = (inN[x.r[0]] || 0) + 1; });
+    var cities = Object.keys(cN).sort(function(a, b){ return cN[b] - cN[a] || (a < b ? -1 : 1); });
+    var opt = function(v, lb, n){ return '<option value="' + esc(v) + '"' + (v === (st.reg || '') ? ' selected' : '') + '>' + esc(lb) + (n === undefined ? '' : '(' + n + ')') + '</option>'; };
+    h += '<h4 class="ab-h4">' + (SUBS[st.kind] ? '③' : '②') + ' 場所でしぼる</h4><div class="ab-sel"><select id="abReg" aria-label="場所">' + opt('', 'すべての場所', rb.length);
+    var hasIn = REGS.some(function(r){ return inN[r] || st.reg === r; });
+    if(hasIn) h += '<optgroup label="世田谷区の中(地域)">' + REGS.map(function(r){ return inN[r] || st.reg === r ? opt(r, r + '地域', inN[r] || 0) : ''; }).join('') + '</optgroup>';
+    if(outN || st.reg === '区外') h += '<optgroup label="世田谷区の外">' + opt('区外', '区外すべて', outN) + cities.map(function(c){ return opt('c:' + c, c, cN[c]); }).join('') + '</optgroup>';
+    if(st.reg && st.reg.indexOf('c:') === 0 && !cN[st.reg.slice(2)]) h += '<optgroup label="世田谷区の外">' + opt(st.reg, st.reg.slice(2), 0) + '</optgroup>';
+    h += '</select></div>';
+    var chips = [];
+    if(st.sub && SUBS[st.kind]) SUBS[st.kind].forEach(function(a){ if(a[0] === st.sub) chips.push(a[1]); });
+    if(st.reg) chips.push(st.reg === '区外' ? '区外すべて' : st.reg.indexOf('c:') === 0 ? st.reg.slice(2) : st.reg + '地域');
+    if(chips.length) h += '<p class="ab-now">いまの条件: ' + esc(kd[1]) + ' ・ ' + chips.map(esc).join(' ・ ') + ' <button type="button" data-ab="reset">条件をもどす</button></p>';
+    h += '</section>' + near;
+
 
     if(st.kind === 'all' || st.kind === 'j' || st.kind === 'k'){
       h += '<section class="ab-card"><h3>📅 児童館・プレーパークが開いている日</h3><div class="ab-days" role="group" aria-label="日にち">';
@@ -548,9 +618,9 @@
 
     h += '<section class="ab-card"><h3>🧸 遊び場の一覧</h3>'
       + '<p class="ab-src" style="margin:0 0 6px">' + (org ? '' : '住所を入れると、近い順に並びます。いまは地域ごとの順です。') + '</p>';
-    if(!L.length) h += '<p>この条件の遊び場は、ありませんでした。</p>';
+    if(!L.length) h += '<p>この条件の遊び場は、ありませんでした。 <button type="button" data-ab="reset">条件をもどす</button></p>';
     else {
-      h += '<p style="margin:0 0 4px;font-size:13.5px"><b>' + L.length + 'か所</b>あります</p>' + L.slice(0, shown).map(row).join('');
+      h += '<p style="margin:0 0 4px;font-size:13.5px"><b>' + L.length + 'か所</b>あります' + (org ? '(近い順)' : '') + '</p>' + L.slice(0, shown).map(row).join('');
       if(L.length > shown) h += '<button type="button" class="ab-more" data-ab="more">もっと見る(のこり' + (L.length - shown) + 'か所)</button>';
     }
     h += '</section>';
@@ -577,7 +647,9 @@
     if(a === 'close'){ close(); return; }
     if(a === 'more'){ shown += 20; render(); return; }
     if(a === 'off'){ org = null; orgSt = ''; render(); return; }
-    if(a === 'kind'){ st.kind = b.getAttribute('data-v'); p(K, st); shown = 10; render(); return; }
+    if(a === 'kind'){ st.kind = b.getAttribute('data-v'); st.sub = ''; p(K, st); shown = 10; render(); return; }
+    if(a === 'sub'){ st.sub = b.getAttribute('data-v'); p(K, st); shown = 10; render(); return; }
+    if(a === 'reset'){ st.sub = ''; st.reg = ''; p(K, st); shown = 10; render(); return; }
     if(a === 'day'){ dayOff = +b.getAttribute('data-v'); shown = 10; render(); return; }
     if(a === 'go'){
       if(busy) return;
