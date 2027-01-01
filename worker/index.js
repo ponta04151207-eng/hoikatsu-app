@@ -180,7 +180,7 @@ async function onRoom(req, url, env) {
    有料プランの人がメールアドレスを登録すると、毎日お昼に、必要なときだけメールを送る。
    - 締切の7日前・前日・当日、見学の前日、空き数を取り込んだ日(毎月1日・15日)
    送信はBrevo(無料で1日300通まで)。設定: シークレット MAIL_API_KEY、変数 MAIL_FROM(送り主のアドレス)、
-   Cronトリガー「0 3 * * *」(日本時間12時)。 */
+   Cronトリガー「0 3 * * *」(日本時間12時)・「0 11 * * *」(夜8時)・「0 22 * * *」(朝7時)。 */
 const APP_LINK = 'https://ponta04151207-eng.github.io/hoikatsu-app/simple/hoikatsu.html';
 const MAIL_RE = /^[^\s@<>"',;]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
 async function mailSend(env, to, subject, text) {
@@ -262,7 +262,7 @@ async function onMail(req, url, env) {
     await env.SUBS.put('mu:' + token, JSON.stringify(Object.assign(pv, { email: v.email, items: pv.items || [] })));
     const list = await mailList(env); if (list.indexOf(token) < 0) { list.push(token); await mailListSet(env, list); }
     await mailSend(env, v.email, '【保活アプリ】メール通知を登録しました',
-      'メール通知の登録が終わりました。\n締切の7日前・前日・当日、見学の前日、区の空き数を更新した日(毎月1日・15日)に、お知らせします。\n迷惑メールに入らないよう、このアドレスを連絡先に入れておくと安心です。' + footer(await offLink(env, token)));
+      'メール通知の登録が終わりました。\n区の締切や見学の日などを、お知らせがある日だけお送りします。\n家族カレンダーの「家族・共有」で、前の日の夜8時・当日の朝7時のお知らせと、夫婦2人目のアドレスも選べます。\n迷惑メールに入らないよう、このアドレスを連絡先に入れておくと安心です。' + footer(await offLink(env, token)));
     return json(env, { ok: true, email: v.email });
   }
   if (url.pathname === '/mail/status') {

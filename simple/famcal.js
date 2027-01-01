@@ -390,7 +390,7 @@
   function lockView(){
     var dummyDays = '';
     for(var i = 0; i < 35; i++){ var r = (i * 7) % 5; dummyDays += '<div class="fc-d"><span class="n">' + ((i % 31) + 1) + '</span><span class="fc-dots">' + (r === 1 ? '<i style="background:' + COL[0] + '"></i><i style="background:' + COL[1] + '"></i>' : r === 3 ? '<i style="background:' + COL[2] + '"></i>' : '') + '</span>' + (i === 17 ? '<span class="g">迎え✕</span>' : '') + '</div>'; }
-    return '<section class="fc-card"><h3>📆 夫婦・子ども・祖父母の予定を、1つのカレンダーに</h3><ul class="fc-hint" style="padding-left:18px;margin:0;font-size:13.5px;line-height:1.8;color:var(--fg,#1f3340)"><li>夫婦それぞれの予定を色分け</li><li>2人とも送り・迎えができない日を知らせる</li><li>子どもの行事・健診・予防接種・習い事</li><li>前の日に「明日の持ち物」</li><li>毎週・毎月の繰り返し</li><li>熱を出した日と、休んだ人の回数の記録</li><li>夫婦の同期で2人のスマホにそろう(祖父母も参加できます)</li><li>スマホのカレンダーに入れる</li></ul></section>'
+    return '<section class="fc-card"><h3>📆 夫婦・子ども・祖父母の予定を、1つのカレンダーに</h3><ul class="fc-hint" style="padding-left:18px;margin:0;font-size:13.5px;line-height:1.8;color:var(--fg,#1f3340)"><li>区の締切・結果の日・見学の日が、自動で入る</li><li>前の日の夜8時と当日の朝7時に、夫婦2人へメールでお知らせ</li><li>夫婦それぞれの予定を色分け</li><li>2人とも送り・迎えができない日を知らせる</li><li>子どもの行事・健診・予防接種・習い事</li><li>前の日に「明日の持ち物」</li><li>毎週・毎月の繰り返し</li><li>熱を出した日と、休んだ人の回数の記録</li><li>夫婦の同期で2人のスマホにそろう(祖父母も参加できます)</li><li>スマホのカレンダーに入れる</li></ul></section>'
       + '<section class="fc-card"><div class="fc-lock"><span class="fc-pin">🔒 有料プラン</span><div class="fc-blur" aria-hidden="true"><div class="fc-grid">' + dummyDays + '</div></div></div>'
       + '<button type="button" class="primary fc-btn" data-fc="paid">有料プランを見る</button>'
       + '<p class="fc-hint" style="margin-top:10px">👪 夫婦のどちらかが有料プランなら、もう1人は料金なしで使えます。相手から部屋のコードをもらって、参加してください。</p>'

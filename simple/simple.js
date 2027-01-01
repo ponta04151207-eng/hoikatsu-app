@@ -168,7 +168,9 @@
   function lineRender(){
     var b=document.getElementById('spLine'); if(!b) return;
     var X=window.HKX, tok=X&&X.tok(), m='<p class="sp-lm" role="status"></p>';
-    var what='<ul class="sp-lw"><li>締切の7日前・前日・当日</li><li>見学の前日</li><li>区の空き数を更新した日(毎月1日・15日)</li></ul><p class="sp-ln">お昼ごろに、お知らせがある日だけ届きます。</p>';
+    var l0=g(LN_KEY,null), v2=!!(l0&&(l0.eve||l0.morn));
+    var what=v2?'<ul class="sp-lw">'+(l0.eve?'<li>前の日の夜8時: 明日の予定(締切・区の予定・見学'+(l0.fam?'・家族カレンダー':'')+')</li>':'')+(l0.morn?'<li>当日の朝7時: 今日の予定</li>':'')+'<li>お昼: 締切の7日前と、区の空き数を更新した日(毎月1日・15日)</li></ul><p class="sp-ln">予定がない日は届きません。時間や内容は、家族カレンダーの「家族・共有」で変えられます。</p>'
+      :'<ul class="sp-lw"><li>締切の7日前・前日・当日</li><li>見学の前日</li><li>区の空き数を更新した日(毎月1日・15日)</li></ul><p class="sp-ln">お昼ごろに、お知らせがある日だけ届きます。</p><p class="sp-ln">📆 家族カレンダーの「家族・共有」で、前の日の夜8時・当日の朝7時のお知らせと、夫婦2人目のアドレスも選べます(有料)。</p>';
     if(!tok){ b.innerHTML=what+'<p class="sp-ln">👑 有料プランを購入すると、使えます。</p>'; return; }
     var ln=g(LN_KEY,null);
     if(ln){ b.innerHTML='<p class="sp-ok">✅ メールで通知を受け取っています</p><p class="sp-ln">送り先: '+esc(ln.email||'')+(ln.email2?'、'+esc(ln.email2):'')+'</p>'+(ln.eve||ln.morn?'<p class="sp-ln">📆 家族カレンダーのお知らせ: '+[ln.eve?'前の日の夜8時':'',ln.morn?'当日の朝7時':''].filter(Boolean).join('と')+'</p>':'')+what+'<button type="button" data-ln="off">通知をやめる</button><button type="button" data-ln="re">送り先を変える</button>'+m; return; }
@@ -228,7 +230,11 @@
       +'<div class="sp-icl"><span class="k1">締切</span><span class="k4">見学</span><span class="k3">やること</span><span class="k5">自分の予定</span></div>'
       +'<small class="sp-isamp-n">架空の予定です。👑 有料プランで使えます。家族カレンダーは、1人分の料金で夫婦2人で使えます。</small></div>';
   }
-  /* はじめての人への案内(6画面) */
+  /* はじめての案内: メールのお知らせの見本(架空の予定) */
+  function mailSample(){
+    return '<div class="sp-isamp sp-imail" aria-label="お知らせメールの見本"><span class="sp-isamp-tag">見本</span><small>前の日の夜8時に届くメール</small><b>【保活アプリ】明日が締切です</b><p>明日、1月27日(水)の予定です。</p><p>⏰ 締切: 二次選考 申込締切(郵送・オンライン)<br>・9:00 【ママ】さくら保育園に電話</p><small class="sp-isamp-n">架空の予定です。予定がない日は届きません。</small></div>';
+  }
+  /* はじめての人への案内 */
   var IN_KEY='hoikatsu-improved-intro-v1';
   function intro(force){
     if(!force){ if(g(IN_KEY,null)) return; var vis=(window.HK&&HK.getVisits)?HK.getVisits():[]; if(vis.length||g(SC_KEY,null)){ p(IN_KEY,1); return; } }
@@ -239,7 +245,8 @@
            ['🏠','認可に入れなかったときも','「認証保育所を探す」で、東京都の認証保育所を、家から近い順に探せます。区の補助で、保育料の多くが戻ります。'],
            ['🧸','親子で行ける遊び場も','「子どもの遊び場さがし」で、児童館・おでかけひろば・公園と、よみうりランドや動物園、水遊びできる場所などを、家から近い順に探せます。無料です。'],
            ['📋','書類と締切を、もれなく','家庭に必要な書類のリストと、締切までの日数がわかります。夫婦で共有もできます。'],
-           ['📅','締切と予定を、カレンダーで','「スケジュール」で、区の締切までの日数と、やることがわかります。日付を押すと、見学などの自分の予定も入れられます。家族カレンダーで、夫婦で同じ予定を見られます。',calSample()]];
+           ['📅','締切と予定を、カレンダーで','「スケジュール」で、区の締切までの日数と、やることがわかります。日付を押すと、見学などの自分の予定も入れられます。家族カレンダーで、夫婦で同じ予定を見られます。',calSample()],
+           ['🔔','締切や見学の日を、メールでお知らせ','家族カレンダーには、区の締切・結果の日・二次募集の日と、見学の日が自動で入ります。前の日の夜8時と当日の朝7時に、夫婦2人のアドレスへメールでお知らせします。👑 有料プランの機能です。',mailSample()]];
     var i=0, o=document.createElement('div'); o.id='spIntro'; o.className='sp-intro'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true');
     function draw(){ var s=S[i]; o.innerHTML='<div class="sp-ibox"><div class="sp-iic">'+s[0]+'</div><b>'+s[1]+'</b><p>'+s[2]+'</p>'+(s[3]||'')+'<div class="sp-idots">'+S.map(function(_,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><button type="button" class="primary" data-in="next">'+(i<S.length-1?'次へ':'はじめる')+'</button><button type="button" class="sp-iskip" data-in="skip">とばす</button></div>'; }
     o.addEventListener('click',function(e){ var b=e.target.closest('[data-in]'); if(!b) return; if(b.getAttribute('data-in')==='next'&&i<S.length-1){ i++; draw(); if(window.HKBACK) (function(n){ HKBACK.layer(function(){ return o.isConnected&&i>=n; },function(){ i=n-1; draw(); }); })(i); return; } o.remove(); p(IN_KEY,1); setTimeout(function(){ tour(); },250); });
@@ -411,6 +418,7 @@
       {q:'#uxHome .rm-azuke:not(.rm-sched):not(.rm-niji):not(.rm-ninsho)',t:'🍼 預け先を探す',d:'子どもが病気のときの病児保育や、用事があるときの一時預かりを、ここから探せます。無料です。'},
       {q:'#nsRm',t:'🏠 認証保育所を探す',d:'認可に入れなかったときの預け先として、東京都の認証保育所を、家から近い順に探せます。園の名前や場所は無料、保育料の目安は有料です。'},
       {q:'#abRm',t:'🧸 子どもの遊び場さがし',d:'児童館・おでかけひろば・公園・区外の遊園地や動物園・水遊びできる場所を、種類や場所でしぼって、家から近い順に探せます。無料です。'},
+      {q:'#fcRm',t:'📆 家族カレンダー',d:'夫婦・子どもの予定を1つにまとめます。区の締切・結果の日・見学の日は自動で入り、前の日の夜8時と当日の朝7時に、夫婦2人へメールでお知らせします。有料です。'},
       {q:'#uxHome .rm-sched',t:'📅 スケジュール',d:'区の締切までの日数と、やることがわかります。日付を押すと自分の予定も入れられます。夫婦の共有カレンダーとしても使えて、1人分の料金で2人で使えます。有料です。'},
       {q:'nav',t:'下のメニュー',d:'いつでも、ここから行きたい画面に移れます。「設定」には、通知と使い方があります。'}
     ];
@@ -444,7 +452,7 @@
     [/園を探す/,'🔍 園を探す','上の欄に園の名前を入れると、すぐ探せます。カードの「くわしく」で、空き・点数・見学予約が開きます。'],
     [/候補/,'💗 候補・比較','気になる園を入れると、見学メモを書いて、園どうしを比べられます。1園までは無料です。'],
     [/申込み準備/,'✅ 申込み準備','家庭の状況を選ぶと、予想の点数が出ます。入れた内容は残るので、途中でやめても続きからできます。'],
-    [/スケジュール/,'📅 スケジュール','締切までの日数と、やることがわかります。日付を押すと、自分の予定も入れられます。','<div class="sp-hfam"><b>👫 夫婦の共有カレンダーとして使えます</b><small>1人が有料プランなら、相手は招待のコードで、料金なしで同じ予定を見られます。</small></div>'],
+    [/スケジュール/,'📅 スケジュール','締切までの日数と、やることがわかります。日付を押すと、自分の予定も入れられます。','<div class="sp-hfam"><b>👫 夫婦の共有カレンダーとして使えます</b><small>1人が有料プランなら、相手は招待のコードで、料金なしで同じ予定を見られます。区の締切や見学の日は自動で入り、前の日の夜と当日の朝に、メールでも届きます。</small></div>'],
     [/設定/,'⚙️ 設定','メールの通知、通園の時間、バックアップは、ここにあります。使い方も、もう一度見られます。']
   ];
   function hint(label){
