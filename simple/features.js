@@ -1581,7 +1581,7 @@ function planHtml(){
   h += '</div>';
   if(API_URL && unlockTok()){
     var cd = unlockTok().replace(/(.{4})/g, '$1-').replace(/-$/, '');
-    h += '<div class="codecard' + (again ? ' cc-again' : '') + '"><p class="cc-t">' + (exp ? 'これまでの購入' : '✅ 購入ありがとうございます') + '</p>' + (exp && again ? '<div class="cc-ok cc-ng"><b>有料プランは終わりました</b><span>' + esc(unlockUntil()) + 'で終わりました。もう一度使うときは、下の「もう一度契約する」からどうぞ</span></div>' : '') + (own ? (unlockCanc() ? '<div class="cc-ok cc-ng"><b>解約ずみです</b><span>' + esc(unlockUntil()) + 'までは、有料機能が使えます。そのあとは、更新も請求もされません</span></div>' : '<div class="cc-ok"><b>有料機能が使えます</b><span>' + esc(unlockUntil()) + 'まで　自動で更新されます</span></div>') : '') + '<p class="cc-l">あなたの購入コード</p><div class="cc-c" data-code="' + esc(unlockTok()) + '">' + esc(cd) + '</div><button type="button" class="cc-b" data-copycode="1">コードをコピーする</button><p class="cc-s"><b>このコードを使うと、夫婦で共有できます。</b><br>パートナーのスマホで、このページの「購入を復元(購入コードを入れる)」を開き、このコードを入れてください。同じ有料機能が使えます。</p><p class="cc-w">※ コードは人に見せないでください。</p></div>';
+    h += '<div class="codecard' + (again ? ' cc-again' : '') + '">' + (again ? '' : '<p class="cc-t">✅ 購入ありがとうございます</p>') + (exp && again ? '<div class="cc-ok cc-ng"><b>有料プランは終わりました</b><span>' + esc(unlockUntil()) + 'で終わりました</span></div>' : '') + (own ? (unlockCanc() ? '<div class="cc-ok cc-ng"><b>解約ずみです</b><span>' + esc(unlockUntil()) + 'までは、有料機能が使えます。そのあとは、更新も請求もされません</span></div>' : '<div class="cc-ok"><b>有料機能が使えます</b><span>' + esc(unlockUntil()) + 'まで　自動で更新されます</span></div>') : '') + (again ? againHtml(own) : '') + '<p class="cc-l">あなたの購入コード</p><div class="cc-c" data-code="' + esc(unlockTok()) + '">' + esc(cd) + '</div><button type="button" class="cc-b" data-copycode="1">コードをコピーする</button><p class="cc-s"><b>このコードを使うと、夫婦で共有できます。</b><br>パートナーのスマホで、このページの「購入を復元(購入コードを入れる)」を開き、このコードを入れてください。同じ有料機能が使えます。</p><p class="cc-w">※ コードは人に見せないでください。</p></div>';
   }
   h += '<div class="hint" style="text-align:center; margin:10px 0 6px"><a href="#" data-restore="1">購入を復元(購入コードを入れる)</a></div><div data-restorebox hidden>' + buyHtml(true) + '</div>';
   h += '<p class="hint plan-moved" style="text-align:center; margin:6px 0">' + legalLinks() + '</p>';
@@ -1589,7 +1589,7 @@ function planHtml(){
   h += '<ul class="hint plan-moved" style="padding-left:1.2em; margin:6px 0 12px; display:grid; gap:4px">' + notes.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul>';
   if(exp && !TRIAL && !again) h += '<p class="hint" style="color:var(--minus); text-align:center"><b>有効期限(' + esc(unlockUntil()) + ')が過ぎました。</b>更新のコードを入れてください。</p>';
   if(TRIAL) h += '<button type="button" class="buy" disabled>いまは無料(お試し中)</button><p class="hint" style="text-align:center">有料になるときは、先にお知らせします。</p>';
-  else if(again && cur[6]) h += againHtml(cur, own);
+  else if(again) h += '';
   else if(own && API_URL && unlockTok()) h += '';
   else if(own) h += '<button type="button" class="buy" disabled>使えます(' + esc(unlockUntil()) + 'まで)</button><p class="hint" style="text-align:center">' + (API_URL ? '毎月、自動で更新されます。' : '更新のコードは、期限の前にお知らせします。') + '</p>';
   else if(cur[6]) h += noSure() + '<a class="buy" href="' + esc(cur[6]) + '" target="_blank" rel="noopener">このプランで始める</a>';
@@ -1597,11 +1597,12 @@ function planHtml(){
   return h;
 }
 /* 解約ずみ・期間が終わった人の「もう一度契約する」 */
-function againHtml(cur, own){
-  var li = ['新しい購入コードが出て、今のコードと入れ替わります。夫婦で使っているときは、パートナーのスマホにも新しいコードを入れてください。'];
+function againHtml(own){
+  var li = ['買うと新しい購入コードが出て、下のコードと入れ替わります。夫婦で使っているときは、パートナーのスマホにも新しいコードを入れてください。'];
   if(own) li.push('申し込んだ日から新しい期間が始まり、その日に請求されます。今の残りの期間(' + esc(unlockUntil()) + 'まで)の返金はありません。');
   li.push('解約は、これまでと同じく「解約・支払い方法の変更」からできます。');
-  return '<div class="again" style="margin:14px 0 6px; padding:12px 14px; border:2px solid #2a9d8f; border-radius:16px; background:#f1faf8"><p style="margin:0 0 6px; font-weight:900; font-size:16px; color:#1f6f61">🔁 もう一度契約する</p><p class="hint" style="margin:0 0 6px">上のプランを選んで、下のボタンから申し込めます。いま選んでいるのは「' + esc(cur[1]) + '(' + esc(cur[2]) + ')」です。</p><ul class="hint" style="margin:0; padding-left:1.2em; display:grid; gap:4px">' + li.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul>' + noSure() + '<a class="buy" href="' + esc(cur[6]) + '" target="_blank" rel="noopener">「' + esc(cur[1]) + '」でもう一度始める</a></div>';
+  var bt = function(lk, t){ return lk ? '<a class="buy" href="' + esc(lk) + '" target="_blank" rel="noopener" style="display:block; margin:8px 0 0">' + t + '</a>' : ''; };
+  return '<div class="again" style="margin:12px 0 14px; padding:12px 12px; border:2px solid #2a9d8f; border-radius:16px; background:#f1faf8; text-align:left"><p style="margin:0 0 4px; font-weight:900; font-size:17px; color:#1f6f61; text-align:center">🔁 もう一度契約する</p><p class="hint" style="margin:0 0 2px; text-align:center">プランを選んで、ここから申し込めます。</p>' + noSure() + bt(PAYLINK_M, '毎月プラン ¥490 で始める') + bt(PAYLINK_H, '6ヶ月プラン ¥2,450 で始める') + '<ul class="hint" style="margin:10px 0 0; padding-left:1.2em; display:grid; gap:4px">' + li.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul></div>';
 }
 function renderPaid(){
   var own = unlockActive(), st = TRIAL ? 'お試し中' : (own ? '使えます' : '有料');
