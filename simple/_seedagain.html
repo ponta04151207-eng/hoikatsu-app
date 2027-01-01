@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>試し用</title>
+<script>
+/* 試し用(本番には入れない): 解約ずみ(?canc) または 期間切れ(?exp) の見本の状態を入れて開く */
+var exp=/exp/.test(location.search);
+localStorage.setItem('hoikatsu-improved-unlock-v1', JSON.stringify(exp?{until:'2026-12-20',tok:'TESTAAAABBBBCCCCDDDD'}:{until:'2027-06-07',tok:'TESTAAAABBBBCCCCDDDD',canc:true}));
+try{ sessionStorage.setItem('hk-show-paid','1'); }catch(e){}
+location.replace('hoikatsu.html');
+</script>
