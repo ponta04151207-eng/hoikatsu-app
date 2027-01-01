@@ -475,8 +475,24 @@
   (function(){ var h=g(HT_KEY,null); if(h) return; var vis=(window.HK&&HK.getVisits)?HK.getVisits():[];
     if(g(IN_KEY,null)||vis.length||g(SC_KEY,null)){ var o={_tour:1}; HINTS.forEach(function(_,k){ o['t'+k]=1; }); p(HT_KEY,o); } })();
 
+  /* 空き更新アラートを目立たせる: 候補・比較のいちばん上とホームに、入口のカード。下の欄も一番上に出す */
+  function alertNext(){ var t=new Date(), d=t.getDate(), m=t.getMonth(), y=t.getFullYear(); if(d===1||d===15) return 'きょう(午前10時ごろ)'; var n=d<15?new Date(y,m,15):new Date(y,m+1,1); return (n.getMonth()+1)+'月'+n.getDate()+'日('+'日月火水木金土'[n.getDay()]+')'; }
+  function alertCnt(){ try{ var w=JSON.parse(localStorage.getItem('hoikatsu-improved-watchlist-v1')||'null'); if(Array.isArray(w)) return w.length; }catch(e){} return (window.HK&&HK.getVisits?HK.getVisits():[]).filter(function(v){return !v.ex&&v.fac;}).length; }
+  function alertOpen(){ var here=document.body.dataset.ux==='candidates', cb=document.querySelector('.ux-nav [data-go="candidates"]'), tv=document.getElementById('tabVisit'); if(!here){ if(cb) cb.click(); else if(tv) tv.click(); } setTimeout(function(){ var d=document.getElementById('hkD7'); if(d){ d.open=true; d.scrollIntoView({block:'start',behavior:'smooth'}); } },here?30:750); }
+  function alertPop(){
+    var paid=!!window.HK_PREMIUM, n=alertCnt(), nx=alertNext();
+    var st=paid?(n?'<em class="on">オン・'+n+'園</em>':'<em>園がまだありません</em>'):'<em class="pd">👑 有料プラン</em>';
+    var html='<span class="spa-ic">🔔</span><span class="spa-t"><b>空き更新アラート '+st+'</b><small>候補の園の空き数が変わったら、アプリを開いたときに一番上でお知らせします。次の更新は <strong>'+nx+'</strong></small></span><span class="spa-go">'+(paid?(n?'見る・変える':'園を選ぶ'):'くわしく')+' ›</span>';
+    var sub=document.querySelector('#uxCandidates .ux-subnav');
+    if(sub){ var c=document.getElementById('spAlertC'); if(!c){ c=document.createElement('button'); c.type='button'; c.id='spAlertC'; c.className='sp-alert'; c.addEventListener('click',alertOpen); sub.after(c); } if(c.dataset.h!==html){ c.dataset.h=html; c.innerHTML=html; } }
+    var mine=document.getElementById('spMine');
+    if(mine){ var hm=document.getElementById('spAlertH'), hh='<span class="spa-ic">🔔</span><span class="spa-t"><b>空き更新アラート '+st+'</b><small>次の更新は <strong>'+nx+'</strong>。空きが変わった園は、ここの上に出ます</small></span><span class="spa-go">›</span>';
+      if(!hm){ hm=document.createElement('button'); hm.type='button'; hm.id='spAlertH'; hm.className='sp-alert sm'; hm.addEventListener('click',alertOpen); mine.after(hm); } if(hm.dataset.h!==hh){ hm.dataset.h=hh; hm.innerHTML=hh; } }
+    var d7=document.getElementById('hkD7'), pl=document.getElementById('hkPlus');
+    if(d7){ d7.classList.add('sp-d7'); var f=d7.parentNode&&d7.parentNode.querySelector('details.plus'); if(f&&f!==d7) d7.parentNode.insertBefore(d7,f); }
+  }
   var busy=false;
-  function run(){ if(busy) return; busy=true; try{ famBanner(); }catch(e){} try{ noOld(); today(); score(); paidOwned(); settings(); polish(); better(); }catch(e){} busy=false; }
+  function run(){ if(busy) return; busy=true; try{ famBanner(); }catch(e){} try{ alertPop(); }catch(e){} try{ noOld(); today(); score(); paidOwned(); settings(); polish(); better(); }catch(e){} busy=false; }
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm=setTimeout(run,150); }).observe(document.body,{childList:true,subtree:true});
   run(); setTimeout(function(){ run(); if(window.HK&&HK.renderFind) HK.renderFind(); lineSync(); mailCheck(); intro(false); },700);
 })();
