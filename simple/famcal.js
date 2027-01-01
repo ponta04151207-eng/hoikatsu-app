@@ -103,7 +103,7 @@
     },
     syncDone: function(){ if(!dirtySync) return; dirtySync = false; save(); if(!view.hidden && !sheet) render(); home(); if(window.HKrenderCal) try{ HKrenderCal(); }catch(e){} },
     /* スケジュールのカレンダーに出す家族の予定(有料のときだけ) */
-    dayEvents: function(d){ if(!prem()) return []; return onDay(d).map(function(e){ return {id:e.id, title:e.title || '予定', name:who(e.who).name, col:colOf(e.who), t:e.t || '', items:e.items || '', icon:ICON[e.cat] || '📝'}; }); },
+    dayEvents: function(d){ if(!prem()) return []; return onDay(d).map(function(e){ return {id:e.id, who:e.who, title:e.title || '予定', name:who(e.who).name, col:colOf(e.who), t:e.t || '', items:e.items || '', icon:ICON[e.cat] || '📝'}; }); },
     gap: function(d){ if(!prem()) return ''; var gp = gap(d); return (gp.o || gp.m) ? gapText(gp) : ''; },
     gapMark: function(d){ if(!prem()) return ''; var gp = gap(d); return gp.o && gp.m ? '送迎✕' : gp.o ? '送り✕' : gp.m ? '迎え✕' : ''; },
     people: function(){ return prem() ? people().map(function(x){ return {id:x.id, name:x.name, col:colOf(x.id)}; }) : []; },
