@@ -713,7 +713,7 @@
     if(a === 'close'){ close(); return; }
     if(a === 'more'){ shown += 20; render(); return; }
     if(a === 'off'){ org = null; orgSt = ''; render(); return; }
-    if(a === 'kind'){ st.kind = b.getAttribute('data-v'); st.sub = ''; p(K, st); shown = 10; render(); return; }
+    if(a === 'kind'){ st.kind = b.getAttribute('data-v'); st.sub = ''; if(st.reg && !all().some(function(x){ return inKind(x, st.kind) && inReg(x, st.reg); })) st.reg = ''; p(K, st); shown = 10; render(); return; }
     if(a === 'sub'){ st.sub = b.getAttribute('data-v'); p(K, st); shown = 10; render(); return; }
     if(a === 'reset'){ st.sub = ''; st.reg = ''; p(K, st); shown = 10; render(); return; }
     if(a === 'day'){ dayOff = +b.getAttribute('data-v'); shown = 10; render(); return; }
