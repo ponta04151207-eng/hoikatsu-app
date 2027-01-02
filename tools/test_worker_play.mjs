@@ -2,6 +2,7 @@
    使い方: node tools/test_worker_play.mjs <テスト用のRSA秘密鍵.pem> */
 import fs from 'node:fs';
 import assert from 'node:assert';
+import crypto from 'node:crypto';
 const src = new URL('../worker/index-play.js', import.meta.url);
 const tmp = '/tmp/index-play-test.mjs'; fs.copyFileSync(src, tmp);
 const mod = await import(tmp); const W = mod.default;
@@ -13,7 +14,9 @@ let state = 'SUBSCRIPTION_STATE_ACTIVE', acked = false, ackCalls = 0, googleCall
 const exp = new Date(Date.now() + 30 * 86400e3).toISOString();
 globalThis.fetch = async (u, o) => {
   u = String(u);
-  if (u.startsWith('https://oauth2.googleapis.com/token')) { assert.ok(/assertion=/.test(o.body)); return new Response(JSON.stringify({ access_token: 'AT', expires_in: 3600 })); }
+  if (u.startsWith('https://oauth2.googleapis.com/token')) { const a = new URLSearchParams(o.body).get('assertion').split('.'); /* 署名が本物の鍵で正しく付いているか */
+    assert.ok(crypto.verify('RSA-SHA256', Buffer.from(a[0] + '.' + a[1]), crypto.createPublicKey(pem), Buffer.from(a[2], 'base64url')));
+    const cl = JSON.parse(Buffer.from(a[1], 'base64url')); assert.equal(cl.scope, 'https://www.googleapis.com/auth/androidpublisher'); assert.equal(cl.iss, 'sa@test.iam.gserviceaccount.com'); return new Response(JSON.stringify({ access_token: 'AT', expires_in: 3600 })); }
   if (u.includes('/purchases/subscriptionsv2/tokens/')) { googleCalls++; assert.equal(o.headers.authorization, 'Bearer AT'); if (u.includes('BADTOKEN')) return new Response('{}', { status: 404 });
     return new Response(JSON.stringify({ subscriptionState: state, acknowledgementState: acked ? 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED' : 'ACKNOWLEDGEMENT_STATE_PENDING', lineItems: [{ productId: 'hoikatsu_monthly', expiryTime: exp, autoRenewingPlan: { autoRenewEnabled: autoRenew } }] })); }
   if (u.includes(':acknowledge')) { ackCalls++; acked = true; return new Response('{}'); }

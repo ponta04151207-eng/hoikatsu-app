@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保活アプリ(ストア版の入口)</title>
+<!-- ストア版(Google Play)を作る道具(PWABuilderなど)に読ませるための入口です。
+     ウェブ版の hoikatsu.html には manifest を付けていないので、ウェブ版の見た目や動きは変わりません。 -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f8a7a">
+<link rel="icon" href="assets/icon-192.png">
+<script>location.replace('hoikatsu.html?src=play');</script>
+</head>
+<body><p><a href="hoikatsu.html?src=play">保活アプリを開く</a></p></body>
+</html>

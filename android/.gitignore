@@ -1,0 +1,7 @@
+# 署名の鍵は、絶対にGitHubに上げない(なくすとアプリを更新できなくなるので、パソコンとバックアップに保管)
+*.keystore
+*.jks
+build/
+app/build/
+*.apk
+*.aab
