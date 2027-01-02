@@ -370,6 +370,20 @@
     else { document.getElementById('back2').click(); document.getElementById('back1').click(); window.scrollTo(0,0); }
   });
 
+  /* 無料のときのスケジュール画面: できることと、小さな見本(架空の予定) */
+  function schedFree(){
+    var W=['月','火','水','木','金','土','日'];
+    var D=[[18,[[3,'書類']]],[19,[[6,'パパ出張']]],[20,[[4,'見学']]],[21,[]],[22,[[1,'締切'],[7,'ママ残業']]],[23,[[5,'健診']]],[24,[]]];
+    return '<div class="sp-sfree"><b class="sp-sf-h">📅 スケジュールでできること</b><ul>'
+      +'<li>区の締切までの日数と、やることがわかる</li>'
+      +'<li>見学や自分の予定を、日付を押して入れられる</li>'
+      +'<li>夫婦・子どもの予定も、同じカレンダーに出る</li>'
+      +'<li>前の日の夜と当日の朝に、予定をメールでお知らせ</li></ul>'
+      +'<div class="sp-isamp sp-ical" aria-label="スケジュールの見本"><span class="sp-isamp-tag">見本</span><div class="sp-icw">'+W.map(function(w){ return '<i>'+w+'</i>'; }).join('')+'</div><div class="sp-icw">'
+      +D.map(function(d){ return '<div class="sp-icd"><u>'+d[0]+'</u>'+d[1].map(function(x){ return '<b class="k'+x[0]+'">'+x[1]+'</b>'; }).join('')+'</div>'; }).join('')+'</div>'
+      +'<div class="sp-icl"><span class="k1">締切</span><span class="k4">見学</span><span class="k3">やること</span><span class="k5">自分の予定</span><span class="k6">パパ</span><span class="k7">ママ</span></div>'
+      +'<small class="sp-isamp-n">架空の予定です。有料プランにすると、このように見られます。</small></div></div>';
+  }
   /* スケジュールの画面: 夫婦の共有カレンダーとして使えることを、カレンダーの上で目立たせる */
   function famBanner(){
     var cal=document.getElementById('hkCal'), v=document.getElementById('viewSched'), paid=!!cal, at=cal&&(document.getElementById('fcSched')||cal);
@@ -382,7 +396,7 @@
     var pr=esc(window.PRICE||'6ヶ月 2,450円 / 毎月 490円(税込)');
     d.innerHTML='<span class="sp-famb-i" aria-hidden="true">👫</span><span class="sp-pill sp-famb-p">👑 有料プラン</span><b>夫婦の共有カレンダーとして使えます</b>'
       +(paid?'<p>有料プランの機能です。家族カレンダーの予定も、このカレンダーに出ます。夫婦の同期をすると、2人のスマホにそろいます。</p><p class="sp-famb-pr">料金は1人分(<span>'+pr+'</span>)で、夫婦2人で使えます。相手は招待のコードで、料金なしで参加できます。</p><div class="sp-famb-b"><button type="button" class="primary" data-famb="sync">👫 夫婦で同期する(相手を招待)</button></div>'
-        :'<p>有料プランの機能です。締切・見学・自分の予定を、夫婦2人のスマホで同じように見られます。</p><p class="sp-famb-pr">料金は1人分(<span>'+pr+'</span>)で、夫婦2人で使えます。相手は招待のコードで、料金なしで参加できます。</p>');
+        :'<p>有料プランの機能です。締切・見学・自分の予定を、夫婦2人のスマホで同じように見られます。</p><p class="sp-famb-pr">料金は1人分(<span>'+pr+'</span>)で、夫婦2人で使えます。相手は招待のコードで、料金なしで参加できます。</p>'+schedFree());
     at.before(d);
   }
   document.addEventListener('click',function(e){
