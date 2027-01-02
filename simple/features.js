@@ -22,6 +22,7 @@ var PAYLINK_H = 'https://buy.stripe.com/9B6aEWeGQ8Mg69c6tidQQ03'; /* 6ヶ月プ�
 var sel = 'half';
 var UNTIL = '2027年4月30日';
 var CODE_HASHES = [];
+var GP = (window.HKPlay && window.HKPlay.on) ? window.HKPlay : null; /* ストア版(Google Play)のときだけ。グーグルの課金で買い、Stripeの購入ボタンは出さない(playstore.js) */
 var API_URL = 'https://hoikatsu-api.ponta04151207.workers.dev'; /* 購入の確認サーバー(worker/)のアドレス。空のあいだは、手で渡すコードだけが使えます */
 var UL_KEY = 'hoikatsu-improved-unlock-v1';
 function unlockTok(){ var o = lsGet(UL_KEY, null); return (o && typeof o === 'object' && o.tok) ? o.tok : null; }
@@ -98,6 +99,9 @@ var QOPT = {
 /* 買う前に、必ず見せる注意 */
 function noSure(){ return '<p class="nobuy" style="margin:12px 0 8px; padding:10px 13px; border-radius:12px; background:#fff4d9; color:#5c3d00; font-size:13.5px; line-height:1.65"><b>入園を約束するものではありません。</b><br>点数や入りやすさは目安です。選考の結果について、運営者は責任を負いません(<a href="terms.html" style="color:#5c3d00">利用規約 第2条</a>)。</p>'; }
 function legalLinks(){ return '<a href="terms.html" target="_blank" rel="noopener">利用規約</a> / <a href="privacy.html" target="_blank" rel="noopener">プライバシー</a> / <a href="tokusho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a>'; }
+var GPBS = 'display:block; width:100%; text-align:center; padding:12px; border-radius:999px; font-weight:700; margin:8px 0';
+function gpBtns(){ return '<button type="button" class="primary" data-gpbuy="half" style="' + GPBS + '">6ヶ月プラン ¥2,450(1ヶ月分お得)で購入する</button><button type="button" class="primary" data-gpbuy="month" style="' + GPBS + '">毎月プラン ¥490で購入する</button><p class="hint" data-gpm role="status" style="margin:4px 0"></p>'; }
+function gpRestore(){ return GP ? '<button type="button" data-gprestore="1" style="width:100%; margin:8px 0 0">Google Playの購入を復元</button><p class="hint" data-gpm role="status" style="margin:4px 0"></p>' : ''; }
 function secHtml(){
   return '<div class="secbox" style="margin:12px 0; padding:10px 12px; background:#eef8f3; border:1.5px solid #bfe3d3; border-radius:14px"><p style="margin:0 0 6px; font-weight:900; color:#1f6f61; font-size:14px">🔒 セキュリティ対策について</p>'
     + '<ul class="hint" style="margin:0; padding-left:1.2em; display:grid; gap:4px"><li><b>カード番号は、このアプリでは入力しません。</b>お支払いは、決済会社Stripeの専用ページで行います。</li><li>カード番号は、運営者にも、このアプリにも届きません。アプリには、カード情報が保存されません。</li><li>購入コードは、人に見せないでください。</li><li>購入ボタンは、このアプリから開きます。メールやメッセージのリンクから、カード番号を入れないでください。</li></ul></div>';
@@ -108,10 +112,10 @@ function ptJoinHtml(){
 }
 document.addEventListener('click', function(e){ if(e.target && e.target.id === 'hkPtGo'){ var v = document.getElementById('hkPtIn'); ptMsg('確かめています…'); syJoin(v ? v.value : '', true); } });
 function buyHtml(onlyCode){
-  if(onlyCode) return '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>';
+  if(onlyCode) return gpRestore() + '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>';
   return '<p style="margin:10px 0 4px"><b>' + CR + ' ' + esc(PRICE) + '</b><br><span class="hint">選んだ期間(6ヶ月・毎月)ごとに自動で更新されます。いつでも解約できます。有料の機能がすべて使えます。1人分の料金で、夫婦2人で使えます(相手は、部屋のコードで参加すると料金なし)。</span></p>'
-    + ((PAYLINK_H || PAYLINK_M) ? noSure() : '') + (PAYLINK_H ? '<a class="primary" href="' + esc(PAYLINK_H) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">6ヶ月プラン ¥2,450(1ヶ月分お得)で購入する</a>' : '') + (PAYLINK_M ? '<a class="primary" href="' + esc(PAYLINK_M) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">毎月プラン ¥490で購入する</a>' : '') + ((PAYLINK_H || PAYLINK_M) ? '' : '<p class="hint">購入の受付は、準備中です。</p>')
-    + '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>'
+    + (GP ? noSure() + gpBtns() : ((PAYLINK_H || PAYLINK_M) ? noSure() : '') + (PAYLINK_H ? '<a class="primary" href="' + esc(PAYLINK_H) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">6ヶ月プラン ¥2,450(1ヶ月分お得)で購入する</a>' : '') + (PAYLINK_M ? '<a class="primary" href="' + esc(PAYLINK_M) + '" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; padding:12px; border-radius:999px; font-weight:700; margin:8px 0">毎月プラン ¥490で購入する</a>' : '') + ((PAYLINK_H || PAYLINK_M) ? '' : '<p class="hint">購入の受付は、準備中です。</p>'))
+    + gpRestore() + '<label class="field">購入コードを持っているとき</label>' + '<p class="hint" style="margin:0 0 6px">購入コードは、有料プランを買ったことをアプリに知らせる合言葉です。<br>別のスマホや、機種変更のときに、同じコードを入れると有料版が使えます。<br>人には見せないでください。</p>' + '<div style="display:flex; gap:8px"><input type="text" class="hkCode" aria-label="購入コード" autocomplete="off" autocapitalize="characters" placeholder="購入コード" style="flex:1; min-width:0"><button type="button" data-unlock="1" style="flex:none">開く</button></div><div class="hint" data-um="1" role="status"></div>'
     + secHtml()
     + '<p class="hint" style="margin-top:10px">' + legalLinks() + '</p>';
 }
@@ -1594,13 +1598,14 @@ function planHtml(){
   }
   h += '<div class="hint" style="text-align:center; margin:10px 0 6px"><a href="#" data-restore="1">購入を復元(購入コードを入れる)</a></div><div data-restorebox hidden>' + buyHtml(true) + '</div>';
   h += '<p class="hint plan-moved" style="text-align:center; margin:6px 0">' + legalLinks() + '</p>';
-  var notes = ['有料プランは、選んだ期間(6ヶ月・毎月)ごとに、自動的に更新されます。', 'お支払いは、カード(Stripe)で行います。カード番号は、運営者には届きません。', (API_URL ? '解約は、このページの「解約・支払い方法の変更」からできます。次の更新から、請求されなくなります。' : '解約したいときは、設定の「お問い合わせ」のメールで連絡してください。次の更新から、請求されなくなります。'), '日割りの返金はできません。'];
+  var notes = ['有料プランは、選んだ期間(6ヶ月・毎月)ごとに、自動的に更新されます。', GP ? 'お支払いは、Google Playで行います。カード番号は、運営者には届きません。' : 'お支払いは、カード(Stripe)で行います。カード番号は、運営者には届きません。', GP ? '解約は、Google Playの「お支払いと定期購入」→「定期購入」からできます。次の更新から、請求されなくなります。' : (API_URL ? '解約は、このページの「解約・支払い方法の変更」からできます。次の更新から、請求されなくなります。' : '解約したいときは、設定の「お問い合わせ」のメールで連絡してください。次の更新から、請求されなくなります。'), '日割りの返金はできません。'];
   h += '<ul class="hint plan-moved" style="padding-left:1.2em; margin:6px 0 12px; display:grid; gap:4px">' + notes.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul>';
   if(exp && !TRIAL && !again) h += '<p class="hint" style="color:var(--minus); text-align:center"><b>有効期限(' + esc(unlockUntil()) + ')が過ぎました。</b>更新のコードを入れてください。</p>';
   if(TRIAL) h += '<button type="button" class="buy" disabled>いまは無料(お試し中)</button><p class="hint" style="text-align:center">有料になるときは、先にお知らせします。</p>';
   else if(again) h += '';
   else if(own && API_URL && unlockTok()) h += '';
   else if(own) h += '<button type="button" class="buy" disabled>使えます(' + esc(unlockUntil()) + 'まで)</button><p class="hint" style="text-align:center">' + (API_URL ? '毎月、自動で更新されます。' : '更新のコードは、期限の前にお知らせします。') + '</p>';
+  else if(GP) h += noSure() + '<button type="button" class="buy" data-gpbuy="' + cur[0] + '" style="width:100%">このプランで始める</button><p class="hint" data-gpm role="status" style="text-align:center"></p>';
   else if(cur[6]) h += noSure() + '<a class="buy" href="' + esc(cur[6]) + '" target="_blank" rel="noopener">このプランで始める</a>';
   else h += '<button type="button" class="buy" disabled>購入の受付は、準備中です</button>';
   return h;
@@ -1610,8 +1615,8 @@ function againHtml(own){
   var li = ['買うと新しい購入コードが出て、下のコードと入れ替わります。夫婦で使っているときは、パートナーのスマホにも新しいコードを入れてください。'];
   if(own) li.push('申し込んだ日から新しい期間が始まり、その日に請求されます。今の残りの期間(' + esc(unlockUntil()) + 'まで)の返金はありません。');
   li.push('解約は、これまでと同じく「解約・支払い方法の変更」からできます。');
-  var bt = function(lk, t){ return lk ? '<a class="buy" href="' + esc(lk) + '" target="_blank" rel="noopener" style="display:block; margin:8px 0 0">' + t + '</a>' : ''; };
-  return '<div class="again" style="margin:12px 0 14px; padding:12px 12px; border:2px solid #2a9d8f; border-radius:16px; background:#f1faf8; text-align:left"><p style="margin:0 0 4px; font-weight:900; font-size:17px; color:#1f6f61; text-align:center">🔁 もう一度契約する</p><p class="hint" style="margin:0 0 2px; text-align:center">プランを選んで、ここから申し込めます。</p>' + noSure() + bt(PAYLINK_M, '毎月プラン ¥490 で始める') + bt(PAYLINK_H, '6ヶ月プラン ¥2,450 で始める') + '<ul class="hint" style="margin:10px 0 0; padding-left:1.2em; display:grid; gap:4px">' + li.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul></div>';
+  var bt = function(lk, t){ if(GP) return '<button type="button" class="buy" data-gpbuy="' + (lk === PAYLINK_H ? 'half' : 'month') + '" style="display:block; width:100%; margin:8px 0 0">' + t + '</button>'; return lk ? '<a class="buy" href="' + esc(lk) + '" target="_blank" rel="noopener" style="display:block; margin:8px 0 0">' + t + '</a>' : ''; };
+  return '<div class="again" style="margin:12px 0 14px; padding:12px 12px; border:2px solid #2a9d8f; border-radius:16px; background:#f1faf8; text-align:left"><p style="margin:0 0 4px; font-weight:900; font-size:17px; color:#1f6f61; text-align:center">🔁 もう一度契約する</p><p class="hint" style="margin:0 0 2px; text-align:center">プランを選んで、ここから申し込めます。</p>' + noSure() + bt(PAYLINK_M, '毎月プラン ¥490 で始める') + bt(PAYLINK_H, '6ヶ月プラン ¥2,450 で始める') + (GP ? '<p class="hint" data-gpm role="status" style="margin:6px 0 0; text-align:center"></p>' : '') + '<ul class="hint" style="margin:10px 0 0; padding-left:1.2em; display:grid; gap:4px">' + li.map(function(n){ return '<li>' + n + '</li>'; }).join('') + '</ul></div>';
 }
 function renderPaid(){
   var own = unlockActive(), st = TRIAL ? 'お試し中' : (own ? '使えます' : '有料');
@@ -1636,11 +1641,11 @@ Array.prototype.forEach.call(tabs.querySelectorAll('button'), function(b){ if(b 
 viewP.addEventListener('click', function(e){
   if(e.target.getAttribute && e.target.getAttribute('data-portal')){
     var pm = viewP.querySelector('[data-pm]'); if(!unlockTok()){ pm.textContent = 'まだ購入されていません。購入後に、ここから解約できます。(購入ずみで表示されないときは、「購入を復元」から購入コードを入れてください)'; return; } pm.textContent = '開いています…';
-    fetch(API_URL + '/portal?token=' + encodeURIComponent(unlockTok())).then(function(r){ return r.json(); }).then(function(j){ if(j.url){ pm.textContent = '解約の画面に移ります…'; try{ sessionStorage.setItem('hk-portal', '1'); }catch(e){} location.href = j.url; } else pm.textContent = '開けませんでした。(' + (j.error || '不明') + ') 時間をおいて、もう一度お試しください。'; }).catch(function(){ pm.textContent = '通信できませんでした。'; });
+    fetch(API_URL + '/portal?token=' + encodeURIComponent(unlockTok()) + (GP ? '&app=play' : '')).then(function(r){ return r.json(); }).then(function(j){ if(GP && j.error === 'web'){ pm.textContent = 'このプランは、アプリの外で購入されたものです。解約は、購入したときと同じ方法で行ってください。'; return; } if(j.url){ pm.textContent = '解約の画面に移ります…'; try{ sessionStorage.setItem('hk-portal', '1'); }catch(e){} location.href = j.url; } else pm.textContent = '開けませんでした。(' + (j.error || '不明') + ') 時間をおいて、もう一度お試しください。'; }).catch(function(){ pm.textContent = '通信できませんでした。'; });
     return;
   }
   var pl = e.target.closest && e.target.closest('[data-plan]');
-  if(pl){ sel = pl.getAttribute('data-plan'); var lk = sel === 'half' ? PAYLINK_H : PAYLINK_M; if(lk && !TRIAL && (!unlockActive() || PAYTEST)){ window.open(lk, '_blank', 'noopener'); } renderPaid(); return; }
+  if(pl){ sel = pl.getAttribute('data-plan'); var lk = sel === 'half' ? PAYLINK_H : PAYLINK_M; if(lk && !GP && !TRIAL && (!unlockActive() || PAYTEST)){ window.open(lk, '_blank', 'noopener'); } renderPaid(); return; }
   if(e.target.getAttribute && e.target.getAttribute('data-copycode')){ var cc = viewP.querySelector('[data-code]'); var tx = cc ? cc.getAttribute('data-code') : ''; var bt = e.target; var ok = function(){ bt.textContent = 'コピーしました'; setTimeout(function(){ bt.textContent = 'コードをコピーする'; }, 2000); }; try{ navigator.clipboard.writeText(tx).then(ok, function(){ bt.textContent = 'コードを長押しして、コピーしてください'; }); }catch(er){ bt.textContent = 'コードを長押しして、コピーしてください'; } return; }
   if(e.target.getAttribute && e.target.getAttribute('data-restore')){ e.preventDefault(); var rb = viewP.querySelector('[data-restorebox]'); rb.hidden = !rb.hidden; return; }
   var k = e.target.getAttribute && e.target.getAttribute('data-p');
