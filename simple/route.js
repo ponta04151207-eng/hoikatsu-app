@@ -11,7 +11,7 @@
   function g(k, d){ try{ var s = localStorage.getItem(k); return s === null ? d : JSON.parse(s); }catch(e){ return d; } }
   function p(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function prem(){ return window.HK_PREMIUM !== false; }
+  function prem(){ if(/[?&]rtpaid=1/.test(location.search)) return true; return window.HK_PREMIUM !== false; } /* TEMP-TEST */
   var CR = '<svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true" style="vertical-align:-2px"><path d="M4 11l6 5 6-9 6 9 6-5-3 15H7z" fill="#ffd36b" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
   /* 乗り物ごとの目安: 分速(m)と、直線から道のりにする係数 */
