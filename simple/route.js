@@ -11,7 +11,7 @@
   function g(k, d){ try{ var s = localStorage.getItem(k); return s === null ? d : JSON.parse(s); }catch(e){ return d; } }
   function p(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function prem(){ if(/[?&]rtpaid=1/.test(location.search)) return true; return window.HK_PREMIUM !== false; } /* TEMP-TEST */
+  function prem(){ if(/[?&]rtpaid=1/.test(location.search)) return true; return window.HK_PREMIUM !== false; } /* TEMP-TEST: 試し用だけ。?rtpaid=1 で有料の見え方を見る。本番(main)に入れる前に消す */
   var CR = '<svg viewBox="0 0 32 32" width="15" height="15" aria-hidden="true" style="vertical-align:-2px"><path d="M4 11l6 5 6-9 6 9 6-5-3 15H7z" fill="#ffd36b" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
   /* 乗り物ごとの目安: 分速(m)と、直線から道のりにする係数 */
@@ -295,7 +295,7 @@
     else {
       var r = calc(f[0], f[1], st.mode), m = MODES[st.mode];
       if(!r || r.none) return h;
-      add = '<div class="sp-rtx">' + m.i + ' ' + m.l + 'の目安: 家から <b>' + fmtMin(r.a) + '</b>' + (r.b !== undefined ? '・園から職場 <b>' + fmtMin(r.b) + '</b>・' + xTxt(r.x).replace('寄り道 ', '寄り道 <b>') + '</b>' : '') + '<small>まっすぐの距離から出した目安です。乗り物は「候補比較」の「通園の時間くらべ」で変えられます。</small></div>';
+      add = '<div class="sp-rtx">' + m.i + ' ' + m.l + 'の目安: 家から <b>' + fmtMin(r.a) + '</b>' + (r.b !== undefined ? '・園から職場 <b>' + fmtMin(r.b) + '</b>・' + xTxt(r.x).replace('寄り道 ', '寄り道 <b>') + '</b>' : '') + '<small>まっすぐの距離から出した目安です。乗り物は「候補・比較」の「通園の時間くらべ」で変えられます。</small></div>';
     }
     return h.replace(/(<div class="sp-route"><b>[^<]*<\/b>)/, '$1' + add);
   };
