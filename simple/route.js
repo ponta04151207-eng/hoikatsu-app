@@ -123,7 +123,9 @@
     if(P.w){ r.b = mins(hav(gp.p, P.w), mo); r.c = mins(hav(P.h, P.w), mo); r.x = Math.max(0, r.a + r.b - r.c); }
     return r;
   }
-  function sortKey(r){ return r && !r.none ? (r.x !== undefined ? r.x * 1000 + r.a : r.a) : 1e12; }
+  /* 寄り道(分を丸めたもの)が少ない順。同じなら家から近い順 */
+  function sortKey(r){ return r && !r.none ? (r.x !== undefined ? Math.round(r.x) * 1000 + r.a : r.a) : 1e12; }
+  function xTxt(x){ return x < 1.5 ? '寄り道 ほぼなし' : '寄り道 +' + fmtMin(x); }
 
   /* ---------- 見た目 ---------- */
   var css = document.createElement('style');
@@ -156,7 +158,7 @@
   function xCls(x){ return x <= 5 ? '' : x <= 15 ? ' mid' : ' big'; }
   function itemHtml(rank, nm, sub, r, mo){
     var m = MODES[mo], h = '<div class="rt-it"><div class="rt-n"><b>' + (rank ? '<span class="rt-rank">' + rank + '</span>' : '') + esc(nm) + '</b>';
-    if(r && r.x !== undefined) h += '<span class="rt-x' + xCls(r.x) + '">寄り道 +' + fmtMin(r.x) + '</span>';
+    if(r && r.x !== undefined) h += '<span class="rt-x' + xCls(r.x) + '">' + xTxt(r.x) + '</span>';
     h += '</div>' + (sub ? '<div style="font-size:12px;color:#4d5e67">' + esc(sub) + '</div>' : '');
     if(!r || r.none) return h + '<div class="rt-legs">場所がわからないため、計算できませんでした</div></div>';
     h += '<div class="rt-legs"><span>🏠→園 ' + m.i + ' <b>' + fmtMin(r.a) + '</b></span>';
@@ -293,7 +295,7 @@
     else {
       var r = calc(f[0], f[1], st.mode), m = MODES[st.mode];
       if(!r || r.none) return h;
-      add = '<div class="sp-rtx">' + m.i + ' ' + m.l + 'の目安: 家から <b>' + fmtMin(r.a) + '</b>' + (r.b !== undefined ? '・園から職場 <b>' + fmtMin(r.b) + '</b>・寄り道 <b>+' + fmtMin(r.x) + '</b>' : '') + '<small>まっすぐの距離から出した目安です。乗り物は「候補比較」の「通園の時間くらべ」で変えられます。</small></div>';
+      add = '<div class="sp-rtx">' + m.i + ' ' + m.l + 'の目安: 家から <b>' + fmtMin(r.a) + '</b>' + (r.b !== undefined ? '・園から職場 <b>' + fmtMin(r.b) + '</b>・' + xTxt(r.x).replace('寄り道 ', '寄り道 <b>') + '</b>' : '') + '<small>まっすぐの距離から出した目安です。乗り物は「候補比較」の「通園の時間くらべ」で変えられます。</small></div>';
     }
     return h.replace(/(<div class="sp-route"><b>[^<]*<\/b>)/, '$1' + add);
   };
