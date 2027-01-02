@@ -387,6 +387,8 @@
   /* スケジュールの画面: 夫婦の共有カレンダーとして使えることを、カレンダーの上で目立たせる */
   function famBanner(){
     var cal=document.getElementById('hkCal'), v=document.getElementById('viewSched'), paid=!!cal, at=cal&&(document.getElementById('fcSched')||cal);
+    /* 見る用: ?freeview=1 のときは、有料の人でも無料の人の枠を出す(購入の記録は変えない) */
+    if(paid&&/[?&]freeview=1/.test(location.search)){ paid=false; at=v&&v.querySelector('.panel'); }
     if(!at&&v) at=[].filter.call(v.querySelectorAll('.panel'),function(x){ return /この機能は、有料版です/.test(x.textContent)&&/スケジュール/.test(x.textContent); })[0];
     var d=document.getElementById('spFamB');
     if(!at){ return; }
