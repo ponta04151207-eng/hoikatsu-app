@@ -69,8 +69,10 @@ function restore(msg){
 document.addEventListener('click', function(e){
   var t = e.target && e.target.closest && e.target.closest('[data-gpbuy],[data-gprestore]'); if(!t || !on) return;
   e.preventDefault();
-  var el = t.parentElement, msg = null; /* 押したボタンにいちばん近い、お知らせの欄 */
-  while(el && !(msg = el.querySelector('[data-gpm]'))) el = el.parentElement;
+  /* 押したボタンのすぐ後ろにある、見えているお知らせの欄 */
+  var msg = null, n = t.nextElementSibling;
+  while(n && !msg){ if(n.hasAttribute('data-gpm')) msg = n; n = n.nextElementSibling; }
+  if(!msg){ var el = t.parentElement; while(el && !msg){ msg = [].filter.call(el.querySelectorAll('[data-gpm]'), function(x){ return x.offsetParent !== null; })[0] || null; el = el.parentElement; } }
   if(t.hasAttribute('data-gpbuy')) buy(t.getAttribute('data-gpbuy'), msg); else restore(msg);
 });
 
